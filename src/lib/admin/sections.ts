@@ -96,6 +96,11 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     queues: [{ label: "AI team findings", table: "ops_findings", whereIn: ["status", ["new", "open"]] }],
   },
   {
+    href: "/admin/certificate-orders", label: "Certificate orders", sub: "Printed and framed", group: "today", Icon: Award,
+    about: "Printed and framed certificate orders to print, ship, mark shipped or refund.",
+    queues: [{ label: "Certificates to ship", table: "certificate_print_orders", where: [["status", "paid"]], since: "paid_at" }],
+  },
+  {
     href: "/admin/site-stats", label: "Stats", sub: "Members and shops", group: "today", Icon: BarChart3,
     about: "Sign-ups and members, and how every shop is doing.",
     tab: "Members",

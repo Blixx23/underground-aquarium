@@ -23,6 +23,15 @@ You can open it from:
 
 The certificate page lives at /courses/[course]/certificate. You must be signed in to open it. If you're signed out you'll be asked to sign in, then sent back. If you haven't finished the course yet, you're sent to the course overview instead.
 
+## Confirming the name on your certificate
+The first time you open a certificate, before it's created, you're asked for the **Name on your certificate**. It's filled in with your full name if your profile has one.
+
+1. Type your name exactly as you want it printed, then tap **Continue**.
+2. Check the spelling on the next screen ("Your certificate will say:").
+3. Tap **Yes, create my certificate**, or **Change it** to go back.
+
+Once you confirm, the certificate is created with that name and it's locked: it can't be changed later, by you or by us. That's what makes a certificate trustworthy when someone checks it. Names need to be letters (hyphens, apostrophes and periods are fine), 2 to 60 characters, and only use characters the certificate can print.
+
 ## What's on the certificate page?
 - **Back to course**: returns to the course overview.
 - **Certificate of Completion** and the course title.
@@ -91,7 +100,17 @@ The best ways to share it so people can trust it:
 If a course is later taken down from the site, it no longer shows on profiles.
 
 ## Can I change the name on my certificate?
-There's no way to edit a certificate yourself. If the name printed on it is wrong, email support@undergroundaquarium.com with the course name and your registry code.
+No. You confirm the name before the certificate is created, and after that it's locked for good. That's why the page asks you to check the spelling first.
+
+## Can I get my certificate printed or framed?
+For **Foundations Mastery**, yes. Below the certificate preview, **Put it on the wall** offers:
+
+- **Printed and mailed** ($20): printed on heavy archival paper with a gold foil seal, shipped flat in a rigid mailer.
+- **Framed and ready to hang** ($50): the printed certificate in a black wood frame.
+
+Shipping is included, to US addresses. Tap **Get it printed** or **Get it framed**, enter your shipping address and pay on the secure Stripe checkout page (in the iPhone app, it opens in Safari). You'll get a receipt by email, then another email when it ships, with tracking if there is one. Printed copies use the exact name, number and date on your certificate.
+
+To see your orders, open **My orders** on your [Dashboard](/profile), or go to [/my/orders](/my/orders). For a problem with an order, email support@undergroundaquarium.com.
 
 ## Common problems
 

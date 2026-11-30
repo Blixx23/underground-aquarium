@@ -4,6 +4,9 @@ import { ArrowLeft, Download } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import CertificateActions from "../../CertificateActions";
 import CertificateNameConfirm from "../../CertificateNameConfirm";
+import PrintUpsell from "../../PrintUpsell";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { canOrderPrint, type PrintEdition } from "@/lib/certificates/prints";
 
 export const dynamic = "force-dynamic";
 
@@ -49,13 +52,13 @@ export default async function CertificatePage({
   // never loses it). It doesn't exist until the member confirms their name.
   const { data: issued } = await supabase
     .from("society_certificates")
-    .select("code, status")
+    .select("id, code, status, recipient_name")
     .eq("user_id", user.id)
     .eq("kind", "course")
     .eq("course_id", course.id)
     .limit(1)
     .maybeSingle();
-  const cert = issued as { code: string; status: string } | null;
+  const cert = issued as { id: string; code: string; status: string; recipient_name: string } | null;
   const certCode = cert?.status === "valid" ? cert.code : null;
 
   if (!cert) {
@@ -92,6 +95,41 @@ export default async function CertificatePage({
     );
   }
   const shareUrl = certCode ? `https://www.undergroundaquarium.com/verify/${certCode}` : null;
+
+  // Printed copies (Foundations Mastery only): how many hold it, Chris's photos, and any order already placed.
+  let upsell: React.ReactNode = null;
+  if (canOrderPrint(course.slug as string)) {
+    const [{ count }, { data: lastOrder }] = await Promise.all([
+      supabaseAdmin
+        .from("society_certificates")
+        .select("id", { count: "exact", head: true })
+        .eq("kind", "course")
+        .eq("course_id", course.id)
+        .eq("status", "valid"),
+      supabase
+        .from("certificate_print_orders")
+        .select("edition, status")
+        .eq("certificate_id", cert.id)
+        .in("status", ["paid", "shipped", "refunded"])
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    ]);
+    // Chris's photos, if he's added them (the card falls back to a drawing when a photo is missing).
+    const photos: Partial<Record<PrintEdition, string>> = {
+      printed: "/certificates/print-printed.jpg",
+      framed: "/certificates/print-framed.jpg",
+    };
+    upsell = (
+      <PrintUpsell
+        courseId={course.id}
+        recipientName={cert.recipient_name}
+        earnedCount={count ?? 0}
+        photos={photos}
+        ordered={(lastOrder as { edition: PrintEdition; status: string } | null) ?? null}
+      />
+    );
+  }
 
   return (
     <main className="min-h-screen px-4 pt-24 pb-20 sm:px-6 sm:pt-28">
@@ -136,6 +174,8 @@ export default async function CertificatePage({
           </Link>
           .
         </p>
+
+        {upsell}
 
         <div className="mt-8">
           <CertificateActions shareUrl={shareUrl} shareTitle={`I earned the ${course.title} certificate on Underground Aquarium`} />

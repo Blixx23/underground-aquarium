@@ -61,6 +61,9 @@ You can also look up columns: select column_name from information_schema.columns
 - listing_threads (listing_id, buyer_id, seller_id, last_message_at, buyer/seller_last_read_at, buyer/seller_archived_at:
   each side can archive; it un-archives itself when a newer message arrives), listing_messages (thread_id, sender_id,
   created_at, images = chat photos in listing-images/<sender>/msg-*.jpg; bodies are private). market_regions, listing_region_counts.
+- certificate_print_orders (user_id, certificate_id, recipient_name, edition printed $20 / framed $50, status pending ->
+  paid -> shipped, or refunded; stripe_session_id, stripe_payment_intent, shipping address, tracking): printed
+  Foundations Mastery certificates. "paid" is waiting on Chris to print and ship (/admin/certificate-orders).
 - listing_saves (user_id, listing_id, price_cents = price last told about, sold_notified): ads members saved with the
   heart. Price drops and sales are announced by /api/cron/nudges (src/lib/nudges.ts).
 - orders/products: the retired paid marketplace (a few legacy orders).

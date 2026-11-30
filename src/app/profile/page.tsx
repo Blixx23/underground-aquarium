@@ -14,8 +14,7 @@ import {
   Wrench,
   Droplets,
   ChevronRight,
-  Heart,
-} from "lucide-react";
+  Heart, Package } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import ProfileForm from "./profile-form";
 import BubbleBadge from "@/components/bubbles/BubbleBadge";
@@ -128,6 +127,12 @@ export default async function ProfilePage({
   }
   const shopUnanswered = myShops.reduce((n, s) => n + s.unanswered, 0);
 
+  // Printed certificate orders, so "My orders" only shows for people who have one.
+  const { count: orderCount } = await supabase
+    .from("certificate_print_orders")
+    .select("id", { count: "exact", head: true })
+    .in("status", ["paid", "shipped", "refunded"]);
+
   const displayName = profile?.full_name || profile?.username || "Your profile";
   const isAdmin = Boolean(profile?.is_admin);
 
@@ -142,6 +147,7 @@ export default async function ProfilePage({
           : []),
         { href: "/my/listings", label: "My listings", Icon: Store },
         { href: "/my/saved", label: "Saved ads", Icon: Heart },
+        ...((orderCount ?? 0) > 0 ? [{ href: "/my/orders", label: "My orders", Icon: Package }] : []),
         ...(myShops.length === 0 ? [{ href: "/my/shops", label: "My shops", Icon: Store }] : []),
         { href: "#tanks", label: "My tanks", Icon: Fish },
         { href: "/trophies", label: "Trophies", Icon: Trophy },
