@@ -276,17 +276,11 @@ function frame(page: PDFPage) {
   page.drawRectangle({ x: 20, y: 20, width: W - 40, height: H - 40, borderColor: BRASS, borderWidth: 2.6 });
   page.drawRectangle({ x: 27, y: 27, width: W - 54, height: H - 54, borderColor: BRASS_LIGHT, borderWidth: 0.8 });
   page.drawRectangle({ x: 33, y: 33, width: W - 66, height: H - 66, borderColor: BRASS_LIGHT, borderWidth: 0.35, borderOpacity: 0.7 });
-  for (const [x, y] of [[27, 27], [W - 27, 27], [27, H - 27], [W - 27, H - 27]]) {
-    diamond(page, x, y, 7.5, BRASS);
-  }
 }
 
 function rule(page: PDFPage, y: number, half: number) {
-  page.drawLine({ start: { x: W / 2 - half, y }, end: { x: W / 2 - 13, y }, thickness: 0.8, color: BRASS_LIGHT });
-  diamond(page, W / 2, y, 6, BRASS);
-  diamond(page, W / 2 - half - 6, y, 2.6, BRASS_LIGHT);
-  diamond(page, W / 2 + half + 6, y, 2.6, BRASS_LIGHT);
-  page.drawLine({ start: { x: W / 2 + 13, y }, end: { x: W / 2 + half, y }, thickness: 0.8, color: BRASS_LIGHT });
+  // A plain line; Chris asked for no diamonds on the certificates.
+  page.drawLine({ start: { x: W / 2 - half, y }, end: { x: W / 2 + half, y }, thickness: 0.8, color: BRASS_LIGHT });
 }
 
 /** Gold-leaf frame for mastery: a wide foil band with a light sheen line through it. */
@@ -297,16 +291,6 @@ function goldFrame(page: PDFPage) {
   page.drawRectangle({ x: 16, y: 16, width: W - 32, height: H - 32, borderColor: GOLD_LIGHT, borderWidth: 2 });
   page.drawRectangle({ x: 30, y: 30, width: W - 60, height: H - 60, borderColor: GOLD_DEEP, borderWidth: 1.2 });
   page.drawRectangle({ x: 35, y: 35, width: W - 70, height: H - 70, borderColor: GOLD, borderWidth: 0.5, borderOpacity: 0.8 });
-  for (const [x, y] of [[30, 30], [W - 30, 30], [30, H - 30], [W - 30, H - 30]]) {
-    diamond(page, x, y, 12, GOLD_DEEP);
-    diamond(page, x, y, 9, GOLD);
-    diamond(page, x, y, 4, GOLD_LIGHT);
-  }
-  // A small gold diamond centred on each side of the inner frame.
-  for (const [x, y] of [[W / 2, 30], [W / 2, H - 30], [30, H / 2], [W - 30, H / 2]]) {
-    diamond(page, x, y, 7, GOLD_DEEP);
-    diamond(page, x, y, 4.5, GOLD_LIGHT);
-  }
 }
 
 /**
