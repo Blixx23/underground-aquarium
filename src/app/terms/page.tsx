@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 // Existing members get 30 days' notice before the new disputes and
 // ownership terms reach them; new members agree to them at sign-up.
-const UPDATED = "October 4, 2026";
+const UPDATED = "November 30, 2026";
 const EXISTING_EFFECTIVE = "November 4, 2026";
 
 function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
@@ -78,10 +78,12 @@ export default function TermsPage() {
 
           <Section title="Eligibility">
             <p>
-              You must be at least 18 years old to create an account or use the Service. By using Underground
-              Aquarium, you represent that you are 18 or older and able to enter into a binding contract, and
-              that you are not barred from using the Service under any law. The Service is not directed to anyone
-              under 18, and we do not knowingly allow people under 18 to register.
+              You must be at least 13 years old to create an account. If you are under 18, you may only use
+              Underground Aquarium with the permission of a parent or guardian, who agrees to these Terms for you.
+              Members under 18 can browse the Classifieds and read the Forums, but can&apos;t post ads, contact
+              sellers or post in the Forums until they turn 18. If you are under 18, bring a parent or guardian to
+              any in-person meetup with someone you met here. We do not knowingly allow anyone under 13 to register,
+              and we remove accounts we learn belong to someone under 13.
             </p>
           </Section>
 

@@ -1,0 +1,21 @@
+/**
+ * Teen accounts. Members give a birth year once (AgeGate). Under 18, the
+ * Classifieds and Forums are read-only: they can browse and read, not post,
+ * reply or contact sellers. Under 13 can't use the site (US COPPA).
+ * Ages are by birth year, so an account turns full at the start of the year
+ * the member turns 18.
+ */
+export const ADULT_AGE = 18;
+export const MIN_AGE = 13;
+
+export function ageFromYear(birthYear: number | null | undefined, now = new Date()): number | null {
+  if (!birthYear) return null;
+  return now.getFullYear() - birthYear;
+}
+
+export function isTeenYear(birthYear: number | null | undefined): boolean {
+  const age = ageFromYear(birthYear);
+  return age !== null && age < ADULT_AGE;
+}
+
+export const TEEN_READ_ONLY = "Posting in the Classifieds and Forums opens up when you turn 18. You can still browse and read everything.";

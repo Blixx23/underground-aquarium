@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { isTeen } from "@/lib/age/server";
+import { TEEN_READ_ONLY } from "@/lib/age/rules";
 import { createClient } from "@/lib/supabase/server";
 import { awardBubbles } from "@/lib/awardBubbles";
 import { checkPostMilestones } from "@/lib/bubbleMilestones";
@@ -83,6 +85,10 @@ export async function POST(req: Request) {
   }
   if (!user) {
     return NextResponse.json({ error: "Sign in to post." }, { status: 401 });
+  }
+  // Under 18: Forums are read-only (see lib/age/rules.ts).
+  if (await isTeen(user.id)) {
+    return NextResponse.json({ error: TEEN_READ_ONLY }, { status: 403 });
   }
 
   const { data: cat } = await supabase

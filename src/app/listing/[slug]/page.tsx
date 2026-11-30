@@ -25,6 +25,8 @@ import { speciesForAd } from "@/lib/marketplace/speciesAds";
 import { shareCardUrl } from "@/lib/seo/share";
 import { createClient } from "@/lib/supabase/server";
 import { supabasePublic } from "@/lib/supabase/public";
+import { isTeen } from "@/lib/age/server";
+import TeenNotice from "@/components/TeenNotice";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { categoryLabel } from "@/lib/marketplace/categories";
 import {
@@ -197,6 +199,8 @@ export default async function ListingPage({
   } as unknown as ListingRow;
 
   const isOwner = !!user && user.id === listing.user_id;
+  // Under 18: Classifieds are read-only, so no seller contact or "Message seller".
+  const teen = await isTeen(user?.id);
   // Has this member saved the ad (the heart)?
   const isSaved =
     !!user && !isOwner
@@ -524,7 +528,8 @@ export default async function ListingPage({
                 </>
               ) : (
                 <>
-                  {messagingOn && (
+                  {teen && <TeenNotice className="mt-4" />}
+                  {messagingOn && !teen && (
                     <Link
                       href={`/messages/new?listing=${listing.slug}`}
                       className="mt-4 inline-flex items-center justify-center gap-2 w-full px-5 py-3 rounded-xl bg-ocean-600 hover:bg-ocean-500 text-white font-medium transition-colors"
@@ -534,7 +539,7 @@ export default async function ListingPage({
                     </Link>
                   )}
 
-                  {(emailShown || listing.contact_phone) &&
+                  {!teen && (emailShown || listing.contact_phone) &&
                     (user ? (
                       <ListingContact
                         email={emailShown ? listing.contact_email : null}
@@ -561,7 +566,7 @@ export default async function ListingPage({
                       </div>
                     ))}
 
-                  {!canBeContacted && (
+                  {!canBeContacted && !teen && (
                       <p className="mt-4 text-sm text-ocean-500">
                         This poster didn&apos;t leave a way to contact them.
                       </p>

@@ -1,5 +1,8 @@
 "use client";
 
+import { useIsTeen } from "@/lib/age/useTeen";
+import TeenNotice from "@/components/TeenNotice";
+
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -8,7 +11,7 @@ import { MAX_REPLY, tooLongMessage } from "@/lib/forum/limits";
 import CharCounter from "@/components/forum/CharCounter";
 import MentionPicker from "@/components/mentions/MentionPicker";
 
-export default function ReplyBox({
+function ReplyBoxInner({
   threadId,
   parentId = null,
   compact = false,
@@ -127,4 +130,11 @@ export default function ReplyBox({
       </div>
     </div>
   );
+}
+
+/** Members under 18 can read but not post here. */
+export default function ReplyBox(props: React.ComponentProps<typeof ReplyBoxInner>) {
+  const teen = useIsTeen();
+  if (teen) return <TeenNotice />;
+  return <ReplyBoxInner {...props} />;
 }

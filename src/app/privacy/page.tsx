@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         <h1 className="font-display text-3xl sm:text-4xl text-white mb-2">
           Privacy Policy
         </h1>
-        <p className="text-ocean-400 text-sm mb-10">Last updated: November 23, 2026</p>
+        <p className="text-ocean-400 text-sm mb-10">Last updated: November 30, 2026</p>
 
         <div className="space-y-8 text-ocean-200 leading-relaxed">
           <section className="space-y-3">
@@ -38,9 +38,12 @@ export default function PrivacyPage() {
               Who can use the Service
             </h2>
             <p>
-              Underground Aquarium is for people 18 and older. We do not
-              knowingly collect personal information from anyone under 18. If we
-              learn that we have, we will delete it.
+              Underground Aquarium is for people 13 and older. Members under 18
+              need a parent or guardian&apos;s permission. We ask every member for
+              their birth year once; it is kept private, never shown on a
+              profile, and used only to set which features are open to them. We
+              do not knowingly collect personal information from anyone under
+              13. If we learn that we have, we will delete it.
             </p>
           </section>
 

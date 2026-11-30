@@ -1,5 +1,8 @@
 "use client";
 
+import { useIsTeen } from "@/lib/age/useTeen";
+import TeenNotice from "@/components/TeenNotice";
+
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -19,7 +22,7 @@ import MentionPicker from "@/components/mentions/MentionPicker";
 const MAX_PHOTOS = 4;
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024; // checked before converting and shrinking
 
-export default function NewThreadForm({
+function NewThreadFormInner({
   category: initialCategory = "",
   choices,
 }: {
@@ -307,4 +310,11 @@ export default function NewThreadForm({
       </div>
     </div>
   );
+}
+
+/** Members under 18 can read but not post here. */
+export default function NewThreadForm(props: React.ComponentProps<typeof NewThreadFormInner>) {
+  const teen = useIsTeen();
+  if (teen) return <TeenNotice />;
+  return <NewThreadFormInner {...props} />;
 }

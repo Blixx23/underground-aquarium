@@ -1,5 +1,8 @@
 "use client";
 
+import { useIsTeen } from "@/lib/age/useTeen";
+import TeenNotice from "@/components/TeenNotice";
+
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -99,7 +102,7 @@ function kindOf(listing: ExistingListing): ListingKind {
   return "sale";
 }
 
-export default function PostListingForm({
+function PostListingFormInner({
   regions,
   existing,
 }: {
@@ -949,4 +952,11 @@ export default function PostListingForm({
       </div>
     </form>
   );
+}
+
+/** Members under 18 can read but not post here. */
+export default function PostListingForm(props: React.ComponentProps<typeof PostListingFormInner>) {
+  const teen = useIsTeen();
+  if (teen) return <TeenNotice />;
+  return <PostListingFormInner {...props} />;
 }

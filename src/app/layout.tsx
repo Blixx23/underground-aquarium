@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import AgeGate from "@/components/AgeGate";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import BottomNav from "@/components/layout/BottomNav";
@@ -171,6 +172,7 @@ export default function RootLayout({
         <BottomNav />
         <GetAppBanner />
         <SiteAnalytics />
+        <AgeGate />
       </body>
     </html>
   );
