@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CardPhoto from "@/components/marketplace/CardPhoto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -638,12 +639,10 @@ export default async function ListingPage({
                 >
                   <div className="relative aspect-[4/3] bg-gradient-to-br from-ocean-800 to-ocean-950 flex items-center justify-center overflow-hidden">
                     {r.images?.[0] ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                      <CardPhoto
                         src={thumb(r.images[0], 384)}
                         alt={r.title}
-                        loading="lazy"
-                        className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : (
                       <Fish className="w-8 h-8 text-ocean-700" />

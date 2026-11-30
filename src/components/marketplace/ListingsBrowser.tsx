@@ -1,5 +1,6 @@
 "use client";
 
+import CardPhoto from "@/components/marketplace/CardPhoto";
 import { useRestoreScroll, useUrlParam } from "@/lib/hooks/useUrlState";
 import { Fragment, useMemo, useState } from "react";
 import FeaturedShopCard from "@/components/stores/FeaturedShopCard";
@@ -235,12 +236,10 @@ export default function ListingsBrowser({
               >
                 <div className="relative aspect-[4/3] bg-gradient-to-br from-ocean-800 to-ocean-950 flex items-center justify-center overflow-hidden">
                   {image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <CardPhoto
                       src={thumb(image, 640)}
                       alt={listing.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
                     <NoPhoto category={listing.is_wanted ? "wanted" : listing.category} showLabel={false} />

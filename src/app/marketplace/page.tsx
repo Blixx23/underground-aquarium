@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { thumb } from "@/lib/images/thumb";
+import CardPhoto from "@/components/marketplace/CardPhoto";
 import Link from "next/link";
 import { MapPin, Waves, Tag, ArrowRight, Plus, Fish } from "lucide-react";
 import { supabasePublic } from "@/lib/supabase/public";
@@ -182,10 +184,9 @@ export default async function MarketplacePage() {
                   href={listingHref(l.slug)}
                   className="group overflow-hidden rounded-2xl border border-ocean-800/60 bg-ocean-900/40 transition-colors hover:border-ocean-600"
                 >
-                  <div className="flex aspect-square items-center justify-center bg-ocean-950">
+                  <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-ocean-950">
                     {l.images?.[0] ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={l.images[0]} alt="" loading="lazy" className="h-full w-full object-cover" />
+                      <CardPhoto src={thumb(l.images[0], 640)} alt="" />
                     ) : (
                       <NoPhoto category={l.is_wanted ? "wanted" : l.category} />
                     )}
