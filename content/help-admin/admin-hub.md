@@ -1,13 +1,18 @@
 ---
-title: The admin Dashboard and side menu
+title: The admin Inbox and side menu
 category: Admin basics
-summary: What the admin Dashboard's waiting list, counts and badges mean, how the side menu works on phone and desktop, and what the email line at the top is telling you.
+summary: What the admin Inbox's waiting list, counts and badges mean, how the side menu works on phone and desktop, and what the email line at the top is telling you.
 order: 10
 keywords: admin home, stats, reports tabs, admin menu groups, admin panel, control panel, backend, waiting count, badges, admin menu, nav, things waiting on you, everything caught up, email health banner, new shops, tank reports, events
 pages: /admin
 ---
 
-The admin Dashboard at /admin is your home base. It shows a one-line health check for email and a list of only the things waiting on you, oldest first. Every admin screen is in the side menu, so the Dashboard doesn't list them again. Every admin page also shows the same **Admin** side menu, so you can jump between queues without going back to the Dashboard.
+The admin Inbox at /admin is your home base. It shows a one-line health check for email and a list of only the things waiting on you, oldest first. Every admin screen is in the side menu, so the Inbox doesn't list them again. Every admin page also shows the same **Admin** side menu, so you can jump between queues without going back to the Inbox.
+
+Under each waiting line, the Inbox shows the oldest few items by name and how long each has waited, so you can see what's there before opening the screen. Press a line or an item to go to the screen where it's handled.
+
+## Why do some menu items have tabs?
+Related screens share one menu item, with tabs across the top: **Shops** (All shops, New, Claims, Fixes, Wholesale), **Rankings** (Top Stores, Highlights), **Reports** (Posts and members, Tanks, Feedback), **Members** (Notify, Bubbles), **Submissions** (Species, Photos, Videos, Glossary), **Courses & guides** (Courses, Breeding guides), **Email** (Delivery, Campaigns) and **Stats** (Members, Shops). A tab with something waiting shows its count, and the menu item shows the total for all its tabs.
 
 ## How do I get to the admin area?
 1. Sign in with an account that has admin rights (see [Admin access and roles](/admin/help/admin-access-and-roles)).
@@ -18,15 +23,15 @@ You can also type /admin into the address bar. There is no Admin link in the sit
 
 If you are signed out, /admin sends you to the sign-in page. If you are signed in but not an admin, you get the site's "not found" page, on purpose, so the admin area doesn't advertise itself.
 
-## What does the line under "Dashboard" mean?
-Under the **Dashboard** heading is a single sentence:
+## What does the line under "Inbox" mean?
+Under the **Inbox** heading is a single sentence:
 
 - "N things waiting on you." (or "1 thing waiting on you.") when any queue has something in it.
 - "Everything's caught up." when every counted queue is at zero.
 
 The number is the total of every queue listed in [What each count measures](/admin/help/admin-hub#what-each-count-measures).
 
-**Known issue:** the Courses count is every course that is not published yet, including drafts you are deliberately keeping unpublished. As long as you have a draft course, the Dashboard will never say "Everything's caught up." Workaround: read the individual lines instead of relying on the total.
+**Known issue:** the Courses count is every course that is not published yet, including drafts you are deliberately keeping unpublished. As long as you have a draft course, the Inbox will never say "Everything's caught up." Workaround: read the individual lines instead of relying on the total.
 
 ## What is the colored email line at the top?
 Just below the waiting line is a colored bar with a mail icon. It is a one-sentence verdict on the whole email system, and pressing it opens [Email](/admin/email). It is at the top because an email system that has stopped working looks exactly like one that is quiet. The possible messages, in the order they are checked:
@@ -42,7 +47,7 @@ Just below the waiting line is a colored bar with a mail icon. It is a one-sente
 
 What to do about each one is covered in [Email queue and health](/admin/help/email-queue-and-health).
 
-## What is the list on the Dashboard?
+## What is the list on the Inbox?
 One line per queue that has something in it, with how many are waiting and how long the oldest has waited, oldest first. Press a line to open the page that handles it. When every queue is empty you see "Nothing is waiting. Every queue is empty."
 
 ## What each count measures
@@ -66,7 +71,7 @@ Each count is a live database count, taken fresh every time an admin page loads:
 
 All shops, Wholesale, Stats, Campaigns, Bubbles and Admin help have no count.
 
-The list of queues lives in one file, src/lib/admin/sections.ts. The menu, the badges, the Dashboard and the AI team's morning session all read from it, so a queue added there shows up everywhere at once, and the site won't build if a new admin page is left out of it.
+The list of queues lives in one file, src/lib/admin/sections.ts. The menu, the badges, the Inbox and the AI team's morning session all read from it, so a queue added there shows up everywhere at once, and the site won't build if a new admin page is left out of it.
 
 If one of these tables doesn't exist yet (for example, a feature whose SQL step hasn't been run), its count quietly shows as zero instead of breaking the page. A zero is therefore not proof a queue is working; see [Admin troubleshooting](/admin/help/admin-troubleshooting).
 
@@ -76,11 +81,11 @@ Every page under /admin shows the same menu:
 - **On a computer (wide screen):** a sticky rail on the left headed "Admin". Each item shows an icon, a label, a short subtitle, and an amber number badge when something is waiting. The page you are on is highlighted.
 - **On a phone or narrow window:** a row of pill buttons across the top that you swipe sideways. Each pill shows the label and an amber number when something is waiting.
 
-The menu is grouped under headings: **Today** (Dashboard, AI team, Stats), **Shops** (All shops, New shops, Store claims, Shop fixes, Wholesale), **Community** (Reports, Events, Feedback, Bubbles), **Content** (Species, Species photos, Breeding videos, Glossary, Courses), **Email** (Email, Campaigns), **Society** and **Help** (Admin help). On a phone the pills run in the same order without headings.
+The menu is grouped under headings: **Today** (Inbox, AI team, Stats), **Shops** (All shops, New shops, Store claims, Shop fixes, Wholesale), **Community** (Reports, Events, Feedback, Bubbles), **Content** (Species, Species photos, Breeding videos, Glossary, Courses), **Email** (Email, Campaigns), **Society** and **Help** (Admin help). On a phone the pills run in the same order without headings.
 
 **Reports** covers two pages, shown as tabs at the top: **Posts and members** (/admin/reports) and **Tanks** (/admin/tank-reports). **Stats** works the same way: **Members** (/admin/site-stats) and **Shops** (/admin/shop-stats).
 
-The badges use exactly the same counts as the Dashboard list.
+The badges use exactly the same counts as the Inbox list.
 
 ## Why does the Society link leave the admin area?
 The **Society** menu item opens the Society's own officer page at /c/underground-aquarium-society/admin. That page is part of the clubs system, not the /admin area, so:
@@ -96,10 +101,10 @@ No. Counts are worked out when a page loads. After you clear items in a queue, t
 ## Common problems
 **I get "not found" at /admin.** Your account isn't flagged as an admin, or you are signed into a different account. See [Admin access and roles](/admin/help/admin-access-and-roles).
 
-**The Dashboard says something is waiting but the queue looks empty.** Some screens filter differently from the count. Feedback counts both New and In progress, but the Feedback screen opens on the **New** tab; check **In progress**. Courses counts drafts. Email counts failed messages, which live on the failed list inside /admin/email (including rows marked "Not sent · on the do-not-email list").
+**The Inbox says something is waiting but the queue looks empty.** Some screens filter differently from the count. Feedback counts both New and In progress, but the Feedback screen opens on the **New** tab; check **In progress**. Courses counts drafts. Email counts failed messages, which live on the failed list inside /admin/email (including rows marked "Not sent · on the do-not-email list").
 
-**The email line is red and says the health check couldn't run.** The email health database function is missing or erroring. The rest of the Dashboard still works. See [Admin troubleshooting](/admin/help/admin-troubleshooting).
+**The email line is red and says the health check couldn't run.** The email health database function is missing or erroring. The rest of the Inbox still works. See [Admin troubleshooting](/admin/help/admin-troubleshooting).
 
 **A queue I know has items shows no badge.** The count query failed (for example, the table is missing) and was treated as zero. Open the queue page itself; if it errors too, the table or SQL step is missing.
 
-**I can't find a screen on the Dashboard.** The Dashboard only lists what's waiting. Every screen is in the side menu.
+**I can't find a screen on the Inbox.** The Inbox only lists what's waiting. Every screen is in the side menu.

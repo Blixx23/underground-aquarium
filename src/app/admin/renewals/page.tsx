@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { CalendarClock } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import SectionTabs from "@/components/admin/SectionTabs";
 import RenewalsTable from "./RenewalsTable";
 import { todayLA, type Renewal } from "@/lib/admin/renewals";
 
@@ -30,7 +29,6 @@ export default async function RenewalsPage() {
           Domains, the DMCA agent, subscriptions and anything else that expires. Rows show on the Dashboard once
           they&apos;re inside their warning window.
         </p>
-        <SectionTabs current="/admin/renewals" />
 
         {error ? (
           <div className="rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-100">

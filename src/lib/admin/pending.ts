@@ -90,3 +90,40 @@ export const adminPending = cache(async (): Promise<PendingCounts> => {
   for (const q of await queueStatus(false)) out[q.section] = (out[q.section] ?? 0) + q.count;
   return out;
 });
+
+export type QueueSample = { title: string; at: string | null };
+
+// Columns that usually hold something readable, best first. Email is left out on purpose.
+const TITLE_COLUMNS = [
+  "name", "title", "common_name", "term", "display_name", "label", "subject", "store_name",
+  "reason", "message", "body", "caption", "notes", "description",
+];
+
+/**
+ * The oldest few items in a queue, with a readable line each, so the Inbox can
+ * show what's actually waiting without opening every screen. Best effort: a
+ * table it can't read just shows no preview.
+ */
+export const queueSamples = cache(async (label: string, limit = 3): Promise<QueueSample[]> => {
+  const found = ADMIN_SECTIONS.flatMap((s) => s.queues ?? []).find((q) => q.label === label);
+  if (!found) return [];
+  const society = await societyId();
+  if (found.society && !society) return [];
+  const col = found.since ?? "created_at";
+  try {
+    const { data, error } = await filtered(supabaseAdmin.from(found.table).select("*"), found, society)
+      .order(col, { ascending: true, nullsFirst: false })
+      .limit(limit);
+    if (error || !data) return [];
+    return (data as Record<string, unknown>[]).map((row) => {
+      const key = TITLE_COLUMNS.find((k) => typeof row[k] === "string" && (row[k] as string).trim());
+      const raw = key ? String(row[key]).replace(/\s+/g, " ").trim() : "";
+      return {
+        title: raw ? (raw.length > 90 ? raw.slice(0, 87) + "..." : raw) : "Untitled",
+        at: (row[col] as string | null | undefined) ?? null,
+      };
+    });
+  } catch {
+    return [];
+  }
+});

@@ -1,8 +1,7 @@
 import {
-  Trophy,
-  LayoutDashboard, Mail, Megaphone, Store, Wrench, Flag, Fish, BookOpen,
-  GraduationCap, Droplets, MessageSquare, Users, Camera, Clapperboard, BarChart3, LifeBuoy,
-  CalendarDays, MapPin, Warehouse, Bot, Egg, Award, Bell,
+  Trophy, Inbox, Mail, Store, Flag, Fish,
+  GraduationCap, Users, BarChart3, LifeBuoy,
+  CalendarDays, Bot, Award, Bell,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { SOCIETY_CLUB_PATH, SOCIETY_NAME } from "@/lib/config";
@@ -74,9 +73,9 @@ export type AdminSection = {
 };
 
 export const ADMIN_SECTIONS: AdminSection[] = [
-  // Today
+  // Today. The Inbox is every queue in one list, oldest first.
   {
-    href: "/admin", label: "Dashboard", sub: "Everything waiting on you", group: "today", Icon: LayoutDashboard, exact: true,
+    href: "/admin", label: "Inbox", sub: "Everything waiting on you", group: "today", Icon: Inbox, exact: true,
     about: "Everything waiting on you, in one place, plus everything that expires (domains, the DMCA agent, subscriptions).",
     tab: "Waiting",
     also: [{ href: "/admin/renewals", label: "Renewals" }],
@@ -107,48 +106,45 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     also: [{ href: "/admin/shop-stats", label: "Shops" }],
   },
 
-  // Shops
+  // Shops: one item, a tab per job.
   {
-    href: "/admin/shops", label: "All shops", sub: "Dashboards, show or hide", group: "shops", Icon: Store,
-    about: "Every shop in the directory: open its dashboard, show or hide it.",
+    href: "/admin/shops", label: "Shops", sub: "New, claims, fixes, wholesale", group: "shops", Icon: Store,
+    about:
+      "Every shop in the directory (open its dashboard, show or hide it), plus tabs for shops members suggested, owners claiming a listing, wrong hours or closed shops flagged by shoppers, and wholesale-only businesses kept off the directory.",
+    tab: "All shops",
+    also: [
+      { href: "/admin/pending-shops", label: "New" },
+      { href: "/admin/stores", label: "Claims" },
+      { href: "/admin/store-fixes", label: "Fixes" },
+      { href: "/admin/wholesale", label: "Wholesale" },
+    ],
+    queues: [
+      { label: "Suggested shops", table: "fish_stores", where: [["status", "pending"]], href: "/admin/pending-shops" },
+      { label: "Store claims", table: "store_claims", where: [["status", "pending"]], href: "/admin/stores" },
+      { label: "Shop fixes", table: "store_edit_suggestions", where: [["status", "open"]], href: "/admin/store-fixes" },
+    ],
   },
   {
-    href: "/admin/pending-shops", label: "New shops", sub: "Shops members suggested", group: "shops", Icon: MapPin,
-    about: "Shops members suggested, waiting to go in the directory.",
-    queues: [{ label: "Suggested shops", table: "fish_stores", where: [["status", "pending"]] }],
-  },
-  {
-    href: "/admin/stores", label: "Store claims", sub: "Owners claiming a shop", group: "shops", Icon: Store,
-    about: "Shop owners asking to manage their listing.",
-    queues: [{ label: "Store claims", table: "store_claims", where: [["status", "pending"]] }],
-  },
-  {
-    href: "/admin/store-fixes", label: "Shop fixes", sub: "Wrong hours, moved, closed", group: "shops", Icon: Wrench,
-    about: "Wrong hours, moved or closed shops, flagged by shoppers.",
-    queues: [{ label: "Shop fixes", table: "store_edit_suggestions", where: [["status", "open"]] }],
-  },
-  {
-    href: "/admin/wholesale", label: "Wholesale", sub: "Wholesale-only businesses", group: "shops", Icon: Warehouse,
-    about: "Wholesale-only businesses, kept off the public directory.",
-  },
-  {
-    href: "/admin/top-shops", label: "Top Stores", sub: "Quarterly Top 25, 50, 100 and rewards", group: "shops", Icon: Trophy,
-    about: "This quarter's standings, and each finished quarter's winners with a checklist for sending their reward.",
-  },
-  {
-    href: "/admin/shop-highlights", label: "Shop highlights", sub: "Top shops by times seen", group: "shops", Icon: Award,
-    about: "Shops ranked by how often they were seen in the local shop cards and on their own page.",
+    href: "/admin/top-shops", label: "Rankings", sub: "Top Stores and highlights", group: "shops", Icon: Trophy,
+    about:
+      "This quarter's Top Stores standings and each finished quarter's winners with a reward checklist, plus shops ranked by how often they were seen.",
+    tab: "Top Stores",
+    also: [{ href: "/admin/shop-highlights", label: "Highlights" }],
   },
 
   // Community
   {
-    href: "/admin/reports", label: "Reports", sub: "Flagged posts, members, tanks", group: "community", Icon: Flag,
-    about: "Posts, members and community tanks the community flagged.",
+    href: "/admin/reports", label: "Reports", sub: "Flags and member feedback", group: "community", Icon: Flag,
+    about: "Posts, members and community tanks the community flagged, and what members have written in about.",
     tab: "Posts and members",
-    also: [{ href: "/admin/tank-reports", label: "Tanks" }],
+    also: [
+      { href: "/admin/tank-reports", label: "Tanks" },
+      { href: "/admin/feedback", label: "Feedback" },
+    ],
     queues: [
       { label: "Flagged posts and members", table: "reports", where: [["status", "open"]] },
       { label: "Flagged tanks", table: "tank_reports", where: [["status", "open"]], href: "/admin/tank-reports" },
+      { label: "Member feedback", table: "feedback", whereIn: ["status", ["new", "in_progress"]], href: "/admin/feedback" },
     ],
   },
   {
@@ -157,60 +153,53 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     queues: [{ label: "Events to approve", table: "events", where: [["status", "pending"]] }],
   },
   {
-    href: "/admin/feedback", label: "Feedback", sub: "What members sent in", group: "community", Icon: MessageSquare,
-    about: "What members have written in about.",
-    queues: [{ label: "Member feedback", table: "feedback", whereIn: ["status", ["new", "in_progress"]] }],
-  },
-  {
-    href: "/admin/notify", label: "Notify members", sub: "Send everyone a notification", group: "community", Icon: Bell,
-    about: "Send one Site news notification to every member's bell, and by email to those who get Site news emails.",
-  },
-  {
-    href: "/admin/bubbles", label: "Bubbles", sub: "Award or deduct", group: "community", Icon: Droplets,
-    about: "Award or deduct member bubbles by hand.",
+    href: "/admin/notify", label: "Members", sub: "Notify everyone, bubbles", group: "community", Icon: Bell,
+    about:
+      "Send one Site news notification to every member's bell (and by email to those who get Site news emails), and award or deduct member bubbles by hand.",
+    tab: "Notify",
+    also: [{ href: "/admin/bubbles", label: "Bubbles" }],
   },
 
   // Content
   {
-    href: "/admin/species", label: "Species", sub: "Suggested fish", group: "content", Icon: Fish,
-    about: "Fish and animals the community suggested.",
-    queues: [{ label: "Suggested species", table: "species_suggestions", where: [["status", "pending"]] }],
+    href: "/admin/species", label: "Submissions", sub: "Species, photos, videos, terms", group: "content", Icon: Fish,
+    about:
+      "What members sent in for the library: suggested species, photos for species pages, breeding clips and glossary terms.",
+    tab: "Species",
+    also: [
+      { href: "/admin/species-photos", label: "Photos" },
+      { href: "/admin/species-videos", label: "Videos" },
+      { href: "/admin/glossary", label: "Glossary" },
+    ],
+    queues: [
+      { label: "Suggested species", table: "species_suggestions", where: [["status", "pending"]] },
+      { label: "Species photos", table: "species_photos", where: [["status", "pending"]], href: "/admin/species-photos" },
+      { label: "Breeding videos", table: "species_videos", where: [["status", "pending"]], href: "/admin/species-videos" },
+      { label: "Glossary terms", table: "glossary_suggestions", where: [["status", "pending"]], href: "/admin/glossary" },
+    ],
   },
   {
-    href: "/admin/species-photos", label: "Species photos", sub: "Member photos to review", group: "content", Icon: Camera,
-    about: "Members' photos waiting to go on species pages.",
-    queues: [{ label: "Species photos", table: "species_photos", where: [["status", "pending"]] }],
-  },
-  {
-    href: "/admin/species-videos", label: "Breeding videos", sub: "Member clips to review", group: "content", Icon: Clapperboard,
-    about: "Members' courtship, spawning, egg and fry clips to review.",
-    queues: [{ label: "Breeding videos", table: "species_videos", where: [["status", "pending"]] }],
-  },
-  {
-    href: "/admin/breeding-guides", label: "Breeding guides", sub: "AI drafts to approve", group: "content", Icon: Egg,
-    about: "Breeding guides the AI drafted and fact-checked for new species, waiting for a yes before they go live.",
-    queues: [{ label: "Breeding guide drafts", table: "breeding_guides", where: [["is_published", false]], since: "drafted_at" }],
-  },
-  {
-    href: "/admin/glossary", label: "Glossary", sub: "Suggested terms", group: "content", Icon: BookOpen,
-    about: "Glossary terms waiting to be approved.",
-    queues: [{ label: "Glossary terms", table: "glossary_suggestions", where: [["status", "pending"]] }],
-  },
-  {
-    href: "/admin/courses", label: "Courses", sub: "Lessons and quizzes", group: "content", Icon: GraduationCap,
-    about: "Lessons, quizzes and drafts still to publish.",
-    queues: [{ label: "Unpublished courses", table: "courses", where: [["is_published", false]] }],
+    href: "/admin/courses", label: "Courses & guides", sub: "Lessons and breeding guides", group: "content", Icon: GraduationCap,
+    about:
+      "Lessons, quizzes and drafts still to publish, and breeding guides the AI drafted and fact-checked, waiting for a yes before they go live.",
+    tab: "Courses",
+    also: [{ href: "/admin/breeding-guides", label: "Breeding guides" }],
+    queues: [
+      { label: "Unpublished courses", table: "courses", where: [["is_published", false]] },
+      {
+        label: "Breeding guide drafts", table: "breeding_guides", where: [["is_published", false]], since: "drafted_at",
+        href: "/admin/breeding-guides",
+      },
+    ],
   },
 
   // Email
   {
-    href: "/admin/email", label: "Email", sub: "Queue, health and delivery", group: "email", Icon: Mail,
-    about: "Queue, delivery and health for everything the site sends.",
+    href: "/admin/email", label: "Email", sub: "Delivery and campaigns", group: "email", Icon: Mail,
+    about: "Queue, delivery and health for everything the site sends, and the email sequences and who is in them.",
+    tab: "Delivery",
+    also: [{ href: "/admin/campaigns", label: "Campaigns" }],
     queues: [{ label: "Failed emails", table: "email_queue", where: [["status", "failed"]], whereNull: ["cleared_at"] }],
-  },
-  {
-    href: "/admin/campaigns", label: "Campaigns", sub: "Sequences and who is in them", group: "email", Icon: Megaphone,
-    about: "Email sequences and the shops walking through them.",
   },
 
   // Society

@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Admin help", robots: { index: false,
 export const dynamic = "force-dynamic";
 
 const POPULAR: { label: string; href: string }[] = [
-  { label: "The Dashboard", href: "/admin/help/admin-hub" },
+  { label: "The Inbox", href: "/admin/help/admin-hub" },
   { label: "Reports queue", href: "/admin/help/reports-queue" },
   { label: "Store claims", href: "/admin/help/store-claims" },
   { label: "Approving events", href: "/admin/help/events-review" },

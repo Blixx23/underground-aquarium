@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck, ArrowRight, Mail, CheckCircle2 } from "lucide-react";
 import { ADMIN_SECTIONS } from "@/lib/admin/sections";
-import { queueStatus } from "@/lib/admin/pending";
+import { queueStatus, queueSamples } from "@/lib/admin/pending";
 import { readHealth, verdict } from "@/lib/email/health";
-import SectionTabs from "@/components/admin/SectionTabs";
 
-export const metadata: Metadata = { title: "Admin" };
+export const metadata: Metadata = { title: "Admin inbox" };
 export const dynamic = "force-dynamic";
 
 /**
@@ -26,6 +25,7 @@ export default async function AdminHubPage() {
 
   const waiting = queues.filter((q) => q.count > 0).sort((a, b) => (b.oldestHours ?? 0) - (a.oldestHours ?? 0));
   const total = waiting.reduce((sum, q) => sum + q.count, 0);
+  const samples = await Promise.all(waiting.map((q) => queueSamples(q.label)));
   const iconFor = (section: string) => ADMIN_SECTIONS.find((s) => s.href === section)?.Icon ?? ShieldCheck;
 
   const v = health.ok ? verdict(health.health) : null;
@@ -45,12 +45,11 @@ export default async function AdminHubPage() {
       <div className="mx-auto max-w-3xl">
         <div className="mb-2 flex items-center gap-3">
           <ShieldCheck className="h-6 w-6 text-amber-300" />
-          <h1 className="font-display text-2xl text-white sm:text-3xl">Dashboard</h1>
+          <h1 className="font-display text-2xl text-white sm:text-3xl">Inbox</h1>
         </div>
         <p className="mb-6 text-ocean-400">
           {total > 0 ? `${total} thing${total === 1 ? "" : "s"} waiting on you, oldest first.` : "Everything's caught up."}
         </p>
-        <SectionTabs current="/admin" />
 
         {/* Email gets its own line at the top, because silence from an email
             system is indistinguishable from it working. */}
@@ -70,14 +69,12 @@ export default async function AdminHubPage() {
           </div>
         ) : (
           <ul className="space-y-2">
-            {waiting.map((q) => {
+            {waiting.map((q, i) => {
               const Icon = iconFor(q.section);
+              const items = samples[i];
               return (
-                <li key={`${q.href}-${q.label}`}>
-                  <Link
-                    href={q.href}
-                    className="group flex items-center gap-3 rounded-2xl border border-ocean-800/60 bg-ocean-900/40 p-4 transition-colors hover:bg-ocean-800/50"
-                  >
+                <li key={`${q.href}-${q.label}`} className="overflow-hidden rounded-2xl border border-ocean-800/60 bg-ocean-900/40">
+                  <Link href={q.href} className="group flex items-center gap-3 p-4 transition-colors hover:bg-ocean-800/50">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-400 text-ocean-950">
                       <Icon className="h-5 w-5" />
                     </span>
@@ -87,8 +84,31 @@ export default async function AdminHubPage() {
                         {q.count} waiting{q.oldestHours !== null ? `, oldest ${age(q.oldestHours)}` : ""}
                       </span>
                     </span>
+                    <span className="hidden text-sm text-amber-300 sm:inline">Review</span>
                     <ArrowRight className="h-4 w-4 shrink-0 text-ocean-600 transition-transform group-hover:translate-x-1" />
                   </Link>
+                  {items.length > 0 && (
+                    <ul className="border-t border-ocean-800/60">
+                      {items.map((it, j) => (
+                        <li key={j}>
+                          <Link
+                            href={q.href}
+                            className="flex items-center gap-3 border-b border-ocean-800/40 px-4 py-2 text-sm last:border-0 hover:bg-ocean-800/40"
+                          >
+                            <span className="min-w-0 flex-1 truncate text-ocean-200">{it.title}</span>
+                            {it.at && (
+                              <span className="shrink-0 text-xs text-ocean-500">
+                                {age(Math.max(0, Math.round((Date.now() - new Date(it.at).getTime()) / 3_600_000)))}
+                              </span>
+                            )}
+                          </Link>
+                        </li>
+                      ))}
+                      {q.count > items.length && (
+                        <li className="px-4 py-2 text-xs text-ocean-500">and {q.count - items.length} more</li>
+                      )}
+                    </ul>
+                  )}
                 </li>
               );
             })}
