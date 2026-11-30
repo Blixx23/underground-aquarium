@@ -29,6 +29,8 @@ import {
   Minimize2,
   Maximize2,
   Wrench,
+  Gauge,
+  ArrowRight,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -788,6 +790,7 @@ export default function TankBuilder({
     ? "warn"
     : "good";
   const verdict = hasStock ? scoreLabel(result.score, conflicts.length) : "Add fish to score it";
+  const showResultsBar = hasStock && panel === "build" && !searchOpen;
 
   const stockingColor =
     result.stocking.level === "over" ? "bg-red-500" : result.stocking.level === "near" ? "bg-amber-500" : "bg-emerald-500";
@@ -917,10 +920,10 @@ export default function TankBuilder({
               aria-selected={panel === "build"}
               onClick={() => showPanel("build")}
               className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold transition-colors ${
-                panel === "build" ? "bg-emerald-500/15 text-emerald-200" : "text-ocean-300"
+                panel === "build" ? "bg-emerald-500/20 text-emerald-100 ring-1 ring-emerald-400/40" : "text-ocean-200"
               }`}
             >
-              <Wrench className="h-4 w-4 shrink-0" /> Build
+              <Wrench className="h-4 w-4 shrink-0 text-emerald-300" /> Build
               {hasStock && (
                 <span className="rounded-full bg-white/10 px-1.5 text-[11px] font-semibold tabular-nums text-white">{fishCount}</span>
               )}
@@ -931,10 +934,10 @@ export default function TankBuilder({
               aria-selected={panel === "results" && view === "compatibility"}
               onClick={() => showPanel("results", "compatibility")}
               className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold transition-colors ${
-                panel === "results" && view === "compatibility" ? "bg-emerald-500/15 text-emerald-200" : "text-ocean-300"
+                panel === "results" && view === "compatibility" ? "bg-sky-500/20 text-sky-100 ring-1 ring-sky-400/40" : "text-ocean-200"
               }`}
             >
-              Results
+              <Gauge className="h-4 w-4 shrink-0 text-sky-300" /> Results
               {hasStock && (
                 <span
                   className={`rounded-full px-1.5 text-[11px] font-bold tabular-nums ${
@@ -951,10 +954,10 @@ export default function TankBuilder({
               aria-selected={panel === "results" && view === "water"}
               onClick={() => showPanel("results", "water")}
               className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold transition-colors ${
-                panel === "results" && view === "water" ? "bg-emerald-500/15 text-emerald-200" : "text-ocean-300"
+                panel === "results" && view === "water" ? "bg-cyan-500/20 text-cyan-100 ring-1 ring-cyan-400/40" : "text-ocean-200"
               }`}
             >
-              <Droplets className="h-4 w-4 shrink-0" /> Water
+              <Droplets className="h-4 w-4 shrink-0 text-cyan-300" /> Water
             </button>
           </div>
           <button
@@ -1973,10 +1976,50 @@ export default function TankBuilder({
       )}
 
       {/* Floating save bar: shows whenever there's something to save and the save card is off screen. */}
+      {/* Phones: while building, a big "see your results" bar at the bottom, so the
+          score is never hidden behind a tab nobody notices. */}
+      {showResultsBar && (
+        <div className="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-3 xl:hidden">
+          <button
+            type="button"
+            onClick={() => showPanel("results", "compatibility")}
+            className={`flex w-full max-w-xl items-center gap-3 rounded-2xl border px-4 py-3 text-left shadow-2xl shadow-black/60 backdrop-blur-xl ${
+              tone === "good"
+                ? "border-emerald-400/50 bg-emerald-950/95"
+                : tone === "warn"
+                ? "border-amber-400/50 bg-amber-950/95"
+                : "border-red-400/50 bg-red-950/95"
+            }`}
+          >
+            <span
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold tabular-nums ${
+                tone === "good" ? "bg-emerald-400 text-ocean-950" : tone === "warn" ? "bg-amber-400 text-ocean-950" : "bg-red-500 text-white"
+              }`}
+            >
+              {result.score}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold text-white">See your results</span>
+              <span className="block truncate text-xs text-ocean-200">
+                {verdict}
+                {conflicts.length + cautions.length > 0
+                  ? ` · ${conflicts.length + cautions.length} thing${conflicts.length + cautions.length === 1 ? "" : "s"} to look at`
+                  : ""}
+              </span>
+            </span>
+            <ArrowRight className="h-5 w-5 shrink-0 text-white" />
+          </button>
+        </div>
+      )}
+
       {/* Hidden while the fish search is open (it used to sit right over it); on
           wide screens it tucks into the bottom-right corner, clear of the columns. */}
       {showSaveBar && !searchOpen && (
-        <div className="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-3 md:inset-x-auto md:bottom-6 md:right-6 md:px-0">
+        <div
+          className={`fixed inset-x-0 z-40 flex justify-center px-3 md:inset-x-auto md:bottom-6 md:right-6 md:px-0 ${
+            showResultsBar ? "bottom-[calc(9.5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(4.75rem+env(safe-area-inset-bottom))]"
+          }`}
+        >
           <div className="flex w-full max-w-xl items-center gap-3 md:w-auto md:max-w-sm rounded-2xl border border-amber-400/50 bg-ocean-950/95 px-4 py-3 shadow-2xl shadow-black/60 backdrop-blur-xl">
             <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-amber-400" />
             <p className="min-w-0 flex-1 text-sm font-medium text-amber-100">
