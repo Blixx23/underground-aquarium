@@ -127,6 +127,16 @@ export default function RootLayout({
       className={`${display.variable} ${body.variable} ${mono.variable}`}
     >
       <body>
+        {/* Google Translate and some browser extensions rewrite page text behind
+            React's back. When React then updates that spot it crashes with
+            "insertBefore / removeChild: not a child of this node". This makes those
+            two calls skip quietly instead of taking the whole page down. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){if(typeof Node!=='function'||!Node.prototype)return;var r=Node.prototype.removeChild;Node.prototype.removeChild=function(c){if(c.parentNode!==this)return c;return r.apply(this,arguments)};var i=Node.prototype.insertBefore;Node.prototype.insertBefore=function(n,ref){if(ref&&ref.parentNode!==this)return n;return i.apply(this,arguments)}})()",
+          }}
+        />
         {/* Inside the iPhone app, tag the page before it paints so anything
             marked web-only (dues and payment) never flashes on screen. */}
         <script
