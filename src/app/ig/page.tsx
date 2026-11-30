@@ -26,7 +26,7 @@ const LINKS = [
  */
 export default function InstagramLinksPage() {
   return (
-    <main className="mx-auto max-w-md px-4 pb-16 pt-8">
+    <main className="mx-auto max-w-md px-4 pb-16 pt-24">
       <div className="mb-6 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icon-192.png" alt="" className="mx-auto mb-3 h-20 w-20 rounded-full border border-white/10" />
