@@ -23,12 +23,12 @@ import {
   GraduationCap,
   BookOpen,
   Wrench,
-  Droplets,
+  TestTube,
   Info,
   MapPin,
   Crown,
   Tag,
-  Egg,
+  Sprout,
   LifeBuoy,
   Store,
   ChevronRight,
@@ -87,19 +87,42 @@ const nav: NavItem[] = [
 ];
 
 /** The phone menu: places on the site, not things about you. */
-const EXPLORE = [
-  { href: "/forums", label: "Forums", Icon: MessagesSquare },
-  { href: "/marketplace", label: "Classifieds", Icon: Tag },
-  { href: "/stores?near=1", label: "Shops Near Me", Icon: MapPin },
-  { href: "/species", label: "Fish Species", Icon: Fish },
-  { href: "/events", label: "Events", Icon: CalendarDays },
-  { href: "/courses", label: "Courses", Icon: GraduationCap },
-  { href: "/glossary", label: "Glossary", Icon: BookOpen },
-  { href: "/tank-builder", label: "Tank Builder", Icon: Wrench },
-  { href: "/water-check", label: "Water Check", Icon: Droplets },
-  { href: "/breeding", label: "Breeding Guides", Icon: Egg },
-  { href: "/about", label: "About", Icon: Info },
-  { href: "/help", label: "Help Center", Icon: LifeBuoy },
+// The phone menu, grouped so things are easy to find instead of one big grid.
+const EXPLORE_GROUPS = [
+  {
+    title: "Buy & sell",
+    tint: "text-emerald-300",
+    links: [
+      { href: "/marketplace", label: "Classifieds", sub: "Fish, plants and gear for sale", Icon: Tag },
+      { href: "/stores?near=1", label: "Shops Near Me", sub: "Local fish stores", Icon: MapPin },
+    ],
+  },
+  {
+    title: "Tools",
+    tint: "text-sky-300",
+    links: [
+      { href: "/tank-builder", label: "Tank Builder", sub: "Plan a tank that works", Icon: Wrench },
+      { href: "/water-check", label: "Water Check", sub: "Read your test results", Icon: TestTube },
+    ],
+  },
+  {
+    title: "Learn",
+    tint: "text-amber-300",
+    links: [
+      { href: "/courses", label: "Courses", sub: "Free lessons and certificates", Icon: GraduationCap },
+      { href: "/species", label: "Fish Species", sub: "Care guides", Icon: Fish },
+      { href: "/breeding", label: "Breeding Guides", sub: "Breed it, get certified", Icon: Sprout },
+      { href: "/glossary", label: "Glossary", sub: "Hobby terms explained", Icon: BookOpen },
+    ],
+  },
+  {
+    title: "Community",
+    tint: "text-violet-300",
+    links: [
+      { href: "/forums", label: "Forums", sub: "Ask questions, share tanks", Icon: MessagesSquare },
+      { href: "/events", label: "Events", sub: "Meetups, swaps and auctions", Icon: CalendarDays },
+    ],
+  },
 ];
 
 export default function Navbar() {
@@ -615,24 +638,40 @@ export default function Navbar() {
               <ChevronRight className="h-4 w-4 shrink-0 text-emerald-300/70" />
             </Link>
           )}
-          <p className="px-2 pb-2 font-mono text-[11px] uppercase tracking-widest text-ocean-500">Explore</p>
-          <div className="grid grid-cols-2 gap-2">
-            {EXPLORE.map(({ href, label, Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => setOpen(false)}
-                className={cn(
-                  "flex items-center gap-2.5 rounded-xl border px-3 py-3 text-sm active:bg-white/10",
-                  onSection(href)
-                    ? "border-ocean-400/70 bg-ocean-700/40 text-white"
-                    : "border-white/10 bg-white/5 text-ocean-100"
-                )}
-              >
-                <Icon className="h-4 w-4 shrink-0 text-ocean-400" />
-                {label}
-              </Link>
+          <div className="space-y-4">
+            {EXPLORE_GROUPS.map((g) => (
+              <div key={g.title}>
+                <p className="px-2 pb-1.5 font-mono text-[11px] uppercase tracking-widest text-ocean-500">{g.title}</p>
+                <div className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]">
+                  {g.links.map(({ href, label, sub, Icon }) => (
+                    <Link
+                      key={href}
+                      href={href}
+                      onClick={() => setOpen(false)}
+                      className={cn(
+                        "flex items-center gap-3 border-b border-white/5 px-3 py-2.5 last:border-0 active:bg-white/10",
+                        onSection(href) ? "bg-ocean-700/40" : ""
+                      )}
+                    >
+                      <Icon className={cn("h-5 w-5 shrink-0", g.tint)} />
+                      <span className="min-w-0 flex-1 leading-tight">
+                        <span className="block text-[15px] font-medium text-white">{label}</span>
+                        <span className="block truncate text-xs text-ocean-400">{sub}</span>
+                      </span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-ocean-600" />
+                    </Link>
+                  ))}
+                </div>
+              </div>
             ))}
+          </div>
+          <div className="mt-4 flex items-center justify-center gap-6 text-sm text-ocean-400">
+            <Link href="/about" onClick={() => setOpen(false)} className="inline-flex items-center gap-1.5 py-2 hover:text-white">
+              <Info className="h-4 w-4" /> About
+            </Link>
+            <Link href="/help" onClick={() => setOpen(false)} className="inline-flex items-center gap-1.5 py-2 hover:text-white">
+              <LifeBuoy className="h-4 w-4" /> Help Center
+            </Link>
           </div>
           {!user && (
             <Link

@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Wrench, Droplets, Fish, BookOpen, MapPin, GraduationCap, Egg } from "lucide-react";
+import { Wrench, TestTube, Fish, BookOpen, MapPin, GraduationCap, Sprout } from "lucide-react";
 
 const TOOLS = [
   { href: "/tank-builder", label: "Tank Builder", sub: "Plan a compatible tank", Icon: Wrench },
-  { href: "/water-check", label: "Water Check", sub: "Read your test results", Icon: Droplets },
+  { href: "/water-check", label: "Water Check", sub: "Read your test results", Icon: TestTube },
   { href: "/species", label: "Fish Species", sub: "Care guides", Icon: Fish },
-  { href: "/breeding", label: "Breeding Guides", sub: "Breed it, get certified", Icon: Egg },
+  { href: "/breeding", label: "Breeding Guides", sub: "Breed it, get certified", Icon: Sprout },
   { href: "/glossary", label: "Glossary", sub: "Hobby terms explained", Icon: BookOpen },
   { href: "/stores?near=1", label: "Shops Near Me", sub: "Local fish stores", Icon: MapPin },
   { href: "/courses", label: "Courses", sub: "Free lessons", Icon: GraduationCap },
