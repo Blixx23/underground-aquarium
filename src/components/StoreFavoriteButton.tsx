@@ -68,10 +68,10 @@ export default function StoreFavoriteButton({
         onClick={toggle}
         disabled={busy}
         aria-pressed={favorited}
-        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50 ${
+        className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-50 ${
           favorited
             ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
-            : "border-white/15 text-ocean-200 hover:border-white/30 hover:text-white"
+            : "border-white/15 bg-white/5 text-white hover:bg-white/10"
         }`}
       >
         {favorited ? <BellRing className="h-4 w-4" /> : <Bell className="h-4 w-4" />}

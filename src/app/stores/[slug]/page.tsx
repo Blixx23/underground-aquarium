@@ -822,9 +822,10 @@ export default async function StoreDetailPage({ params, searchParams }: Params) 
                   <Globe className="h-4 w-4" /> Website
                 </TrackedLink>
               )}
-              <div className="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5">
+              {/* Follow sits apart from the trip buttons, on the right. */}
+              <span className={isOwner ? "" : "sm:ml-auto"}>
                 <StoreFavoriteButton storeId={store.id} initialFavorited={isFavorited} initialCount={favoriteCount ?? 0} />
-              </div>
+              </span>
               {isOwner && (
                 <Link
                   href={`/my/shops/${store.slug}`}
