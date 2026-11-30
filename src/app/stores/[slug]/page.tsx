@@ -111,14 +111,12 @@ function specialtyPhrase(tags: string[] | null): string | null {
 const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" });
 
 async function getStore(slug: string) {
-  // Newer columns (banner, logo, zip) may not exist on every database yet,
-  // so try the fullest read first and fall back rather than 404ing.
   // Read with the service client so a hidden shop is found too; who gets to
-  // see a hidden one is decided in visibleStore below.
+  // see a hidden one is decided in visibleStore below. fish_stores has no
+  // postal_code column: asking for it failed on every visit (thousands of
+  // database errors a day) before falling back, so it isn't requested.
   const tries = [
-    `${STORE_COLS}, status, postal_code, cover_url, logo_url`,
     `${STORE_COLS}, status, cover_url, logo_url`,
-    `${STORE_COLS}, status, postal_code`,
     `${STORE_COLS}, status`,
   ];
   for (const cols of tries) {
