@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { ChevronDown, Headphones, Pause, Play, Square } from "lucide-react";
 import { track } from "@vercel/analytics";
 
-const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
+const SPEEDS = [0.75, 0.85, 1, 1.25, 1.5, 1.75, 2];
 
 /** Picks the nicest voice the device has: a natural English one if it can. */
 function pickVoice(): SpeechSynthesisVoice | null {
@@ -34,7 +34,7 @@ export default function ListenButton({
 }) {
   const [supported, setSupported] = useState(false);
   const [state, setState] = useState<"idle" | "playing" | "paused">("idle");
-  const [speed, setSpeed] = useState(1);
+  const [speed, setSpeed] = useState(0.85);
   const idx = useRef(0);
   const blocks = useRef<HTMLElement[]>([]);
   const run = useRef(0); // bumps on every stop, so old utterances can't carry on
