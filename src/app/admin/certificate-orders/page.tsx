@@ -28,6 +28,14 @@ export default async function CertificateOrdersPage() {
           Printed ($20) and framed ($50) Foundations Mastery certificates. Print the PDF on the order, ship it, then mark it
           shipped so the buyer gets an email. {orders.length > 0 && <>Total sold so far: ${(revenue / 100).toFixed(0)}.</>}
         </p>
+        <div className="mt-4 rounded-2xl border border-amber-400/30 bg-amber-400/5 p-4 text-sm text-ocean-200">
+          <p className="font-medium text-amber-200">Printing</p>
+          <p className="mt-1">
+            Load 8.5 x 11 gold foil border certificate paper, landscape. Print the PDF at <strong>Actual size (100%)</strong>,
+            not &ldquo;Fit to page,&rdquo; with no margins added. The PDF has no border of its own; the words are sized to sit
+            inside the foil border. Run one test on plain paper first and hold it over a foil sheet.
+          </p>
+        </div>
         <CertificateOrdersList orders={orders} />
       </div>
     </main>
