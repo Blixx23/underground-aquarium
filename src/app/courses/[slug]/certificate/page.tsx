@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import CertificateActions from "../../CertificateActions";
 import CertificateNameConfirm from "../../CertificateNameConfirm";
 import PrintUpsell from "../../PrintUpsell";
+import PdfPreview from "@/components/stores/PdfPreview";
 import { canOrderPrint, type PrintEdition } from "@/lib/certificates/prints";
 
 export const dynamic = "force-dynamic";
@@ -147,10 +148,12 @@ export default async function CertificatePage({
 
         {/* The real certificate, the same file you download and print. */}
         <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#faf7ef] shadow-2xl shadow-black/50">
-          <iframe
-            src={`${pdfUrl}&inline=1#toolbar=0&navpanes=0&view=FitH`}
-            title={`${course.title} certificate`}
-            className="block aspect-[11/8.5] w-full"
+          {/* Drawn from the PDF so it fits every screen; iPhones crop a PDF shown in an iframe. */}
+          <PdfPreview
+            src={`${pdfUrl}&inline=1`}
+            alt={`${course.title} certificate`}
+            aspect="aspect-[11/8.5]"
+            className="rounded-none bg-[#faf7ef]"
           />
         </div>
         <p className="mt-3 text-center text-xs text-ocean-500">

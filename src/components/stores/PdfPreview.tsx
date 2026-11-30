@@ -24,10 +24,13 @@ export default function PdfPreview({
   src,
   alt,
   className = "",
+  aspect = "aspect-[17/22]",
 }: {
   src: string;
   alt: string;
   className?: string;
+  /** Box shape; portrait posters by default, landscape for certificates. */
+  aspect?: string;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -88,7 +91,7 @@ export default function PdfPreview({
       ref={boxRef}
       role="img"
       aria-label={alt}
-      className={`relative aspect-[17/22] w-full overflow-hidden rounded-lg bg-white/5 ${className}`}
+      className={`relative ${aspect} w-full overflow-hidden rounded-lg bg-white/5 ${className}`}
     >
       <canvas ref={canvasRef} className={`h-full w-full ${state === "ready" ? "" : "invisible"}`} />
       {state !== "ready" && (
