@@ -729,6 +729,22 @@ export function buildTank(gallons: number, stock: StockItem[]): BuildResult {
     });
   }
 
+  // A betta with tankmates often works, but it's never a sure thing: some chase
+  // bright or long-finned fish, some get nipped. Flag it as worth checking
+  // (unless the temperament check above already said so), so a betta
+  // community never scores as a no-caveats "Great match".
+  const bettaHere = species.some((sp) => /betta/i.test(sp.common_name));
+  const tankmates = fish.filter((sp) => !/betta/i.test(sp.common_name));
+  const alreadyWarned = issues.some((i) => i.title === "Temperament to watch" && aggressive.some((a) => /betta/i.test(a.common_name)));
+  if (bettaHere && tankmates.length > 0 && !alreadyWarned) {
+    issues.push({
+      level: "caution",
+      title: "Bettas vary",
+      detail: `Many bettas live peacefully with calm fish like ${list(tankmates.slice(0, 3).map((t) => t.common_name))}, but some chase tankmates and a few get their fins nipped. Watch the first weeks and have a backup plan, like a divider or a spare tank.`,
+      slugs: species.filter((sp) => /betta/i.test(sp.common_name)).map((sp) => sp.slug),
+    });
+  }
+
   // Fish marked solitary and pushy usually fight their own kind.
   for (const { species: s, qty } of stock) {
     if (qty < 2 || norm(s.social) !== "solitary" || /betta/i.test(s.common_name)) continue;
