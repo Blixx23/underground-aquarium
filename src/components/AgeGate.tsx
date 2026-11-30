@@ -6,7 +6,8 @@ import { createClient } from "@/lib/supabase/client";
 import { ageFromYear, MIN_AGE, AGE_ASK_FROM } from "@/lib/age/rules";
 
 /**
- * Asks new members for their birth year once, then never again. Accounts made
+ * Asks new members once: "Are you 18 or older?" Yes is all most people see
+ * (nothing else is stored). No asks for the birth year, then never again. Accounts made
  * before AGE_ASK_FROM are never asked and keep full access. New sign-ups
  * (email, Google or Apple) all land here, so the sign-in pages don't change. The year goes in member_ages, a
  * private table only the member can read. Under 13 isn't saved at all: they're
@@ -21,6 +22,7 @@ export default function AgeGate() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [tooYoung, setTooYoung] = useState(false);
+  const [askYear, setAskYear] = useState(false);
 
   const years = useMemo(() => {
     const now = new Date().getFullYear();
@@ -44,6 +46,19 @@ export default function AgeGate() {
       live = false;
     };
   }, [supabase, pathname]);
+
+  // "Yes, I'm 18 or older": no birth year is stored at all.
+  async function saveAdult() {
+    setBusy(true);
+    setError(null);
+    const { error: err } = await supabase.from("member_ages").insert({ user_id: userId, birth_year: null });
+    setBusy(false);
+    if (err && !/duplicate/i.test(err.message)) {
+      setError("Couldn't save that. Try again.");
+      return;
+    }
+    setNeeded(false);
+  }
 
   async function save() {
     const y = Number(year);
@@ -97,32 +112,58 @@ export default function AgeGate() {
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-ocean-950/90 p-6 backdrop-blur" role="dialog" aria-modal="true">
       <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-ocean-900 p-6">
         <h2 className="font-display text-2xl text-white">One quick thing</h2>
-        <p className="mt-2 text-sm text-ocean-300">
-          What year were you born? We only ask once. It keeps the Classifieds and Forums right for each age, and nobody else
-          can see it.
-        </p>
-        <select
-          value={year}
-          onChange={(e) => setYear(e.target.value)}
-          className="mt-4 w-full rounded-xl border border-ocean-700 bg-ocean-950 px-3 py-3 text-base text-white"
-          aria-label="Birth year"
-        >
-          <option value="">Birth year</option>
-          {years.map((y) => (
-            <option key={y} value={y}>
-              {y}
-            </option>
-          ))}
-        </select>
-        {error && <p className="mt-2 text-sm text-coral-400">{error}</p>}
-        <button
-          type="button"
-          onClick={save}
-          disabled={busy}
-          className="mt-4 w-full rounded-xl bg-emerald-500 py-3 font-semibold text-ocean-950 disabled:opacity-50"
-        >
-          {busy ? "Saving..." : "Continue"}
-        </button>
+        {!askYear ? (
+          <>
+            <p className="mt-2 text-sm text-ocean-300">Are you 18 or older?</p>
+            {error && <p className="mt-2 text-sm text-coral-400">{error}</p>}
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={saveAdult}
+                disabled={busy}
+                className="rounded-xl bg-emerald-500 py-3 font-semibold text-ocean-950 disabled:opacity-50"
+              >
+                {busy ? "Saving..." : "Yes"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setAskYear(true)}
+                disabled={busy}
+                className="rounded-xl border border-white/15 py-3 font-semibold text-white disabled:opacity-50"
+              >
+                No
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="mt-2 text-sm text-ocean-300">
+              What year were you born? We only ask once, and nobody else can see it.
+            </p>
+            <select
+              value={year}
+              onChange={(e) => setYear(e.target.value)}
+              className="mt-4 w-full rounded-xl border border-ocean-700 bg-ocean-950 px-3 py-3 text-base text-white"
+              aria-label="Birth year"
+            >
+              <option value="">Birth year</option>
+              {years.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+            {error && <p className="mt-2 text-sm text-coral-400">{error}</p>}
+            <button
+              type="button"
+              onClick={save}
+              disabled={busy}
+              className="mt-4 w-full rounded-xl bg-emerald-500 py-3 font-semibold text-ocean-950 disabled:opacity-50"
+            >
+              {busy ? "Saving..." : "Continue"}
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

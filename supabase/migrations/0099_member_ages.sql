@@ -6,7 +6,7 @@
 
 create table if not exists public.member_ages (
   user_id uuid primary key references auth.users(id) on delete cascade,
-  birth_year smallint not null check (birth_year between 1900 and 2100),
+  birth_year smallint check (birth_year between 1900 and 2100), -- null = said they're 18 or older
   created_at timestamptz not null default now()
 );
 
@@ -33,3 +33,6 @@ drop policy if exists "Teens can browse ads but not post them" on public.listing
 create policy "Teens can browse ads but not post them" on public.listings
   as restrictive for insert to authenticated
   with check (not public.is_teen(auth.uid()));
+
+-- Most people just answer "18 or older" and no year is stored.
+alter table public.member_ages alter column birth_year drop not null;
