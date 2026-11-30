@@ -87,6 +87,29 @@ function readDraft(): { g?: string; unit?: "gal" | "L"; items?: { slug: string; 
     return null;
   }
 }
+// What's on screen right now, for this browser tab only. Tapping a fish and
+// coming back puts everything back exactly as it was, even a saved tank being
+// edited. Older builds from past visits still go through the "pick up" offer.
+const LIVE_KEY = "ua.tankBuilder.live.v1";
+type LiveState = { path: string; at: number; g: string; unit: "gal" | "L"; items: { slug: string; qty: number }[]; name: string; tankId: string | null };
+function readLive(): LiveState | null {
+  try {
+    const raw = window.sessionStorage.getItem(LIVE_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as LiveState;
+    if (v.path !== window.location.pathname || Date.now() - v.at > 6 * 60 * 60 * 1000) return null;
+    return v;
+  } catch {
+    return null;
+  }
+}
+function writeLive(v: Omit<LiveState, "path" | "at"> | null) {
+  try {
+    if (v == null) window.sessionStorage.removeItem(LIVE_KEY);
+    else window.sessionStorage.setItem(LIVE_KEY, JSON.stringify({ ...v, path: window.location.pathname, at: Date.now() }));
+  } catch {}
+}
+
 function writeDraft(v: unknown) {
   try {
     if (v == null) window.localStorage.removeItem(DRAFT_KEY);
@@ -353,6 +376,32 @@ export default function TankBuilder({
         });
       return;
     }
+    // Back from a fish page (or any page) in this same tab: put it all back.
+    const live = readLive();
+    if (live && (live.g || live.items.length > 0 || live.tankId)) {
+      const apply = () => {
+        setGallonsInput(live.g);
+        setUnit(live.unit === "L" ? "L" : "gal");
+        setStock(toStock(live.items));
+        setTankName(live.name);
+      };
+      if (live.tankId && user) {
+        supabase
+          .from("tanks")
+          .select(TANK_COLUMNS)
+          .eq("id", live.tankId)
+          .eq("user_id", user.id)
+          .maybeSingle()
+          .then(({ data }) => {
+            if (data) loadTank(data as SavedTank);
+            apply();
+            window.scrollTo({ top: 0 });
+          });
+      } else {
+        apply();
+      }
+      return;
+    }
     if (initialGallons) return;
     // Back from "Save this tank, free": load the build they made before signing
     // up and save it to their new account (the effect below does the saving).
@@ -410,6 +459,12 @@ export default function TankBuilder({
       track("Tank Builder 3+ fish");
     }
   }, [stock.length, restored]);
+
+  useEffect(() => {
+    if (!restored) return;
+    if (!gallonsInput && items.length === 0 && !currentTankId) writeLive(null);
+    else writeLive({ g: gallonsInput, unit, items, name: tankName, tankId: currentTankId });
+  }, [restored, gallonsInput, unit, items, tankName, currentTankId]);
 
   // Keep an unsaved build safe across refreshes and page hops.
   useEffect(() => {
