@@ -14,5 +14,5 @@
   <path d="M22 32c5-8 14-10 21-4l5-4v16l-5-4c-7 6-16 4-21-4z" fill="#c2e4fa"/>
   <circle cx="29" cy="30.5" r="1.6" fill="#020b18"/>
   <text x="64" y="27" fill="#7dd3fc" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" letter-spacing="1.5">FIND US ON</text>
-  <text x="64" y="45" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="700">Underground Aquarium</text>
+  <text x="64" y="45" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="700" textLength="160" lengthAdjust="spacingAndGlyphs">Underground Aquarium</text>
 </svg>
