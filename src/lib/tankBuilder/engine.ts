@@ -887,7 +887,7 @@ export function crossIssues(species: Species[]): Issue[] {
 }
 
 export function scoreLabel(score: number, conflicts: number): string {
-  if (conflicts > 0 && score <= 25) return "Don't do this";
+  if (conflicts > 0 && score <= 25) return "Big problems";
   if (conflicts > 0) return "Needs changes";
   if (score >= 90) return "Great match";
   if (score >= 75) return "Good match";
@@ -910,6 +910,15 @@ export function fitOf(gallons: number, stock: StockItem[], sp: Species): "fits" 
   if (count(next, "conflict") > count(base, "conflict")) return "clash";
   if (count(next, "caution") > count(base, "caution")) return "watch";
   return "fits";
+}
+
+/** The first new problem a fish would bring, for the search list ("Watch: may nip fins"). */
+export function fitReason(gallons: number, stock: StockItem[], sp: Species): string | null {
+  if (stock.length === 0) return null;
+  const before = new Set(buildTank(gallons, stock).issues.map((i) => i.title));
+  const next = buildTank(gallons, [...stock, { species: sp, qty: Math.max(1, sp.min_group_size ?? 1) }]);
+  const added = next.issues.find((i) => i.level !== "note" && !before.has(i.title));
+  return added?.title ?? null;
 }
 
 /**

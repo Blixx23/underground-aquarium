@@ -3,6 +3,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { joinHref, loginHref, trackJoinClick } from "@/lib/analytics/join";
+import { track } from "@vercel/analytics";
 import {
   Search,
   X,
@@ -38,12 +39,15 @@ import {
   scoreLabel,
   suggestTankmates,
   fitOf,
+  fitReason,
   type Species,
   type StockItem,
   type Issue,
   type IssueFix,
 } from "@/lib/tankBuilder/engine";
 import { byPopularity } from "@/lib/tankBuilder/popular";
+import { stockPlans } from "@/lib/tankBuilder/plans";
+import { thumb } from "@/lib/images/thumb";
 import { buildPath, parseBuild } from "@/lib/tankBuilder/share";
 import { nearestSize } from "@/lib/tankBuilder/sizes";
 import { MAX_TANK_PHOTOS } from "@/lib/tanks/showcase";
@@ -449,6 +453,28 @@ export default function TankBuilder({
     }
     return m;
   }, [matches, gallons, stock, lazyQuery]);
+  // Why a search result is "Watch" or "Clashes", shown under its name.
+  const whyBySlug = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const [slug, f] of fitBySlug) {
+      if (f === "fits") continue;
+      const sp = matches.find((x) => x.slug === slug);
+      const why = sp ? fitReason(gallons, stock, sp) : null;
+      if (why) m.set(slug, why);
+    }
+    return m;
+  }, [fitBySlug, matches, gallons, stock]);
+
+  // Ready-made builds for a first visit, checked by the same rules, so one tap shows a real result.
+  const starters = useMemo(() => {
+    if (!speciesReady || species.length === 0) return [];
+    return [10, 29, 55]
+      .map((g) => {
+        const plan = stockPlans(g, species, 1)[0];
+        return plan ? { gallons: g, plan } : null;
+      })
+      .filter((x): x is { gallons: number; plan: ReturnType<typeof stockPlans>[number] } => x !== null);
+  }, [speciesReady, species]);
 
   const result = useMemo(() => buildTank(gallons, stock), [gallons, stock]);
   const suggestions = useMemo(() => tankmates.slice(0, 6), [tankmates]);
@@ -1133,12 +1159,16 @@ export default function TankBuilder({
                             i === activeIdx ? "bg-white/[0.07]" : ""
                           }`}
                         >
-                          <span className="min-w-0">
-                            <span className="block truncate text-[15px] text-white">{sp.common_name}</span>
-                            <span className="block truncate text-xs text-ocean-400">
-                              {[sp.group_name, sp.max_size_in ? `${sp.max_size_in}"` : null, sp.min_tank_gal ? `${sp.min_tank_gal}+ gal` : null]
-                                .filter(Boolean)
-                                .join(" · ")}
+                          <span className="flex min-w-0 items-center gap-3">
+                            <FishThumb sp={sp} />
+                            <span className="min-w-0">
+                              <span className="block truncate text-[15px] text-white">{sp.common_name}</span>
+                              <span className={`block truncate text-xs ${whyBySlug.get(sp.slug) ? "text-amber-300/90" : "text-ocean-400"}`}>
+                                {whyBySlug.get(sp.slug) ??
+                                  [sp.group_name, sp.max_size_in ? `${sp.max_size_in}"` : null, sp.min_tank_gal ? `${sp.min_tank_gal}+ gal` : null]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                              </span>
                             </span>
                           </span>
                           {tooSmall ? (
@@ -1193,7 +1223,11 @@ export default function TankBuilder({
                         hot ? "border-amber-500/30 bg-amber-500/[0.05]" : "border-white/10 bg-white/5"
                       }`}
                     >
-                      <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: speciesColor(sp, i) }} />
+                      {sp.photo ? (
+                        <FishThumb sp={sp} ring={speciesColor(sp, i)} />
+                      ) : (
+                        <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: speciesColor(sp, i) }} />
+                      )}
                       <div className="min-w-0 flex-1">
                         <Link
                           href={`/species/${sp.slug}`}
@@ -1277,12 +1311,37 @@ export default function TankBuilder({
               </div>
               </>
             ) : (
-              <div className="mt-4 rounded-xl border border-dashed border-white/15 p-6 text-center">
-                <Fish className="mx-auto mb-2 h-7 w-7 text-ocean-600" />
-                <p className="font-medium text-white">Start with the fish you want most</p>
-                <p className="mt-1 text-sm text-ocean-400">
-                  Search above or tap the box for popular picks. Schooling fish come in at their minimum group size.
-                </p>
+              <div className="mt-4 rounded-xl border border-dashed border-white/15 p-5">
+                <div className="text-center">
+                  <Fish className="mx-auto mb-2 h-7 w-7 text-ocean-600" />
+                  <p className="font-medium text-white">Start with the fish you want most</p>
+                  <p className="mt-1 text-sm text-ocean-400">
+                    Search above, or try a ready-made build and change it from there.
+                  </p>
+                </div>
+                {starters.length > 0 && (
+                  <div className="mt-4 grid gap-2 sm:grid-cols-3">
+                    {starters.map(({ gallons: g, plan }) => (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => {
+                          setUnit("gal");
+                          setGallonsInput(String(g));
+                          setStock(plan.items);
+                          track("Tank Builder starter", { gallons: g });
+                        }}
+                        className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] p-3 text-left transition-colors hover:border-emerald-400/50 hover:bg-emerald-500/10"
+                      >
+                        <span className="block text-sm font-semibold text-emerald-200">{g} gallon</span>
+                        <span className="mt-0.5 block text-xs leading-snug text-ocean-300">
+                          {plan.items.map((it) => it.species.common_name).slice(0, 3).join(", ")}
+                          {plan.items.length > 3 ? ` +${plan.items.length - 3}` : ""}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
@@ -1807,5 +1866,22 @@ export default function TankBuilder({
         </div>
       )}
     </Root>
+  );
+}
+
+/** A small round photo of the fish, from members' approved photos. Falls back to a fish icon. */
+function FishThumb({ sp, ring }: { sp: Species; ring?: string }) {
+  return (
+    <span
+      className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-ocean-900"
+      style={ring ? { boxShadow: `0 0 0 2px ${ring}` } : undefined}
+    >
+      {sp.photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={thumb(sp.photo, 128)} alt="" loading="lazy" className="h-full w-full object-cover" />
+      ) : (
+        <Fish className="h-4 w-4 text-ocean-600" />
+      )}
+    </span>
   );
 }
