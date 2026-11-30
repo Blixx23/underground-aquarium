@@ -91,7 +91,13 @@ export const adminPending = cache(async (): Promise<PendingCounts> => {
   return out;
 });
 
-export type QueueSample = { title: string; at: string | null };
+export type QueueSample = {
+  id: string | null;
+  title: string;
+  at: string | null;
+  /** For queues the Inbox can decide on the spot (glossary terms need their text back). */
+  extra?: Record<string, string | null>;
+};
 
 // Columns that usually hold something readable, best first. Email is left out on purpose.
 const TITLE_COLUMNS = [
@@ -118,9 +124,15 @@ export const queueSamples = cache(async (label: string, limit = 3): Promise<Queu
     return (data as Record<string, unknown>[]).map((row) => {
       const key = TITLE_COLUMNS.find((k) => typeof row[k] === "string" && (row[k] as string).trim());
       const raw = key ? String(row[key]).replace(/\s+/g, " ").trim() : "";
+      const str = (k: string) => (typeof row[k] === "string" ? (row[k] as string) : null);
       return {
+        id: str("id"),
         title: raw ? (raw.length > 90 ? raw.slice(0, 87) + "..." : raw) : "Untitled",
         at: (row[col] as string | null | undefined) ?? null,
+        extra:
+          found.table === "glossary_suggestions"
+            ? { term: str("term"), definition: str("definition"), category: str("category") }
+            : undefined,
       };
     });
   } catch {

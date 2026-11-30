@@ -3,6 +3,10 @@ import Link from "next/link";
 import { ShieldCheck, ArrowRight, Mail, CheckCircle2 } from "lucide-react";
 import { ADMIN_SECTIONS } from "@/lib/admin/sections";
 import { queueStatus, queueSamples } from "@/lib/admin/pending";
+import InboxActions from "./InboxActions";
+
+// Queues simple enough to decide right in the Inbox. Everything else opens its own screen.
+const INLINE_QUEUES = new Set(["Events to approve", "Glossary terms"]);
 import { readHealth, verdict } from "@/lib/email/health";
 
 export const metadata: Metadata = { title: "Admin inbox" };
@@ -90,18 +94,16 @@ export default async function AdminHubPage() {
                   {items.length > 0 && (
                     <ul className="border-t border-ocean-800/60">
                       {items.map((it, j) => (
-                        <li key={j}>
-                          <Link
-                            href={q.href}
-                            className="flex items-center gap-3 border-b border-ocean-800/40 px-4 py-2 text-sm last:border-0 hover:bg-ocean-800/40"
-                          >
-                            <span className="min-w-0 flex-1 truncate text-ocean-200">{it.title}</span>
-                            {it.at && (
-                              <span className="shrink-0 text-xs text-ocean-500">
-                                {age(Math.max(0, Math.round((Date.now() - new Date(it.at).getTime()) / 3_600_000)))}
-                              </span>
-                            )}
+                        <li key={j} className="flex items-center gap-3 border-b border-ocean-800/40 px-4 py-2 text-sm last:border-0">
+                          <Link href={q.href} className="min-w-0 flex-1 truncate text-ocean-200 hover:text-white">
+                            {it.title}
                           </Link>
+                          {it.at && (
+                            <span className="shrink-0 text-xs text-ocean-500">
+                              {age(Math.max(0, Math.round((Date.now() - new Date(it.at).getTime()) / 3_600_000)))}
+                            </span>
+                          )}
+                          {it.id && INLINE_QUEUES.has(q.label) && <InboxActions queue={q.label} id={it.id} extra={it.extra} />}
                         </li>
                       ))}
                       {q.count > items.length && (
