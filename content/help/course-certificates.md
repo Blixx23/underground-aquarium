@@ -105,8 +105,10 @@ No. You confirm the name before the certificate is created, and after that it's 
 ## Can I get my certificate printed or framed?
 For **Foundations Mastery**, yes. Below the certificate preview, **Put it on the wall** offers:
 
-- **Printed and mailed** ($20): printed on heavy archival paper with a gold foil seal, shipped flat in a rigid mailer.
-- **Framed and ready to hang** ($50): the printed certificate in a black wood frame.
+- **Printed and mailed** ($20): the print edition, with an engraved border only printed copies get, on heavy archival paper, shipped flat in a rigid mailer.
+- **Framed and ready to hang** ($50): the print edition in a black wood frame with a white mat.
+
+The print edition has the same name, registry number and date as your free PDF, so it verifies exactly the same way.
 
 Shipping is included, to US addresses. Tap **Get it printed** or **Get it framed**, enter your shipping address and pay on the secure Stripe checkout page (in the iPhone app, it opens in Safari). You'll get a receipt by email, then another email when it ships, with tracking if there is one. Printed copies use the exact name, number and date on your certificate.
 

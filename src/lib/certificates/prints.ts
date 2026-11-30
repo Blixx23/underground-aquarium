@@ -11,13 +11,13 @@ export const PRINT_EDITIONS: Record<PrintEdition, { label: string; cents: number
   printed: {
     label: "Printed and mailed",
     cents: 2000,
-    blurb: "Printed on heavy archival paper with a gold foil seal, shipped flat in a rigid mailer.",
+    blurb: "The collector's print edition, with an engraved border only printed copies get, on heavy archival paper. Shipped flat in a rigid mailer.",
     stripeName: "Foundations Mastery certificate, printed",
   },
   framed: {
     label: "Framed and ready to hang",
     cents: 5000,
-    blurb: "The printed certificate in a black wood frame, ready for the wall by your tank.",
+    blurb: "The print edition in a black wood frame with a white mat, ready for the wall by your tank.",
     stripeName: "Foundations Mastery certificate, framed",
   },
 };

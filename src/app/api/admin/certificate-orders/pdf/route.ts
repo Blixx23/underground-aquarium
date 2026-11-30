@@ -10,8 +10,9 @@ export const dynamic = "force-dynamic";
 const SITE = "https://www.undergroundaquarium.com";
 
 /**
- * Admin only. GET ?order=<id>: the exact certificate for a print order, drawn
- * from the locked registry record (same name, number and date as the member's).
+ * Admin only. GET ?order=<id>: the print edition of the certificate for an
+ * order, drawn from the locked registry record (same name, number and date as
+ * the member's free PDF, on the premium print border).
  */
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
@@ -52,7 +53,9 @@ export async function GET(request: NextRequest) {
     signaturePng = null;
   }
 
+  // The print edition: the premium border made for paid printed and framed copies.
   const pdf = await buildCertificatePdf({
+    edition: "print",
     mastery,
     kind: cert.kind,
     recipientName: cert.recipient_name,

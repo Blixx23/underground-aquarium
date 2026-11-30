@@ -54,6 +54,13 @@ export type CertificateInput = {
   signerRole?: string;
   /** A mastery exam: gold foil frame, "Certificate of Mastery" and a medal instead of the seal. */
   mastery?: boolean;
+  /**
+   * "print": the premium edition for paid printed and framed copies. Same
+   * words, name, number and date as the free PDF, on a richer border (an
+   * engraved guilloche band, corner rosettes and a faint watermark) in a
+   * color set by the certificate type, so every type gets its own look.
+   */
+  edition?: "digital" | "print";
 };
 
 const W = 792;
@@ -386,6 +393,93 @@ function medal(page: PDFPage, cx: number, cy: number, r: number, fonts: { caps: 
   page.drawSvgPath(star.join(" ") + " Z", { x: 0, y: 0, color: GOLD_DEEP });
 }
 
+/** Ink colors for the print edition, one set per certificate type. */
+type PrintInk = { deep: RGB; mid: RGB; light: RGB };
+function printInk(kind: CertificateInput["kind"], mastery: boolean): PrintInk {
+  if (mastery) return { deep: GOLD_DEEP, mid: GOLD, light: GOLD_LIGHT };
+  switch (kind) {
+    case "course": // Underground Aquarium teal
+      return { deep: rgb(0.02, 0.27, 0.33), mid: rgb(0.08, 0.45, 0.52), light: rgb(0.55, 0.76, 0.78) };
+    case "membership": // Society navy
+      return { deep: rgb(0.04, 0.15, 0.3), mid: rgb(0.1, 0.27, 0.48), light: rgb(0.6, 0.7, 0.84) };
+    case "species": // breeder green
+      return { deep: rgb(0.08, 0.28, 0.15), mid: rgb(0.16, 0.45, 0.25), light: rgb(0.62, 0.78, 0.62) };
+    default: // honors burgundy
+      return { deep: rgb(0.36, 0.08, 0.12), mid: rgb(0.55, 0.16, 0.2), light: rgb(0.84, 0.62, 0.62) };
+  }
+}
+
+/** A polyline as an SVG path (drawSvgPath's y axis points down). */
+function polyPath(pts: [number, number][]): string {
+  return pts.map(([x, y], i) => `${i ? "L" : "M"} ${x.toFixed(2)} ${(-y).toFixed(2)}`).join(" ");
+}
+
+/**
+ * Engraved guilloche band along one straight edge: several sine waves at
+ * shifted phases, interlacing like the security printing on banknotes.
+ */
+function guillocheBand(page: PDFPage, x0: number, y0: number, x1: number, y1: number, half: number, ink: PrintInk) {
+  const len = Math.hypot(x1 - x0, y1 - y0);
+  const ux = (x1 - x0) / len, uy = (y1 - y0) / len;
+  const nx = -uy, ny = ux;
+  const waves = 7;
+  const wavelength = 18;
+  for (let k = 0; k < waves; k++) {
+    const phase = (k / waves) * Math.PI * 2;
+    const pts: [number, number][] = [];
+    for (let t = 0; t <= len; t += 1.5) {
+      const off = half * 0.92 * Math.sin((t / wavelength) * Math.PI * 2 + phase) * Math.cos((t / (wavelength * 7)) * Math.PI + phase / 2);
+      pts.push([x0 + ux * t + nx * off, y0 + uy * t + ny * off]);
+    }
+    page.drawSvgPath(polyPath(pts), { x: 0, y: 0, borderColor: k % 2 ? ink.mid : ink.deep, borderWidth: 0.32, borderOpacity: 0.85 });
+  }
+}
+
+/** A spirograph rosette: the engraved medallion in each corner and the faint watermark. */
+function rosette(page: PDFPage, cx: number, cy: number, r: number, ink: RGB, opacity: number, width = 0.3) {
+  const R = r, rr = r * 0.62, d = r * 0.48;
+  const pts: [number, number][] = [];
+  const turns = 13;
+  for (let a = 0; a <= Math.PI * 2 * turns; a += 0.04) {
+    const x = (R - rr) * Math.cos(a) + d * Math.cos(((R - rr) / rr) * a);
+    const y = (R - rr) * Math.sin(a) - d * Math.sin(((R - rr) / rr) * a);
+    pts.push([cx + x * (r / (R - rr + d)), cy + y * (r / (R - rr + d))]);
+  }
+  page.drawSvgPath(polyPath(pts), { x: 0, y: 0, borderColor: ink, borderWidth: width, borderOpacity: opacity });
+}
+
+/** The print edition's border: double rules, a guilloche band, corner rosettes and a watermark. */
+function printFrame(page: PDFPage, ink: PrintInk) {
+  page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: IVORY });
+  // Watermark: one large, very faint rosette behind the words.
+  rosette(page, W / 2, H / 2 - 10, 205, ink.mid, 0.07, 0.4);
+
+  const o = 14, i = 40; // outer and inner rule insets
+  page.drawRectangle({ x: o, y: o, width: W - 2 * o, height: H - 2 * o, borderColor: ink.deep, borderWidth: 2.4 });
+  page.drawRectangle({ x: o + 4, y: o + 4, width: W - 2 * (o + 4), height: H - 2 * (o + 4), borderColor: ink.mid, borderWidth: 0.5 });
+  page.drawRectangle({ x: i - 4, y: i - 4, width: W - 2 * (i - 4), height: H - 2 * (i - 4), borderColor: ink.mid, borderWidth: 0.5 });
+  page.drawRectangle({ x: i, y: i, width: W - 2 * i, height: H - 2 * i, borderColor: ink.deep, borderWidth: 1.1 });
+
+  const m = (o + 4 + i - 4) / 2; // middle of the band
+  const half = (i - 4 - (o + 4)) / 2 - 1;
+  const cr = 15; // corner rosette radius, the band stops short of it
+  guillocheBand(page, m + cr, m, W - m - cr, m, half, ink);
+  guillocheBand(page, m + cr, H - m, W - m - cr, H - m, half, ink);
+  guillocheBand(page, m, m + cr, m, H - m - cr, half, ink);
+  guillocheBand(page, W - m, m + cr, W - m, H - m - cr, half, ink);
+
+  for (const [x, y] of [[m, m], [W - m, m], [m, H - m], [W - m, H - m]]) {
+    page.drawCircle({ x, y, size: cr, color: IVORY, borderColor: ink.deep, borderWidth: 1 });
+    rosette(page, x, y, cr - 2.5, ink.mid, 0.95, 0.3);
+    diamond(page, x, y, 3.2, ink.deep);
+  }
+  // Small diamonds at the middle of each side of the inner rule.
+  for (const [x, y] of [[W / 2, i], [W / 2, H - i], [i, H / 2], [W - i, H / 2]]) {
+    diamond(page, x, y, 5, ink.deep);
+    diamond(page, x, y, 2.6, ink.light);
+  }
+}
+
 export async function buildCertificatePdf(input: CertificateInput): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const isCourse = input.kind === "course";
@@ -412,7 +506,8 @@ export async function buildCertificatePdf(input: CertificateInput): Promise<Uint
   const titleFace = await pdf.embedFont(b64(GARAMOND_500_ITALIC), { subset: true });
 
   const mastery = isCourse && !!input.mastery;
-  if (mastery) goldFrame(page);
+  if (input.edition === "print") printFrame(page, printInk(input.kind, mastery));
+  else if (mastery) goldFrame(page);
   else frame(page);
   const C = W / 2;
 
