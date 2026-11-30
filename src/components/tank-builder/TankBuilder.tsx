@@ -1405,7 +1405,6 @@ export default function TankBuilder({
                       <div className="min-w-0 flex-1">
                         <Link
                           href={`/species/${sp.slug}`}
-                          target="_blank"
                           className="group inline-flex max-w-full items-center gap-1 text-[15px] font-medium text-white hover:underline"
                         >
                           <span className="truncate">{sp.common_name}</span>
@@ -1476,7 +1475,6 @@ export default function TankBuilder({
                     <Link
                       key={sp.slug}
                       href={`/species/${sp.slug}#for-sale`}
-                      target="_blank"
                       onClick={() => track("Tank Builder for sale clicked")}
                       className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-ocean-100 hover:border-emerald-500/40 hover:text-white"
                     >
@@ -1635,7 +1633,6 @@ export default function TankBuilder({
               {isPublic && currentTankId && !dirty && (
                 <Link
                   href={`/tanks/${currentTankId}`}
-                  target="_blank"
                   className="mt-2 inline-block text-xs text-emerald-400 hover:text-emerald-300"
                 >
                   View public page →

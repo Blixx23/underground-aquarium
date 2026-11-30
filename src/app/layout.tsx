@@ -142,7 +142,9 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "if(/UAApp/.test(navigator.userAgent))document.documentElement.classList.add('in-app')",
+              // Links to our own pages that open "in a new tab" would jump out to Safari
+              // from the app, so inside the app they open in place instead.
+              "if(/UAApp/.test(navigator.userAgent)){document.documentElement.classList.add('in-app');document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[target=\"_blank\"]');if(a&&a.origin===location.origin)a.removeAttribute('target')},true)}",
           }}
         />
         <script
