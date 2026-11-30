@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MessagesSquare, ChevronRight, MessageSquareDashed, PenLine } from "lucide-react";
 import { supabasePublic } from "@/lib/supabase/public";
 import ShopOwnersLoungeCard from "@/components/forum/ShopOwnersLoungeCard";
+import TeenLoungeCard from "@/components/forum/TeenLoungeCard";
 import ForumSearchBar from "@/components/forum/ForumSearchBar";
 import { shareMeta } from "@/lib/seo/share";
 
@@ -62,6 +63,7 @@ export default async function ForumsIndex() {
 
         {/* Shop owners and admins only; everyone else never sees it. */}
         <ShopOwnersLoungeCard />
+        <TeenLoungeCard />
 
         <div className="mb-3">
           <ForumSearchBar />

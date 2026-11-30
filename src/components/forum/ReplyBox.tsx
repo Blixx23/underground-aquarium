@@ -132,9 +132,10 @@ function ReplyBoxInner({
   );
 }
 
-/** Members under 18 can read but not post here. */
-export default function ReplyBox(props: React.ComponentProps<typeof ReplyBoxInner>) {
+/** Members under 18 can read but not post here, except in the Teen Lounge. */
+export default function ReplyBox({ teenSpace = false, ...props }: React.ComponentProps<typeof ReplyBoxInner> & { teenSpace?: boolean }) {
   const teen = useIsTeen();
-  if (teen) return <TeenNotice />;
+  // The Teen Lounge is the one forum teens can post in.
+  if (teen && !teenSpace) return <TeenNotice />;
   return <ReplyBoxInner {...props} />;
 }

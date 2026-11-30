@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isTeen } from "@/lib/age/server";
-import { TEEN_READ_ONLY } from "@/lib/age/rules";
+import { TEEN_READ_ONLY, TEEN_LOUNGE } from "@/lib/age/rules";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { awardBubbles } from "@/lib/awardBubbles";
@@ -46,10 +46,6 @@ export async function POST(req: Request) {
   if (!user) {
     return NextResponse.json({ error: "Sign in to reply." }, { status: 401 });
   }
-  // Under 18: Forums are read-only (see lib/age/rules.ts).
-  if (await isTeen(user.id)) {
-    return NextResponse.json({ error: TEEN_READ_ONLY }, { status: 403 });
-  }
 
   const { data: thread } = await supabase
     .from("forum_threads")
@@ -61,6 +57,11 @@ export async function POST(req: Request) {
   }
   if (thread.is_locked) {
     return NextResponse.json({ error: "This thread is locked." }, { status: 403 });
+  }
+  // Under 18: Forums are read-only except the Teen Lounge (see lib/age/rules.ts).
+  if (await isTeen(user.id)) {
+    const { data: cat } = await supabase.from("forum_categories").select("slug").eq("id", thread.category_id).maybeSingle();
+    if (cat?.slug !== TEEN_LOUNGE) return NextResponse.json({ error: TEEN_READ_ONLY }, { status: 403 });
   }
 
   // Who gets the "new reply" notification: the parent comment's author for a

@@ -42,7 +42,8 @@ You can also look up columns: select column_name from information_schema.columns
 
 - member_ages: user_id, birth_year (private: only the member and the server read it; null = answered "18 or older"). Asked once by AgeGate, only of accounts made from Nov 30, 2026 (older accounts are never asked and keep full access). Under 18
   (by birth year) = teen account: Classifieds and Forums read-only, DMs open. Under 13 isn't saved and can't use an account.
-  public.is_teen(uid) checks it; a restrictive policy on listings blocks teens from posting ads.
+  public.is_teen(uid) checks it; a restrictive policy on listings blocks teens from posting ads. The Teen Lounge is
+  forum_categories slug 'teens' (teens_only = true): only teens and admins can see or post in it.
 
 ## The Society (paid membership, $25/yr: the only live revenue)
 - clubs: the Society is the row where slug = '${SOCIETY_SLUG}'. Other rows are local clubs

@@ -2,6 +2,7 @@
 
 import { useIsTeen } from "@/lib/age/useTeen";
 import TeenNotice from "@/components/TeenNotice";
+import { TEEN_LOUNGE } from "@/lib/age/rules";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -315,6 +316,7 @@ function NewThreadFormInner({
 /** Members under 18 can read but not post here. */
 export default function NewThreadForm(props: React.ComponentProps<typeof NewThreadFormInner>) {
   const teen = useIsTeen();
-  if (teen) return <TeenNotice />;
+  // The Teen Lounge is the one forum teens can post in.
+  if (teen && (props as { category?: string }).category !== TEEN_LOUNGE) return <TeenNotice />;
   return <NewThreadFormInner {...props} />;
 }
