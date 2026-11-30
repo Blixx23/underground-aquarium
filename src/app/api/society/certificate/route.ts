@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { buildCertificatePdf } from "@/lib/society/certificatePdf";
+import { buildCertificatePdf, buildMasteryRecordPdf } from "@/lib/society/certificatePdf";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getMasteryStatus } from "@/lib/courses/masteryStatus";
 import { SOCIETY_SLUG } from "@/lib/config";
 import { isMasterySlug } from "@/lib/courses/mastery";
 
@@ -134,7 +136,43 @@ export async function GET(request: NextRequest) {
     mastery = isMasterySlug(c?.slug as string | undefined);
   }
 
+  const disposition = request.nextUrl.searchParams.get("inline") === "1" ? "inline" : "attachment";
+  const pdfHeaders = (filename: string) => ({
+    "Content-Type": "application/pdf",
+    "Content-Disposition": `${disposition}; filename="${filename}"`,
+    "Cache-Control": "private, no-store",
+  });
+
+  // Foundations Mastery: the free download is a plain record. The gold
+  // certificate is only sold printed or framed, so on screen it's shown
+  // stamped PREVIEW (?preview=1).
+  const preview = request.nextUrl.searchParams.get("preview") === "1";
+  if (mastery && !preview) {
+    const status = await getMasteryStatus(user.id);
+    const { data: comps } = await supabaseAdmin
+      .from("course_completions")
+      .select("course_id, completed_at")
+      .eq("user_id", user.id);
+    const doneAt = new Map((comps ?? []).map((c) => [c.course_id as string, c.completed_at as string | null]));
+    const passedRaw = courseId ? doneAt.get(courseId) : null;
+    const record = await buildMasteryRecordPdf({
+      recipientName: cert.recipient_name,
+      code: cert.code,
+      verifyUrl: `${SITE}/verify/${cert.code}`,
+      passedAt: new Date(passedRaw ?? cert.issued_at),
+      score: status?.bestScore ?? null,
+      courses: (status?.requirements ?? [])
+        .filter((r) => doneAt.has(r.id))
+        .map((r) => {
+          const at = doneAt.get(r.id);
+          return { title: r.title, completedAt: at ? new Date(at) : null };
+        }),
+    });
+    return new NextResponse(Buffer.from(record), { headers: pdfHeaders(`${cert.code}-Foundations-Mastery-Record.pdf`) });
+  }
+
   const pdf = await buildCertificatePdf({
+    watermark: mastery && preview ? "PREVIEW" : undefined,
     mastery,
     kind: cert.kind,
     recipientName: cert.recipient_name,
@@ -159,12 +197,5 @@ export async function GET(request: NextRequest) {
     .replace(/[^A-Za-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-  return new NextResponse(Buffer.from(pdf), {
-    headers: {
-      "Content-Type": "application/pdf",
-      // ?inline=1 shows it in the browser (the course certificate page embeds it).
-      "Content-Disposition": `${request.nextUrl.searchParams.get("inline") === "1" ? "inline" : "attachment"}; filename="${cert.code}-${slug}.pdf"`,
-      "Cache-Control": "private, no-store",
-    },
-  });
+  return new NextResponse(Buffer.from(pdf), { headers: pdfHeaders(`${cert.code}-${slug}.pdf`) });
 }

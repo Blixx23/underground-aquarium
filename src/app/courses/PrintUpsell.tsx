@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import PdfPreview from "@/components/stores/PdfPreview";
 import { Award, Frame, Loader2, Mail, ShieldCheck } from "lucide-react";
 import { PRINT_EDITIONS, formatDollars, type PrintEdition } from "@/lib/certificates/prints";
 
@@ -15,11 +16,14 @@ import { PRINT_EDITIONS, formatDollars, type PrintEdition } from "@/lib/certific
 export default function PrintUpsell({
   courseId,
   recipientName,
+  previewSrc,
   photos,
   ordered,
 }: {
   courseId: string;
   recipientName: string;
+  /** Their certificate stamped PREVIEW: what they'd be buying. */
+  previewSrc: string;
   photos: Partial<Record<PrintEdition, string>>;
   /** Their most recent order, if any, so we don't upsell what they just bought. */
   ordered: { edition: PrintEdition; status: string } | null;
@@ -72,6 +76,11 @@ export default function PrintUpsell({
           You passed the hardest test on Underground Aquarium. Get it printed with your name, <span className="text-white">{recipientName}</span>,
           and its registry number, ready to hang by your tank.
         </p>
+      </div>
+
+      {/* Their own certificate, stamped PREVIEW. It's only issued printed. */}
+      <div className="mx-auto mt-6 max-w-2xl overflow-hidden rounded-xl border border-amber-400/30 shadow-xl shadow-black/40">
+        <PdfPreview src={previewSrc} alt="Your Certificate of Mastery, preview" aspect="aspect-[11/8.5]" className="rounded-none bg-[#faf7ef]" />
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">

@@ -47,6 +47,8 @@ export default async function CertificatePage({
   if (!completion) redirect(course.is_published ? `/courses/${slug}` : "/courses");
 
   const pdfUrl = `/api/society/certificate?kind=course&course=${course.id}`;
+  // Foundations Mastery downloads a record; its certificate is printed-only.
+  const isRecord = canOrderPrint(course.slug as string);
 
   // The certificate itself, found by course (not title, so renaming a course
   // never loses it). It doesn't exist until the member confirms their name.
@@ -116,6 +118,7 @@ export default async function CertificatePage({
       <PrintUpsell
         courseId={course.id}
         recipientName={cert.recipient_name}
+        previewSrc={`${pdfUrl}&preview=1&inline=1`}
         photos={photos}
         ordered={(lastOrder as { edition: PrintEdition; status: string } | null) ?? null}
       />
@@ -134,7 +137,9 @@ export default async function CertificatePage({
 
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-1 text-xs uppercase tracking-[0.2em] text-ocean-500">Certificate of Completion</p>
+            <p className="mb-1 text-xs uppercase tracking-[0.2em] text-ocean-500">
+              {isRecord ? "Official record" : "Certificate of Completion"}
+            </p>
             <h1 className="font-display text-2xl text-white sm:text-3xl">{course.title}</h1>
           </div>
           <a
@@ -142,18 +147,23 @@ export default async function CertificatePage({
             className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-5 py-2.5 text-sm font-semibold text-ocean-950 transition-colors hover:bg-amber-300"
           >
             <Download className="h-4 w-4" />
-            Download PDF
+            {isRecord ? "Download record" : "Download PDF"}
           </a>
         </div>
 
-        {/* The real certificate, the same file you download and print. */}
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#faf7ef] shadow-2xl shadow-black/50">
-          {/* Drawn from the PDF so it fits every screen; iPhones crop a PDF shown in an iframe. */}
+        {/* The real file, the same one you download. Drawn from the PDF so it fits
+            every screen; iPhones crop a PDF shown in an iframe. Foundations Mastery
+            downloads a plain record; its gold certificate is sold printed. */}
+        <div
+          className={`overflow-hidden rounded-2xl border border-white/10 bg-white shadow-2xl shadow-black/50 ${
+            isRecord ? "mx-auto max-w-md" : "bg-[#faf7ef]"
+          }`}
+        >
           <PdfPreview
             src={`${pdfUrl}&inline=1`}
-            alt={`${course.title} certificate`}
-            aspect="aspect-[11/8.5]"
-            className="rounded-none bg-[#faf7ef]"
+            alt={isRecord ? `${course.title} record` : `${course.title} certificate`}
+            aspect={isRecord ? "aspect-[17/22]" : "aspect-[11/8.5]"}
+            className={`rounded-none ${isRecord ? "bg-white" : "bg-[#faf7ef]"}`}
           />
         </div>
         <p className="mt-3 text-center text-xs text-ocean-500">
@@ -161,7 +171,7 @@ export default async function CertificatePage({
           <a href={pdfUrl} className="text-ocean-300 underline">
             Download the PDF
           </a>
-          . Every certificate has a registry number anyone can check at{" "}
+          . {isRecord ? "Your record has" : "Every certificate has"} a registry number anyone can check at{" "}
           <Link href="/verify" className="text-ocean-300 underline">
             /verify
           </Link>

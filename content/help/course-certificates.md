@@ -102,13 +102,18 @@ If a course is later taken down from the site, it no longer shows on profiles.
 ## Can I change the name on my certificate?
 No. You confirm the name before the certificate is created, and after that it's locked for good. That's why the page asks you to check the spelling first.
 
+## What do I get for passing Foundations Mastery?
+Foundations Mastery works a little differently from the other courses. Its free download is your **Foundations Mastery Record**: a one-page record with your name, every beginner course you finished and when, the date you passed the exam and your score, plus your registry number and a QR code anyone can scan to verify it. Tap **Download record** on your certificate page.
+
+The gold **Certificate of Mastery** is only available printed or framed. Your certificate page shows it with your name, stamped PREVIEW, so you can see exactly what you'd get.
+
 ## Can I get my certificate printed or framed?
-For **Foundations Mastery**, yes. Below the certificate preview, **Put it on the wall** offers:
+For **Foundations Mastery**, yes. Under **Put it on the wall** on your certificate page, you can order:
 
 - **Printed and mailed** ($20): printed on heavy gold foil border certificate paper, shipped flat in a rigid mailer.
 - **Framed and ready to hang** ($50): the gold foil certificate in a black frame with a white mat.
 
-The printed copy has the same name, registry number and date as your free PDF, so it verifies exactly the same way.
+The printed certificate has the same name, registry number and date as your free record, so it verifies exactly the same way.
 
 Shipping is included, to US addresses. Tap **Get it printed** or **Get it framed**, enter your shipping address and pay on the secure Stripe checkout page (in the iPhone app, it opens in Safari). You'll get a receipt by email, then another email when it ships, with tracking if there is one. Printed copies use the exact name, number and date on your certificate.
 

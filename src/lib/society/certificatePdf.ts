@@ -54,6 +54,8 @@ export type CertificateInput = {
   signerRole?: string;
   /** A mastery exam: gold foil frame, "Certificate of Mastery" and a medal instead of the seal. */
   mastery?: boolean;
+  /** Stamped across the page (e.g. "PREVIEW") so an on-screen sample isn't a usable certificate. */
+  watermark?: string;
   /**
    * "print": for paid printed and framed copies, printed onto store-bought
    * gold foil border certificate paper. Same words, name, number, date, seal
@@ -537,6 +539,8 @@ export async function buildCertificatePdf(input: CertificateInput): Promise<Uint
   qr(page, input.verifyUrl, qrX, qrY, qrSize);
   text(page, "SCAN TO VERIFY", qrX + qrSize / 2, qrY + qrSize + 6, caps, 6, SOFT, 0.8);
 
+  if (input.watermark) stamp(page, input.watermark, caps, W, H);
+
   if (input.edition === "print") {
     // Shrink everything toward the centre, clear of the paper's foil border.
     page.scaleContent(PRINT_SCALE, PRINT_SCALE);
@@ -573,6 +577,121 @@ async function penSignature(pdf: PDFDocument, page: PDFPage, name: string, cx: n
     `C ${x0 + w * 0.2} ${Y(dip - t)}, ${x0 + w * 0.46} ${Y(dip + rise * 0.35 - t * 0.6)}, ${x1} ${Y(y1)} ` +
     `C ${x0 + w * 0.46} ${Y(dip + rise * 0.35 + t * 0.2)}, ${x0 + w * 0.2} ${Y(dip + t * 0.4)}, ${x0} ${Y(y0)} Z`;
   page.drawSvgPath(sliver, { x: 0, y: 0, color: PEN, opacity: 0.9 });
+}
+
+/** A big, faint diagonal word across the middle of the page. */
+function stamp(page: PDFPage, word: string, font: PDFFont, w: number, h: number) {
+  const size = 104;
+  const tw = spacedWidth(font, word, size, 10);
+  for (const [cx, cy] of [[w * 0.5, h * 0.5]]) {
+    // Rotated 30 degrees about its own centre.
+    const a = (30 * Math.PI) / 180;
+    let x = cx - (Math.cos(a) * tw) / 2;
+    let y = cy - (Math.sin(a) * tw) / 2;
+    for (const c of word) {
+      page.drawText(c, { x, y, size, font, color: rgb(0.55, 0.1, 0.1), opacity: 0.14, rotate: degrees(30) });
+      const step = font.widthOfTextAtSize(c, size) + 10;
+      x += Math.cos(a) * step;
+      y += Math.sin(a) * step;
+    }
+  }
+}
+
+export type MasteryRecordInput = {
+  recipientName: string;
+  code: string;
+  verifyUrl: string;
+  passedAt: Date;
+  /** Exam score in percent, when it's on file. */
+  score: number | null;
+  courses: { title: string; completedAt: Date | null }[];
+};
+
+/**
+ * The free Foundations Mastery download: a plain one-page record, not a
+ * certificate. It proves the achievement (courses, exam, registry number,
+ * QR) while the gold certificate is only sold printed or framed.
+ * US Letter portrait.
+ */
+export async function buildMasteryRecordPdf(input: MasteryRecordInput): Promise<Uint8Array> {
+  const PW = 612;
+  const PH = 792;
+  const pdf = await PDFDocument.create();
+  pdf.setTitle(`Foundations Mastery Record, ${input.recipientName}`);
+  pdf.setAuthor("Underground Aquarium");
+  pdf.setSubject(`Record ${input.code}`);
+  pdf.setCreator("undergroundaquarium.com");
+  pdf.registerFontkit(fontkit);
+  const page = pdf.addPage([PW, PH]);
+  const caps = await pdf.embedFont(b64(CINZEL_600), { subset: true });
+  const serif = await pdf.embedFont(b64(GARAMOND_400), { subset: true });
+  const italic = await pdf.embedFont(b64(GARAMOND_400_ITALIC), { subset: true });
+  const bold = await pdf.embedFont(b64(GARAMOND_600), { subset: true });
+  const boldExt = await pdf.embedFont(b64(GARAMOND_600_EXT), { subset: true });
+
+  const C = PW / 2;
+  const L = 72;
+  const R = PW - 72;
+  const fmt = (d: Date) => d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+  const line = (y: number, color: RGB = BRASS_LIGHT, t = 0.7) =>
+    page.drawLine({ start: { x: L, y }, end: { x: R, y }, thickness: t, color });
+
+  // Header
+  text(page, "UNDERGROUND AQUARIUM", C, 716, caps, 12, BRASS_DEEP, 3.5);
+  line(702);
+  text(page, "FOUNDATIONS MASTERY RECORD", C, 664, caps, 20, INK, 1.5);
+  text(page, "Official record of achievement", C, 642, italic, 13, SOFT);
+
+  // Who and what
+  const nameSize = Math.min(30, Math.max(18, 30 * (380 / Math.max(380, nameWidth(input.recipientName, [bold, boldExt], 30)))));
+  drawName(page, input.recipientName, C, 594, [bold, boldExt], nameSize, INK);
+  text(page, "Foundations Master", C, 568, italic, 16, BRASS_DEEP);
+  const exam = input.score != null
+    ? `Passed the 100-question Foundations Mastery exam on ${fmt(input.passedAt)} with a score of ${input.score}%.`
+    : `Passed the 100-question Foundations Mastery exam on ${fmt(input.passedAt)}.`;
+  const examSize = fit(serif, exam, 12, R - L, 9.5);
+  text(page, exam, C, 544, serif, examSize, SOFT);
+
+  // Courses
+  let y = 500;
+  page.drawText("COURSES COMPLETED", { x: L, y, size: 9, font: caps, color: SOFT });
+  const dateHead = "COMPLETED";
+  page.drawText(dateHead, { x: R - caps.widthOfTextAtSize(dateHead, 9), y, size: 9, font: caps, color: SOFT });
+  y -= 9;
+  line(y, BRASS, 0.9);
+  const rows = input.courses;
+  const rowH = rows.length > 14 ? Math.max(15, 300 / rows.length) : 22;
+  const rowSize = rowH < 20 ? 10.5 : 12;
+  for (const r of rows) {
+    y -= rowH;
+    const date = r.completedAt ? fmt(r.completedAt) : "";
+    const dw = serif.widthOfTextAtSize(date, rowSize);
+    let title = printable(serif, r.title);
+    while (title.length > 4 && serif.widthOfTextAtSize(title, rowSize) > R - L - dw - 24) title = title.slice(0, -2).trimEnd() + "…";
+    page.drawText(title, { x: L, y: y + 6, size: rowSize, font: serif, color: INK });
+    if (date) page.drawText(date, { x: R - dw, y: y + 6, size: rowSize, font: serif, color: SOFT });
+    page.drawLine({ start: { x: L, y }, end: { x: R, y }, thickness: 0.35, color: BRASS_LIGHT, opacity: 0.8 });
+  }
+  // The exam itself, set apart in bold.
+  y -= rowH;
+  const examTitle = "Foundations Mastery exam";
+  const examDate = fmt(input.passedAt);
+  page.drawText(printable(bold, examTitle), { x: L, y: y + 6, size: rowSize, font: bold, color: INK });
+  page.drawText(examDate, { x: R - bold.widthOfTextAtSize(examDate, rowSize), y: y + 6, size: rowSize, font: bold, color: INK });
+  line(y, BRASS, 0.9);
+
+  // Footer: registry number, verify link and QR
+  const qrSize = 62;
+  qr(page, input.verifyUrl, R - qrSize, 92, qrSize);
+  text(page, "SCAN TO VERIFY", R - qrSize / 2, 92 + qrSize + 6, caps, 6, SOFT, 0.8);
+  page.drawText("REGISTRY NO.", { x: L, y: 140, size: 8, font: caps, color: SOFT });
+  page.drawText(input.code, { x: L, y: 120, size: 15, font: bold, color: INK });
+  const site = input.verifyUrl.replace(/^https?:\/\//, "");
+  page.drawText(printable(italic, `Verify at ${site}`), { x: L, y: 102, size: 10.5, font: italic, color: SOFT });
+  line(74, BRASS_LIGHT, 0.5);
+  text(page, "Printed and framed certificates are available from your certificate page on undergroundaquarium.com.", C, 58, italic, 9.5, SOFT);
+
+  return pdf.save();
 }
 
 /** A QR code drawn as vectors: one path, crisp at any print size. */
