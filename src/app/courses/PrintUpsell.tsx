@@ -15,14 +15,11 @@ import { PRINT_EDITIONS, formatDollars, type PrintEdition } from "@/lib/certific
 export default function PrintUpsell({
   courseId,
   recipientName,
-  earnedCount,
   photos,
   ordered,
 }: {
   courseId: string;
   recipientName: string;
-  /** How many people hold this certificate, from the registry. */
-  earnedCount: number;
   photos: Partial<Record<PrintEdition, string>>;
   /** Their most recent order, if any, so we don't upsell what they just bought. */
   ordered: { edition: PrintEdition; status: string } | null;
@@ -70,11 +67,7 @@ export default function PrintUpsell({
   return (
     <section className="mt-10 overflow-hidden rounded-3xl border border-amber-400/30 bg-gradient-to-b from-amber-400/10 to-ocean-950/40 p-6 sm:p-8">
       <div className="text-center">
-        <p className="inline-flex items-center gap-2 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-amber-200">
-          <Award className="h-3.5 w-3.5" />
-          {earnedCount > 0 ? `One of ${earnedCount} aquarists to earn it` : "Foundations Mastery"}
-        </p>
-        <h2 className="mt-3 font-display text-3xl text-white">Put it on the wall</h2>
+        <h2 className="font-display text-3xl text-white">Put it on the wall</h2>
         <p className="mx-auto mt-2 max-w-lg text-ocean-300">
           You passed the hardest test on Underground Aquarium. Get it printed with your name, <span className="text-white">{recipientName}</span>,
           and its registry number, ready to hang by your tank.
