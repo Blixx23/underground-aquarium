@@ -30,6 +30,7 @@ import {
   Maximize2,
   Wrench,
   Gauge,
+  Check,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -196,6 +197,8 @@ export default function TankBuilder({
   const [authChecked, setAuthChecked] = useState(false);
   const [user, setUser] = useState<{ id: string } | null>(null);
   const [savedTanks, setSavedTanks] = useState<SavedTank[]>([]);
+  const [tankListOpen, setTankListOpen] = useState(false);
+  const [tankQuery, setTankQuery] = useState("");
   const [tankName, setTankName] = useState("");
   const [currentTankId, setCurrentTankId] = useState<string | null>(null);
   const [isPublic, setIsPublic] = useState(false);
@@ -790,6 +793,10 @@ export default function TankBuilder({
     : "good";
   const verdict = hasStock ? scoreLabel(result.score, conflicts.length) : "Add fish to score it";
   const showResultsBar = hasStock && panel === "build" && !searchOpen;
+  const currentTank = savedTanks.find((t) => t.id === currentTankId) ?? null;
+  const shownTanks = tankQuery.trim()
+    ? savedTanks.filter((t) => t.name.toLowerCase().includes(tankQuery.trim().toLowerCase()))
+    : savedTanks;
 
   const stockingColor =
     result.stocking.level === "over" ? "bg-red-500" : result.stocking.level === "near" ? "bg-amber-500" : "bg-emerald-500";
@@ -1009,57 +1016,110 @@ export default function TankBuilder({
         </div>
       )}
 
-      {/* Saved-tank switcher */}
+      {/* Saved-tank picker: one compact row that opens a searchable list, so
+          people with lots of tanks aren't scrolling a long sideways strip. */}
       {user && savedTanks.length > 0 && (
         <div className={`mb-5 ${panel !== "build" ? "max-xl:hidden" : ""}`}>
-          <p className={`${label} mb-2`}>Your tanks</p>
-          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
-            {savedTanks.map((t) => {
-              const active = t.id === currentTankId;
-              return (
-                <div key={t.id} className="relative shrink-0 snap-start">
-                  <button
-                    type="button"
-                    disabled={!speciesReady}
-                    onClick={() => {
-                      if (dirty && !window.confirm("You have unsaved changes. Switch tanks anyway?")) return;
-                      loadTank(t);
-                    }}
-                    className={
-                      `flex ${compact ? "h-14 w-48" : "h-[5.5rem] w-60 sm:w-64"} overflow-hidden rounded-xl border text-left transition-colors ` +
-                      (active ? "border-emerald-500/50 bg-emerald-500/10" : "border-white/10 bg-white/5 hover:border-white/25")
-                    }
-                  >
-                    {!compact && t.images?.[0] && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={t.images[0]} alt="" className="h-full w-20 shrink-0 object-cover" />
-                    )}
-                    <span className="flex min-w-0 flex-1 flex-col justify-between px-3 py-2.5 pr-8 font-sans leading-tight">
-                      <span className="block truncate text-[14px] font-semibold text-white">{t.name}</span>
-                      <span className="block truncate text-[12px] text-ocean-300">
-                        {t.gallons ? `${t.gallons} gal · ` : ""}
-                        {t.items?.length ?? 0} species
-                      </span>
-                      {t.is_public && !compact && (
-                        <span className="inline-flex w-fit items-center gap-1 rounded border border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wide text-emerald-300">
-                          <Globe className="h-2.5 w-2.5" /> Public
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => deleteTank(t)}
-                    aria-label={`Delete ${t.name}`}
-                    disabled={busy}
-                    className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-lg text-ocean-400 transition-colors hover:bg-red-500/10 hover:text-red-300 disabled:opacity-50"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
+          <button
+            type="button"
+            onClick={() => setTankListOpen((o) => !o)}
+            aria-expanded={tankListOpen}
+            className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${
+              tankListOpen ? "border-sky-400/40 bg-sky-500/10" : "border-white/10 bg-white/5 hover:border-white/25"
+            }`}
+          >
+            {currentTank?.images?.[0] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={currentTank.images[0]} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
+            ) : (
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/5">
+                <Fish className="h-5 w-5 text-ocean-300" />
+              </span>
+            )}
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block text-[11px] font-semibold uppercase tracking-wide text-ocean-400">
+                Your tanks ({savedTanks.length})
+              </span>
+              <span className="block truncate text-[15px] font-semibold text-white">
+                {currentTank ? currentTank.name : "Pick a saved tank"}
+              </span>
+            </span>
+            <ChevronDown className={`h-5 w-5 shrink-0 text-ocean-300 transition-transform ${tankListOpen ? "rotate-180" : ""}`} />
+          </button>
+
+          {tankListOpen && (
+            <div className="mt-2 overflow-hidden rounded-xl border border-white/10 bg-ocean-950/95">
+              {savedTanks.length > 5 && (
+                <div className="border-b border-white/10 p-2">
+                  <div className="flex items-center gap-2 rounded-lg bg-white/5 px-3">
+                    <Search className="h-4 w-4 shrink-0 text-ocean-400" />
+                    <input
+                      value={tankQuery}
+                      onChange={(e) => setTankQuery(e.target.value)}
+                      placeholder="Find a tank..."
+                      className="h-10 w-full bg-transparent text-base text-white placeholder:text-ocean-500 focus:outline-none"
+                    />
+                  </div>
                 </div>
-              );
-            })}
-          </div>
+              )}
+              <ul className="max-h-[min(60vh,26rem)] overflow-y-auto overscroll-contain">
+                {shownTanks.map((t) => {
+                  const active = t.id === currentTankId;
+                  return (
+                    <li key={t.id} className="flex items-center border-b border-white/5 last:border-0">
+                      <button
+                        type="button"
+                        disabled={!speciesReady}
+                        onClick={() => {
+                          if (!active) {
+                            if (dirty && !window.confirm("You have unsaved changes. Switch tanks anyway?")) return;
+                            loadTank(t);
+                          }
+                          setTankListOpen(false);
+                          setTankQuery("");
+                        }}
+                        className={`flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-left transition-colors ${
+                          active ? "bg-emerald-500/10" : "hover:bg-white/5"
+                        }`}
+                      >
+                        {t.images?.[0] ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={t.images[0]} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover" />
+                        ) : (
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/5">
+                            <Fish className="h-5 w-5 text-ocean-400" />
+                          </span>
+                        )}
+                        <span className="min-w-0 flex-1 leading-tight">
+                          <span className="flex items-center gap-1.5">
+                            <span className="truncate text-[15px] font-semibold text-white">{t.name}</span>
+                            {t.is_public && <Globe className="h-3 w-3 shrink-0 text-emerald-300" aria-label="Public" />}
+                          </span>
+                          <span className="block truncate text-[12px] text-ocean-300">
+                            {t.gallons ? `${t.gallons} gal · ` : ""}
+                            {t.items?.length ?? 0} species
+                          </span>
+                        </span>
+                        {active && <Check className="h-4 w-4 shrink-0 text-emerald-300" />}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteTank(t)}
+                        aria-label={`Delete ${t.name}`}
+                        disabled={busy}
+                        className="mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ocean-500 transition-colors hover:bg-red-500/10 hover:text-red-300 disabled:opacity-50"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </li>
+                  );
+                })}
+                {shownTanks.length === 0 && (
+                  <li className="px-4 py-6 text-center text-sm text-ocean-400">No tanks match that.</li>
+                )}
+              </ul>
+            </div>
+          )}
         </div>
       )}
 
