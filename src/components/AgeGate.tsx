@@ -3,12 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { ageFromYear, MIN_AGE } from "@/lib/age/rules";
+import { ageFromYear, MIN_AGE, AGE_ASK_FROM } from "@/lib/age/rules";
 
 /**
- * Asks every signed-in member for their birth year once, then never again.
- * New sign-ups (email, Google or Apple) and existing members all land here, so
- * the sign-in pages themselves don't change. The year goes in member_ages, a
+ * Asks new members for their birth year once, then never again. Accounts made
+ * before AGE_ASK_FROM are never asked and keep full access. New sign-ups
+ * (email, Google or Apple) all land here, so the sign-in pages don't change. The year goes in member_ages, a
  * private table only the member can read. Under 13 isn't saved at all: they're
  * signed out with a note, since the site is for 13 and up.
  */
@@ -32,6 +32,8 @@ export default function AgeGate() {
     supabase.auth.getUser().then(async ({ data }) => {
       const id = data.user?.id;
       if (!id || !live) return;
+      // Existing accounts aren't affected.
+      if (!data.user?.created_at || new Date(data.user.created_at) < new Date(AGE_ASK_FROM)) return;
       const { data: row, error: err } = await supabase.from("member_ages").select("user_id").eq("user_id", id).maybeSingle();
       // Table not there yet, or any read problem: never block the site over it.
       if (!live || err) return;

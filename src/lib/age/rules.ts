@@ -8,6 +8,9 @@
 export const ADULT_AGE = 18;
 export const MIN_AGE = 13;
 
+/** Only accounts made from here on are asked their birth year. Older accounts keep full access, unchanged. */
+export const AGE_ASK_FROM = "2026-11-30T23:45:00Z";
+
 export function ageFromYear(birthYear: number | null | undefined, now = new Date()): number | null {
   if (!birthYear) return null;
   return now.getFullYear() - birthYear;

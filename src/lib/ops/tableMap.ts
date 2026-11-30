@@ -40,7 +40,7 @@ You can also look up columns: select column_name from information_schema.columns
   login_streak, bubble_balance, suspended_at, deleted_at, is_admin. Exclude is_admin and deleted rows from member counts.
 - follows (follower_id, following_id, created_at), user_trophies, bubble_events (user_id, delta, reason, created_at).
 
-- member_ages: user_id, birth_year (private: only the member and the server read it). Asked once by AgeGate. Under 18
+- member_ages: user_id, birth_year (private: only the member and the server read it). Asked once by AgeGate, only of accounts made from Nov 30, 2026 (older accounts are never asked and keep full access). Under 18
   (by birth year) = teen account: Classifieds and Forums read-only, DMs open. Under 13 isn't saved and can't use an account.
   public.is_teen(uid) checks it; a restrictive policy on listings blocks teens from posting ads.
 

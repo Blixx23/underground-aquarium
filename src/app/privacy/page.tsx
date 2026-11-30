@@ -39,7 +39,7 @@ export default function PrivacyPage() {
             </h2>
             <p>
               Underground Aquarium is for people 13 and older. Members under 18
-              need a parent or guardian&apos;s permission. We ask every member for
+              need a parent or guardian&apos;s permission. We ask new members for
               their birth year once; it is kept private, never shown on a
               profile, and used only to set which features are open to them. We
               do not knowingly collect personal information from anyone under
