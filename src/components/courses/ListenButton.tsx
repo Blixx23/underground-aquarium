@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { Headphones, Pause, Play, Square } from "lucide-react";
+import { ChevronDown, Headphones, Pause, Play, Square } from "lucide-react";
 import { track } from "@vercel/analytics";
 
-const SPEEDS = [1, 1.25, 1.5, 0.85];
+const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
 
 /** Picks the nicest voice the device has: a natural English one if it can. */
 function pickVoice(): SpeechSynthesisVoice | null {
@@ -121,8 +121,7 @@ export default function ListenButton({
     setState("idle");
   }
 
-  function cycleSpeed() {
-    const next = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
+  function changeSpeed(next: number) {
     setSpeed(next);
     try {
       localStorage.setItem("ua-listen-speed", String(next));
@@ -162,14 +161,21 @@ export default function ListenButton({
           </button>
         </>
       )}
-      <button
-        type="button"
-        onClick={cycleSpeed}
-        aria-label="Reading speed"
-        className="inline-flex h-9 items-center rounded-full border border-ocean-700 px-3 text-xs font-semibold tabular-nums text-ocean-200 hover:bg-ocean-800/60"
-      >
-        {speed}x
-      </button>
+      <label className="relative inline-flex h-9 items-center">
+        <span className="sr-only">Reading speed</span>
+        <select
+          value={speed}
+          onChange={(e) => changeSpeed(Number(e.target.value))}
+          className="h-9 appearance-none rounded-full border border-ocean-700 bg-ocean-900/60 pl-3 pr-7 text-xs font-semibold tabular-nums text-ocean-100 hover:bg-ocean-800/60 focus:outline-none focus:ring-1 focus:ring-sky-400/60"
+        >
+          {SPEEDS.map((v) => (
+            <option key={v} value={v} className="bg-ocean-950">
+              {v}x
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-ocean-300" />
+      </label>
     </div>
   );
 }
