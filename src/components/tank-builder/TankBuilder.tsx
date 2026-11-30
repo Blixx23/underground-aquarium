@@ -1354,12 +1354,8 @@ export default function TankBuilder({
                   )
                 )}
               </div>
-              {needsSave && (
-                <p className="mb-3 text-sm text-amber-200">
-                  {dirty
-                    ? "Your changes aren't saved yet. Tap Save changes to keep them."
-                    : "This build isn't saved to your account yet. Name it and tap Save tank."}
-                </p>
+              {needsSave && !dirty && (
+                <p className="mb-3 text-sm text-ocean-300">Name it and tap Save tank to keep it.</p>
               )}
               <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
                 <input
@@ -1493,7 +1489,7 @@ export default function TankBuilder({
         {/* ---------------- Analysis column ---------------- */}
         <div
           id="tb-results"
-          className={`${card} min-w-0 scroll-mt-24 space-y-5 p-4 sm:p-5 xl:sticky xl:top-24 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto ${
+          className={`${card} min-w-0 scroll-mt-24 space-y-5 p-4 sm:p-5 xl:sticky xl:top-24 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto xl:[scrollbar-width:thin] xl:[scrollbar-color:rgba(255,255,255,0.15)_transparent] ${
             panel !== "results" ? "max-xl:hidden" : ""
           }`}
         >
@@ -1776,9 +1772,11 @@ export default function TankBuilder({
       )}
 
       {/* Floating save bar: shows whenever there's something to save and the save card is off screen. */}
-      {showSaveBar && (
-        <div className="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-3 md:bottom-6">
-          <div className="flex w-full max-w-xl items-center gap-3 rounded-2xl border border-amber-400/50 bg-ocean-950/95 px-4 py-3 shadow-2xl shadow-black/60 backdrop-blur-xl">
+      {/* Hidden while the fish search is open (it used to sit right over it); on
+          wide screens it tucks into the bottom-right corner, clear of the columns. */}
+      {showSaveBar && !searchOpen && (
+        <div className="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-3 md:inset-x-auto md:bottom-6 md:right-6 md:px-0">
+          <div className="flex w-full max-w-xl items-center gap-3 md:w-auto md:max-w-sm rounded-2xl border border-amber-400/50 bg-ocean-950/95 px-4 py-3 shadow-2xl shadow-black/60 backdrop-blur-xl">
             <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-amber-400" />
             <p className="min-w-0 flex-1 text-sm font-medium text-amber-100">
               {dirty ? "You have unsaved changes" : "This build isn't saved yet"}
