@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { isVideoFile, normaliseVideoUrl } from "@/lib/courses/video";
 import { isExamSection } from "@/lib/courses/quiz";
+import ListenButton from "@/components/courses/ListenButton";
 
 type Question = {
   id: string;
@@ -138,6 +139,7 @@ export default function CoursePlayer({
   const total = sections.length;
   const doneCount = completed.size;
   const section = sections[active];
+  const lessonRef = useRef<HTMLDivElement>(null);
   const isDone = completed.has(section.id);
   const unlocked = active === 0 || completed.has(sections[active - 1].id);
   const allAnswered = section.questions.every((q) => answers[q.id] != null);
@@ -387,6 +389,7 @@ export default function CoursePlayer({
             <h2 className="font-display text-3xl text-white mb-6">
               {section.title}
             </h2>
+            <ListenButton key={section.id} title={section.title} contentRef={lessonRef} course={courseSlug} />
 
             {/* Video */}
             {section.has_video && (
@@ -448,7 +451,7 @@ export default function CoursePlayer({
             )}
 
             {/* Lesson */}
-            <div className="card-deep rounded-2xl p-6 sm:p-8 mb-6 text-[17px]">
+            <div ref={lessonRef} className="card-deep rounded-2xl p-6 sm:p-8 mb-6 text-[17px]">
               {renderLesson(section.content)}
             </div>
 
