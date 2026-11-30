@@ -10,7 +10,7 @@ import {
   Check,
   Clock,
   Globe,
-  Heart,
+  Bell,
   Loader2,
   MapPin,
   BarChart3,
@@ -418,7 +418,7 @@ export function ShopOverview({ data, slug }: { data: Dashboard; slug: string }) 
         </Link>
         <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
           <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-ocean-400">
-            <Heart className="h-3.5 w-3.5" /> Followers
+            <Bell className="h-3.5 w-3.5" /> Followers
           </p>
           <p className="mt-0.5 font-display text-2xl text-white">{data.followers.toLocaleString()}</p>
           <p className="text-xs text-ocean-400">

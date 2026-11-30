@@ -5,7 +5,7 @@ import {
   ArrowUpRight,
   BarChart3,
   Eye,
-  Heart,
+  Bell,
   Mail,
   MapPin,
   Minus,
@@ -254,7 +254,7 @@ export default async function AdminShopStatsPage({ searchParams }: { searchParam
                 Icon={Star}
                 trend={<Trend now={r.directory.reviews} before={r.directory.prev_reviews} />}
               />
-              <Tile label="New follows" value={r.directory.follows} Icon={Heart} sub={`${r.directory.posts} shop updates posted`} />
+              <Tile label="New follows" value={r.directory.follows} Icon={Bell} sub={`${r.directory.posts} shop updates posted`} />
             </section>
 
             {/* Directory health */}

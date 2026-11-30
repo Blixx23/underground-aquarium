@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { Store, MessageSquare, Eye, Heart, Newspaper } from "lucide-react";
+import { Store, MessageSquare, Eye, Bell, Newspaper } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "My shops" };
@@ -86,7 +86,7 @@ export default async function MyShopsPage({
                 </div>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   <Stat label="Views, 30 days" value={s.views30 ?? 0} Icon={Eye} />
-                  <Stat label="Following" value={s.followers ?? 0} Icon={Heart} />
+                  <Stat label="Followers" value={s.followers ?? 0} Icon={Bell} />
                   <Stat label="Reviews" value={s.reviews ?? 0} Icon={MessageSquare} />
                   <Stat label="Posts" value={s.posts ?? 0} Icon={Newspaper} />
                 </div>
