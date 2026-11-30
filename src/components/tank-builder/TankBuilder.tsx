@@ -30,7 +30,6 @@ import {
   Maximize2,
   Wrench,
   Gauge,
-  ArrowRight,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -1979,46 +1978,30 @@ export default function TankBuilder({
       {/* Phones: while building, a big "see your results" bar at the bottom, so the
           score is never hidden behind a tab nobody notices. */}
       {showResultsBar && (
-        <div className="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-3 xl:hidden">
-          <button
-            type="button"
-            onClick={() => showPanel("results", "compatibility")}
-            className={`flex w-full max-w-xl items-center gap-3 rounded-2xl border px-4 py-3 text-left shadow-2xl shadow-black/60 backdrop-blur-xl ${
-              tone === "good"
-                ? "border-emerald-400/50 bg-emerald-950/95"
-                : tone === "warn"
-                ? "border-amber-400/50 bg-amber-950/95"
-                : "border-red-400/50 bg-red-950/95"
-            }`}
-          >
-            <span
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold tabular-nums ${
-                tone === "good" ? "bg-emerald-400 text-ocean-950" : tone === "warn" ? "bg-amber-400 text-ocean-950" : "bg-red-500 text-white"
-              }`}
-            >
-              {result.score}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold text-white">See your results</span>
-              <span className="block truncate text-xs text-ocean-200">
-                {verdict}
-                {conflicts.length + cautions.length > 0
-                  ? ` · ${conflicts.length + cautions.length} thing${conflicts.length + cautions.length === 1 ? "" : "s"} to look at`
-                  : ""}
-              </span>
-            </span>
-            <ArrowRight className="h-5 w-5 shrink-0 text-white" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => showPanel("results", "compatibility")}
+          aria-label={`See results, score ${result.score} out of 100`}
+          className={`fixed right-3 z-40 flex h-14 w-14 flex-col items-center justify-center rounded-full border-2 shadow-xl shadow-black/60 xl:hidden ${
+            showSaveBar ? "bottom-[calc(9.5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(5.25rem+env(safe-area-inset-bottom))]"
+          } ${
+            tone === "good"
+              ? "border-emerald-300 bg-emerald-500 text-ocean-950"
+              : tone === "warn"
+              ? "border-amber-300 bg-amber-400 text-ocean-950"
+              : "border-red-300 bg-red-500 text-white"
+          }`}
+        >
+          <span className="text-lg font-bold leading-none tabular-nums">{result.score}</span>
+          <span className="mt-0.5 text-[9px] font-semibold uppercase leading-none tracking-wide">Results</span>
+        </button>
       )}
 
       {/* Hidden while the fish search is open (it used to sit right over it); on
           wide screens it tucks into the bottom-right corner, clear of the columns. */}
       {showSaveBar && !searchOpen && (
         <div
-          className={`fixed inset-x-0 z-40 flex justify-center px-3 md:inset-x-auto md:bottom-6 md:right-6 md:px-0 ${
-            showResultsBar ? "bottom-[calc(9.5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(4.75rem+env(safe-area-inset-bottom))]"
-          }`}
+          className="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-3 md:inset-x-auto md:bottom-6 md:right-6 md:px-0"
         >
           <div className="flex w-full max-w-xl items-center gap-3 md:w-auto md:max-w-sm rounded-2xl border border-amber-400/50 bg-ocean-950/95 px-4 py-3 shadow-2xl shadow-black/60 backdrop-blur-xl">
             <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-amber-400" />
