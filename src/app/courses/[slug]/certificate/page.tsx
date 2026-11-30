@@ -151,6 +151,10 @@ export default async function CertificatePage({
           </a>
         </div>
 
+        {/* Foundations Mastery skips the preview: its record is just a download, and
+            the gold certificate below is what's worth looking at. */}
+        {!isRecord && (
+          <>
         {/* The real file, the same one you download. Drawn from the PDF so it fits
             every screen; iPhones crop a PDF shown in an iframe. Foundations Mastery
             downloads a plain record; its gold certificate is sold printed. */}
@@ -177,6 +181,9 @@ export default async function CertificatePage({
           </Link>
           .
         </p>
+
+          </>
+        )}
 
         {upsell}
 
