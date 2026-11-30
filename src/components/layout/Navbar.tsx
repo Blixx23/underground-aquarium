@@ -87,6 +87,24 @@ const nav: NavItem[] = [
 ];
 
 /** The phone menu: places on the site, not things about you. */
+// Desktop "More" menu: same group colors and icons as the phone menu.
+const GROUP_TINT: Record<string, string> = {
+  Community: "text-violet-300",
+  Learn: "text-amber-300",
+  Tools: "text-sky-300",
+};
+const MORE_ICONS: Record<string, typeof Fish> = {
+  "/events": CalendarDays,
+  "/trophies": Trophy,
+  "/stores": MapPin,
+  "/species": Fish,
+  "/courses": GraduationCap,
+  "/glossary": BookOpen,
+  "/breeding": Sprout,
+  "/tank-builder": Wrench,
+  "/water-check": TestTube,
+};
+
 // The phone menu, grouped so things are easy to find instead of one big grid.
 const EXPLORE_GROUPS = [
   {
@@ -352,7 +370,7 @@ export default function Navbar() {
                           .map((g) => (
                             <div key={g}>
                               {g && (
-                                <p className="mb-1.5 px-2 font-mono text-[10px] uppercase tracking-widest text-ocean-500">{g}</p>
+                                <p className={cn("mb-1.5 px-2 font-mono text-[10px] uppercase tracking-widest", GROUP_TINT[g] ?? "text-ocean-500")}>{g}</p>
                               )}
                               {item.children!.filter((c) => (c.group ?? "") === g).map((child) => (
                                 <Link
@@ -360,10 +378,14 @@ export default function Navbar() {
                                   href={child.href}
                                   onClick={() => setDropdown(null)}
                                   className={cn(
-                                    "block whitespace-nowrap rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-ocean-800/60 hover:text-white",
-                                    onSection(child.href) ? "bg-ocean-800/60 text-white" : "text-ocean-300"
+                                    "flex items-center gap-2 whitespace-nowrap rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-ocean-800/60 hover:text-white",
+                                    onSection(child.href) ? "bg-ocean-800/60 text-white" : "text-ocean-200"
                                   )}
                                 >
+                                  {(() => {
+                                    const Icon = MORE_ICONS[child.href];
+                                    return Icon ? <Icon className={cn("h-4 w-4 shrink-0", GROUP_TINT[g] ?? "text-ocean-400")} /> : null;
+                                  })()}
                                   {child.label}
                                 </Link>
                               ))}
