@@ -62,8 +62,14 @@ export default function ListingGallery({
         className="aspect-[4/3] w-full rounded-2xl overflow-hidden bg-ocean-950 border border-ocean-800/60"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
+        {/* A screen-sized copy, loaded first: the 2000 px original made this the slowest page on phones.
+            Tapping still opens the full-size photo. */}
         <img
-          src={images[index]}
+          src={thumb(images[index], 828)}
+          srcSet={[640, 828, 1080, 1200].map((w) => `${thumb(images[index], w as 640 | 828 | 1080 | 1200)} ${w}w`).join(", ")}
+          sizes="(min-width: 1024px) 560px, 100vw"
+          fetchPriority={index === 0 ? "high" : "auto"}
+          decoding="async"
           alt={`${title}, photo ${index + 1} of ${images.length}`}
           className="w-full h-full object-contain"
         />

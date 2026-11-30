@@ -42,6 +42,7 @@ import {
   listingSeoTitle,
 } from "@/lib/marketplace/seo";
 import ListingGallery from "@/components/marketplace/ListingGallery";
+import { thumb } from "@/lib/images/thumb";
 import ReportButton from "@/components/ReportButton";
 import SocietySeal from "@/components/society/SocietySeal";
 import FeaturedShopCard from "@/components/stores/FeaturedShopCard";
@@ -639,7 +640,7 @@ export default async function ListingPage({
                     {r.images?.[0] ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={r.images[0]}
+                        src={thumb(r.images[0], 384)}
                         alt={r.title}
                         loading="lazy"
                         className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"

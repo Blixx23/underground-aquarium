@@ -4,10 +4,10 @@
  * own photos (Supabase storage) go through Vercel's image resizer, which makes
  * and caches a small copy; anything else is returned as is.
  *
- * Widths must be one of Next's sizes (128, 256, 384, 640, 828), and quality
+ * Widths must be one of Next's sizes (128, 256, 384, 640, 828, 1080, 1200), and quality
  * must be 75, the only one Next 16 allows unless next.config lists others.
  */
-export type ThumbWidth = 128 | 256 | 384 | 640 | 828;
+export type ThumbWidth = 128 | 256 | 384 | 640 | 828 | 1080 | 1200;
 
 export function thumb(url: string | null | undefined, width: ThumbWidth = 384): string {
   if (!url) return "";
