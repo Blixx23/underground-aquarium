@@ -48,7 +48,7 @@ import {
 import { byPopularity } from "@/lib/tankBuilder/popular";
 import { stockPlans } from "@/lib/tankBuilder/plans";
 import { thumb } from "@/lib/images/thumb";
-import { buildPath, parseBuild } from "@/lib/tankBuilder/share";
+import { buildPath, parseBuild, sharePath } from "@/lib/tankBuilder/share";
 import { nearestSize } from "@/lib/tankBuilder/sizes";
 import { MAX_TANK_PHOTOS } from "@/lib/tanks/showcase";
 import { TANK_PHOTO_MAX_MB, uploadTankPhoto } from "@/components/tanks/tankPhotoUpload";
@@ -206,6 +206,17 @@ export default function TankBuilder({
   const [busy, setBusy] = useState(false);
   const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null);
   const [restored, setRestored] = useState(false);
+  const [pendingDraft, setPendingDraft] = useState<ReturnType<typeof readDraft>>(null);
+  const [autoSave, setAutoSave] = useState(false);
+  function continueDraft() {
+    const d = pendingDraft;
+    if (!d) return;
+    if (d.g) setGallonsInput(d.g);
+    if (d.unit === "L" || d.unit === "gal") setUnit(d.unit);
+    if (Array.isArray(d.items)) setStock(toStock(d.items));
+    if (d.name) setTankName(d.name);
+    setPendingDraft(null);
+  }
 
   const rawSize = parseFloat(gallonsInput);
   const gallons = Number.isFinite(rawSize) && rawSize > 0 ? (unit === "L" ? lToGal(rawSize) : rawSize) : 0;
@@ -339,16 +350,42 @@ export default function TankBuilder({
       return;
     }
     if (initialGallons) return;
-    const d = readDraft();
-    if (d) {
-      if (d.g) setGallonsInput(d.g);
-      if (d.unit === "L" || d.unit === "gal") setUnit(d.unit);
-      if (Array.isArray(d.items)) setStock(toStock(d.items));
-      if (d.name) setTankName(d.name);
+    // Back from "Save this tank, free": load the build they made before signing
+    // up and save it to their new account (the effect below does the saving).
+    if (new URLSearchParams(search).get("save") === "1") {
+      window.history.replaceState({}, "", window.location.pathname);
+      const d0 = readDraft();
+      if (d0 && Array.isArray(d0.items) && d0.items.length > 0) {
+        if (d0.g) setGallonsInput(d0.g);
+        if (d0.unit === "L" || d0.unit === "gal") setUnit(d0.unit);
+        setStock(toStock(d0.items));
+        if (d0.name) setTankName(d0.name);
+        if (user) setAutoSave(true);
+        return;
+      }
     }
+    // Last visit's unsaved build is offered, not loaded: opening straight into an
+    // old half-finished build (often full of problems) was a poor first sight.
+    const d = readDraft();
+    if (d && (d.g || (Array.isArray(d.items) && d.items.length > 0))) setPendingDraft(d);
   }, [authChecked, speciesReady, restored, user, supabase, toStock, loadTank, initialGallons]);
 
   const items = useMemo(() => stock.map((s) => ({ slug: s.species.slug, qty: s.qty })), [stock]);
+
+  // Live ad counts for the "for sale" chips, so people can see which fish are
+  // actually listed. Refetched only when the set of fish changes.
+  const [adCounts, setAdCounts] = useState<Record<string, number>>({});
+  const fishKey = useMemo(() => stock.map((s) => s.species.slug).sort().join(","), [stock]);
+  useEffect(() => {
+    if (!fishKey) return;
+    const t = window.setTimeout(() => {
+      fetch(`/api/marketplace/species-ad-counts?slugs=${encodeURIComponent(fishKey)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { counts?: Record<string, number> } | null) => d?.counts && setAdCounts((c) => ({ ...c, ...d.counts })))
+        .catch(() => {});
+    }, 600);
+    return () => window.clearTimeout(t);
+  }, [fishKey]);
 
   // Funnel, once per visit (Vercel Analytics > Events): started a build, then got to 3+ fish.
   // Builds restored from last time don't count; only fish added on this visit.
@@ -373,9 +410,14 @@ export default function TankBuilder({
   // Keep an unsaved build safe across refreshes and page hops.
   useEffect(() => {
     if (!restored || currentTankId || initialGallons) return;
-    if (!gallonsInput && items.length === 0 && !tankName) writeDraft(null);
-    else writeDraft({ g: gallonsInput, unit, items, name: tankName });
-  }, [restored, currentTankId, initialGallons, gallonsInput, unit, items, tankName]);
+    // Don't wipe last visit's build while it's still on offer.
+    if (!gallonsInput && items.length === 0 && !tankName) {
+      if (!pendingDraft) writeDraft(null);
+      return;
+    }
+    setPendingDraft(null);
+    writeDraft({ g: gallonsInput, unit, items, name: tankName });
+  }, [restored, currentTankId, initialGallons, gallonsInput, unit, items, tankName, pendingDraft]);
 
   const dirty =
     currentTankId != null && savedSnapshot !== snapshotOf(gallonsInput, unit, items, tankName, isPublic, images);
@@ -570,7 +612,8 @@ export default function TankBuilder({
 
   async function shareBuild() {
     track("Tank Builder shared", { fish: stock.length });
-    const url = `${window.location.origin}${buildPath(galShown || null, items)}`;
+    // The picture-card link: Facebook and the rest show the build itself, then it opens the builder.
+    const url = `${window.location.origin}${items.length ? sharePath(galShown || null, items) : buildPath(galShown || null, items)}`;
     const title = tankName.trim() || (galShown ? `${galShown} gallon tank build` : "My tank build");
     if (typeof navigator.share === "function") {
       try {
@@ -630,6 +673,16 @@ export default function TankBuilder({
       body: JSON.stringify({ source }),
     }).catch(() => {});
   }
+
+  // Saves the build they brought with them through sign-up, once.
+  useEffect(() => {
+    if (!autoSave || !user || stock.length === 0) return;
+    setAutoSave(false);
+    saveTank().then((id) => {
+      if (id) track("Tank Builder saved after sign-up");
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoSave, user, stock.length]);
 
   async function saveTank(): Promise<string | null> {
     if (!user || busy) return null;
@@ -744,8 +797,10 @@ export default function TankBuilder({
     guide && gallons > 0 && Math.abs(guide.gallons - gallons) / guide.gallons <= 0.15 && !(embedded && guide.gallons === initialGallons);
 
   function issueStyle(level: Issue["level"]) {
-    if (level === "conflict") return { box: "border-red-500/30 bg-red-500/[0.07]", icon: "text-red-400", I: AlertTriangle, tag: "Conflict" };
-    if (level === "caution") return { box: "border-amber-500/30 bg-amber-500/[0.07]", icon: "text-amber-400", I: AlertTriangle, tag: "Check" };
+    // Neutral cards; only the small icon carries the colour, so a build with
+    // several problems doesn't turn the whole column red.
+    if (level === "conflict") return { box: "border-white/10 bg-white/[0.03]", icon: "text-red-400", I: AlertTriangle, tag: "Conflict" };
+    if (level === "caution") return { box: "border-white/10 bg-white/[0.03]", icon: "text-amber-400", I: AlertTriangle, tag: "Check" };
     return { box: "border-white/10 bg-white/[0.04]", icon: "text-sky-300", I: Info, tag: "Tip" };
   }
 
@@ -916,6 +971,41 @@ export default function TankBuilder({
           </button>
         </div>
       </div>
+
+      {pendingDraft && (
+        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm">
+          <span className="text-ocean-200">
+            Pick up where you left off?{" "}
+            <span className="text-ocean-400">
+              {[
+                pendingDraft.g ? `${pendingDraft.g} ${pendingDraft.unit === "L" ? "L" : "gal"}` : null,
+                pendingDraft.items?.length ? `${pendingDraft.items.length} fish` : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          </span>
+          <span className="ml-auto flex gap-2">
+            <button
+              type="button"
+              onClick={continueDraft}
+              className="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-ocean-950 hover:bg-emerald-400"
+            >
+              Continue
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPendingDraft(null);
+                writeDraft(null);
+              }}
+              className="rounded-lg px-3 py-1.5 text-xs text-ocean-300 hover:bg-white/5 hover:text-white"
+            >
+              Start fresh
+            </button>
+          </span>
+        </div>
+      )}
 
       {/* Saved-tank switcher */}
       {user && savedTanks.length > 0 && (
@@ -1242,7 +1332,7 @@ export default function TankBuilder({
                     <li
                       key={sp.slug}
                       className={`flex items-center gap-3 rounded-xl border px-3 sm:px-4 ${compact ? "py-1.5" : "py-2.5"} ${
-                        hot ? "border-amber-500/30 bg-amber-500/[0.05]" : "border-white/10 bg-white/5"
+                        "border-white/10 bg-white/[0.03]"
                       }`}
                     >
                       {sp.photo ? (
@@ -1257,6 +1347,7 @@ export default function TankBuilder({
                           className="group inline-flex max-w-full items-center gap-1 text-[15px] font-medium text-white hover:underline"
                         >
                           <span className="truncate">{sp.common_name}</span>
+                          {hot && <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-label="Has a problem in this build" />}
                           <ExternalLink className="h-3 w-3 shrink-0 text-ocean-500 opacity-0 group-hover:opacity-100" />
                         </Link>
                         {compact ? (
@@ -1316,8 +1407,8 @@ export default function TankBuilder({
                 })}
               </ul>
               {/* From planning to buying: each fish's page lists ads near the visitor. */}
-              <div className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.05] px-3 py-2.5">
-                <p className="text-xs font-medium text-emerald-200">Find these fish for sale near you</p>
+              <div className="mt-3 px-1">
+                <p className="text-xs font-medium text-ocean-400">Find these fish for sale (nearest first on each fish's page)</p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {stock.map(({ species: sp }) => (
                     <Link
@@ -1328,6 +1419,11 @@ export default function TankBuilder({
                       className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-ocean-100 hover:border-emerald-500/40 hover:text-white"
                     >
                       {sp.common_name}
+                      {adCounts[sp.slug] ? (
+                        <span className="ml-1 rounded-full bg-emerald-500/15 px-1.5 text-[11px] font-semibold text-emerald-300">
+                          {adCounts[sp.slug]} for sale
+                        </span>
+                      ) : null}
                     </Link>
                   ))}
                 </div>
@@ -1418,7 +1514,7 @@ export default function TankBuilder({
               ref={saveCard}
               id="save-tank"
               className={`${card} scroll-mt-24 p-4 transition-colors sm:p-5 ${
-                needsSave ? "!border-amber-400/60 ring-1 ring-amber-400/30" : ""
+                ""
               }`}
             >
               <div className="mb-3 flex items-center justify-between gap-3">
@@ -1550,14 +1646,14 @@ export default function TankBuilder({
               {/* Most people here are new, so the main button creates an account; members sign in beside it. */}
               <div className="flex items-center gap-3">
                 <Link
-                  href={joinHref("tank-builder", "/tank-builder")}
+                  href={joinHref("tank-builder", "/tank-builder?save=1")}
                   onClick={() => trackJoinClick("tank-builder")}
                   className="rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-ocean-950 hover:bg-emerald-400"
                 >
                   {fishCount >= 3 ? "Save this tank, free" : "Join free to save"}
                 </Link>
                 <Link
-                  href={loginHref("tank-builder", "/tank-builder")}
+                  href={loginHref("tank-builder", "/tank-builder?save=1")}
                   onClick={() => trackJoinClick("tank-builder")}
                   className="text-sm text-ocean-300 hover:text-white"
                 >
@@ -1605,13 +1701,13 @@ export default function TankBuilder({
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <ScoreDial score={result.score} label={verdict} tone={tone} />
                   <div className="flex gap-2 text-center text-xs">
-                    <span className="rounded-lg border border-red-500/25 bg-red-500/[0.07] px-3 py-2">
-                      <span className="block text-lg font-semibold text-red-300">{conflicts.length}</span>
-                      <span className="text-ocean-300">conflicts</span>
+                    <span className="px-3 py-2">
+                      <span className={`block text-lg font-semibold ${conflicts.length ? "text-red-300" : "text-white"}`}>{conflicts.length}</span>
+                      <span className="text-ocean-400">conflicts</span>
                     </span>
-                    <span className="rounded-lg border border-amber-500/25 bg-amber-500/[0.07] px-3 py-2">
-                      <span className="block text-lg font-semibold text-amber-300">{cautions.length}</span>
-                      <span className="text-ocean-300">to check</span>
+                    <span className="px-3 py-2">
+                      <span className={`block text-lg font-semibold ${cautions.length ? "text-amber-300" : "text-white"}`}>{cautions.length}</span>
+                      <span className="text-ocean-400">to check</span>
                     </span>
                   </div>
                 </div>
