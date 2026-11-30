@@ -31,6 +31,8 @@ export type Species = {
   parent_slug?: string | null;
   /** Species this one can crossbreed with (filled by the loader from species_crosses). */
   crosses?: { slug: string; outcome: string; note: string }[];
+  /** A member photo of the fish, when one is approved (the builder's library only). */
+  photo?: string | null;
 };
 
 export type StockItem = { species: Species; qty: number };

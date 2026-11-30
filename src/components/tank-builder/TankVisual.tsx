@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { isInvert, swimZone, type Species, type StockItem } from "@/lib/tankBuilder/engine";
 
 function hash(s: string): number {
@@ -185,7 +185,7 @@ type Sprite = {
  * schools travel together, bottom dwellers work the sand, shrimp hop and
  * snails creep. Fish farther back sit hazier in the water.
  */
-export default function TankVisual({
+function TankVisual({
   stock,
   flagged,
   stockingPct,
@@ -200,6 +200,18 @@ export default function TankVisual({
 }) {
   const uid = useId().replace(/:/g, "");
   const id = (n: string) => `${n}-${uid}`;
+
+  // Stop the swimming while the tank is scrolled off screen, so phones
+  // aren't animating dozens of fish nobody can see.
+  const box = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(true);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { rootMargin: "100px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const species = useMemo(() => {
     const seen = new Map<string, Species>();
@@ -264,7 +276,11 @@ export default function TankVisual({
   const murk = stockingPct > 130 ? 0.3 : stockingPct >= 90 ? 0.14 : 0;
 
   return (
-    <div className="relative h-[220px] overflow-hidden rounded-2xl border border-white/10 bg-[#04121c] sm:h-[300px] lg:h-[360px]">
+    <div
+      ref={box}
+      data-paused={onScreen ? undefined : ""}
+      className="relative h-[220px] overflow-hidden rounded-2xl border border-white/10 bg-[#04121c] sm:h-[300px] lg:h-[360px]"
+    >
       <svg
         viewBox={`0 0 ${IMG_W} ${IMG_H}`}
         preserveAspectRatio="xMidYMid slice"
@@ -398,6 +414,7 @@ export default function TankVisual({
         @keyframes tbRise { from { transform: translate(0,0); opacity: .9 } 50% { transform: translate(6px,-260px) } to { transform: translate(-4px,-520px); opacity: 0 } }
         .tb-caustics ellipse { animation: tbCaustic 9s ease-in-out infinite alternate; }
         @keyframes tbCaustic { from { transform: translateX(-30px); opacity: .3 } to { transform: translateX(30px); opacity: .85 } }
+        [data-paused] * { animation-play-state: paused !important; }
         @media (prefers-reduced-motion: reduce) {
           .tb-patrol, .tb-turn, .tb-bob, .tb-tail, .tb-pec, .tb-hop, .tb-bubbles circle, .tb-caustics ellipse { animation: none !important; }
         }
@@ -788,3 +805,6 @@ function Snail({ slug, len }: { slug: string; len: number }) {
     </g>
   );
 }
+
+/** Only redraws when the fish, warnings, fullness or size change (not on every keystroke elsewhere). */
+export default memo(TankVisual);

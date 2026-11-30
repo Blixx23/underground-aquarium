@@ -91,7 +91,7 @@ export default async function TankBuilderPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(faq) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(crumbs) }} />
 
-      <TankBuilder species={species} />
+      <TankBuilder />
 
       {/* A local shop near the visitor (rotates), for when the build is ready to stock. */}
       <div className="mx-auto mt-8 max-w-3xl font-sans empty:hidden">

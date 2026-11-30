@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { joinHref, loginHref, trackJoinClick } from "@/lib/analytics/join";
 import {
@@ -93,17 +93,39 @@ function writeDraft(v: unknown) {
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 export default function TankBuilder({
-  species,
+  species: speciesProp,
   initialGallons,
   embedded = false,
 }: {
-  species: Species[];
+  /** Leave out to load the library after the page shows (keeps the page light). */
+  species?: Species[];
   /** Size guide pages open the builder already set to their size. */
   initialGallons?: number;
   /** On a guide page the page has its own h1, so the builder's title steps down. */
   embedded?: boolean;
 }) {
   const [supabase] = useState(() => createClient());
+
+  // The fish library loads right after the page appears, from a cached file,
+  // instead of being written into the page (it was most of the page's weight).
+  const [species, setSpecies] = useState<Species[]>(speciesProp ?? []);
+  const [speciesReady, setSpeciesReady] = useState(!!speciesProp);
+  const [speciesFailed, setSpeciesFailed] = useState(false);
+  useEffect(() => {
+    if (speciesProp) return;
+    let active = true;
+    fetch("/api/tank-builder/species")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: { species: Species[] }) => {
+        if (!active) return;
+        setSpecies(d.species ?? []);
+        setSpeciesReady(true);
+      })
+      .catch(() => active && setSpeciesFailed(true));
+    return () => {
+      active = false;
+    };
+  }, [speciesProp]);
 
   const [gallonsInput, setGallonsInput] = useState(initialGallons ? String(initialGallons) : "");
   const [unit, setUnit] = useState<"gal" | "L">("gal");
@@ -284,7 +306,8 @@ export default function TankBuilder({
   // First load, once we know who's here: a shared link wins, then a saved
   // tank from a profile link, then whatever they were building last time.
   useEffect(() => {
-    if (!authChecked || restored) return;
+    // Wait for the fish library too: a saved or shared build is a list of fish names.
+    if (!authChecked || !speciesReady || restored) return;
     setRestored(true);
     const search = window.location.search;
     const shared = parseBuild(search);
@@ -319,7 +342,7 @@ export default function TankBuilder({
       if (Array.isArray(d.items)) setStock(toStock(d.items));
       if (d.name) setTankName(d.name);
     }
-  }, [authChecked, restored, user, supabase, toStock, loadTank, initialGallons]);
+  }, [authChecked, speciesReady, restored, user, supabase, toStock, loadTank, initialGallons]);
 
   const items = useMemo(() => stock.map((s) => ({ slug: s.species.slug, qty: s.qty })), [stock]);
 
@@ -376,14 +399,25 @@ export default function TankBuilder({
 
   // Once there are fish in the tank, the list under the search shows fish
   // that fit them instead of the same popular picks for everyone.
+  // The "what fits" check test-builds the tank with every fish in the library,
+  // so it runs once (feeding both lists) and in the background: React lets
+  // taps and typing go first and catches the lists up a moment later.
+  const lazyGallons = useDeferredValue(gallons);
+  const lazyStock = useDeferredValue(stock);
+  const tankmates = useMemo(
+    () => suggestTankmates(lazyGallons, lazyStock, species, 10),
+    [lazyGallons, lazyStock, species]
+  );
   const fitting = useMemo(() => {
-    if (stock.length === 0) return [];
-    if (gallons > 0) return suggestTankmates(gallons, stock, species, 10).map((x) => x.species);
-    return popular.filter((s) => fitOf(0, stock, s) === "fits").slice(0, 10);
-  }, [gallons, stock, species, popular]);
+    if (lazyStock.length === 0) return [];
+    if (lazyGallons > 0) return tankmates.map((x) => x.species);
+    return popular.filter((s) => fitOf(0, lazyStock, s) === "fits").slice(0, 10);
+  }, [lazyGallons, lazyStock, tankmates, popular]);
 
+  // The box shows each letter at once; the result list follows a beat behind.
+  const lazyQuery = useDeferredValue(query);
   const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = lazyQuery.trim().toLowerCase();
     const chosen = new Set(stock.map((s) => s.species.slug));
     if (!q) return fitting.length > 0 ? fitting : popular.filter((s) => !chosen.has(s.slug)).slice(0, 8);
     const scored: { s: Species; r: number }[] = [];
@@ -403,21 +437,21 @@ export default function TankBuilder({
     }
     scored.sort((a, b) => a.r - b.r || byPopularity(a.s, b.s));
     return scored.slice(0, 10).map((x) => x.s);
-  }, [query, species, stock, popular, fitting]);
+  }, [lazyQuery, species, stock, popular, fitting]);
 
   // How each search result would fit the fish already chosen.
   const fitBySlug = useMemo(() => {
     const m = new Map<string, "fits" | "watch" | "clash">();
-    if (stock.length === 0 || !query.trim()) return m;
+    if (stock.length === 0 || !lazyQuery.trim()) return m;
     for (const sp of matches) {
       const f = fitOf(gallons, stock, sp);
       if (f) m.set(sp.slug, f);
     }
     return m;
-  }, [matches, gallons, stock, query]);
+  }, [matches, gallons, stock, lazyQuery]);
 
   const result = useMemo(() => buildTank(gallons, stock), [gallons, stock]);
-  const suggestions = useMemo(() => suggestTankmates(gallons, stock, species, 6), [gallons, stock, species]);
+  const suggestions = useMemo(() => tankmates.slice(0, 6), [tankmates]);
 
   function addSpecies(s: Species, qty?: number) {
     setStock((prev) =>
@@ -846,6 +880,7 @@ export default function TankBuilder({
                 <div key={t.id} className="relative shrink-0 snap-start">
                   <button
                     type="button"
+                    disabled={!speciesReady}
                     onClick={() => {
                       if (dirty && !window.confirm("You have unsaved changes. Switch tanks anyway?")) return;
                       loadTank(t);
@@ -1033,7 +1068,14 @@ export default function TankBuilder({
                 }}
                 onFocus={() => setSearchOpen(true)}
                 onKeyDown={onSearchKey}
-                placeholder="Search fish, shrimp, snails…"
+                disabled={!speciesReady}
+                placeholder={
+                  speciesFailed
+                    ? "Couldn't load the fish list. Refresh to try again."
+                    : speciesReady
+                      ? "Search fish, shrimp, snails…"
+                      : "Loading fish…"
+                }
                 className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-12 pr-11 text-base text-white placeholder:text-ocean-500 focus:border-emerald-500/50 focus:bg-white/10 focus:outline-none"
               />
               {query && (
