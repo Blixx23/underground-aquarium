@@ -350,6 +350,26 @@ export default function TankBuilder({
 
   const items = useMemo(() => stock.map((s) => ({ slug: s.species.slug, qty: s.qty })), [stock]);
 
+  // Funnel, once per visit (Vercel Analytics > Events): started a build, then got to 3+ fish.
+  // Builds restored from last time don't count; only fish added on this visit.
+  const funnel = useRef({ base: -1, started: false, three: false });
+  useEffect(() => {
+    if (!restored) return;
+    const f = funnel.current;
+    if (f.base < 0) {
+      f.base = stock.length;
+      return;
+    }
+    if (!f.started && stock.length > f.base) {
+      f.started = true;
+      track("Tank Builder started");
+    }
+    if (!f.three && f.started && stock.length >= 3) {
+      f.three = true;
+      track("Tank Builder 3+ fish");
+    }
+  }, [stock.length, restored]);
+
   // Keep an unsaved build safe across refreshes and page hops.
   useEffect(() => {
     if (!restored || currentTankId || initialGallons) return;
@@ -549,6 +569,7 @@ export default function TankBuilder({
   }, [dims, unit]);
 
   async function shareBuild() {
+    track("Tank Builder shared", { fish: stock.length });
     const url = `${window.location.origin}${buildPath(galShown || null, items)}`;
     const title = tankName.trim() || (galShown ? `${galShown} gallon tank build` : "My tank build");
     if (typeof navigator.share === "function") {
@@ -648,6 +669,7 @@ export default function TankBuilder({
       setSavedSnapshot(snapshotOf(gallonsInput, unit, items, name, isPublic, images));
       setSaveMsg({ ok: true, text: "All changes saved." });
       flash(currentTankId ? "Tank updated" : "Tank saved");
+      if (!currentTankId) track("Tank Builder saved", { fish: stock.length });
       ping("first_tank");
       if (stock.length > 0) ping("first_species");
       if (isPublic) ping("tank_shared");
@@ -1302,6 +1324,7 @@ export default function TankBuilder({
                       key={sp.slug}
                       href={`/species/${sp.slug}#for-sale`}
                       target="_blank"
+                      onClick={() => track("Tank Builder for sale clicked")}
                       className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-ocean-100 hover:border-emerald-500/40 hover:text-white"
                     >
                       {sp.common_name}
@@ -1709,6 +1732,29 @@ export default function TankBuilder({
                       {result.equipment.heaterNote && (
                         <p className="mt-3 text-xs leading-relaxed text-ocean-300">{result.equipment.heaterNote}</p>
                       )}
+                      {/* Amazon picks sized for this tank (Chris's Associates tag; tracked as "Gear clicked"). */}
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {result.equipment.heaterNeeded && (
+                          <a
+                            href={amazonSearch(`aquarium heater ${gearWatts(result.equipment.heaterWattsHigh)} watt`)}
+                            target="_blank"
+                            rel="noopener sponsored"
+                            onClick={() => track("Gear clicked", { kind: "heater", gallons: Math.round(gallons) })}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-medium text-ocean-100 hover:border-emerald-400/50 hover:text-white"
+                          >
+                            <Flame className="h-3.5 w-3.5" /> Heaters that fit <ExternalLink className="h-3 w-3 opacity-60" />
+                          </a>
+                        )}
+                        <a
+                          href={amazonSearch(`aquarium filter ${gearGallons(gallons)} gallon`)}
+                          target="_blank"
+                          rel="noopener sponsored"
+                          onClick={() => track("Gear clicked", { kind: "filter", gallons: Math.round(gallons) })}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-medium text-ocean-100 hover:border-emerald-400/50 hover:text-white"
+                        >
+                          <Wind className="h-3.5 w-3.5" /> Filters that fit <ExternalLink className="h-3 w-3 opacity-60" />
+                        </a>
+                      </div>
                     </div>
                   </>
                 ) : (
@@ -1884,4 +1930,21 @@ function FishThumb({ sp, ring }: { sp: Species; ring?: string }) {
       )}
     </span>
   );
+}
+
+// Chris's Amazon Associates tag, the same one as the Water Check test kits.
+const AMAZON_TAG = "undergroundaq-20";
+function amazonSearch(q: string): string {
+  const u = new URL("https://www.amazon.com/s");
+  u.searchParams.set("k", q);
+  u.searchParams.set("tag", AMAZON_TAG);
+  return u.toString();
+}
+/** Heaters are sold in standard sizes; round up to the next one. */
+function gearWatts(w: number): number {
+  return [25, 50, 75, 100, 150, 200, 250, 300, 500].find((x) => x >= w) ?? 500;
+}
+/** Filters are labeled by tank size; round up to a common label so the tank is covered. */
+function gearGallons(g: number): number {
+  return [10, 20, 30, 40, 55, 75, 100, 125, 150].find((x) => x >= g) ?? Math.ceil(g / 25) * 25;
 }
