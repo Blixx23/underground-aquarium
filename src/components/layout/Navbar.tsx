@@ -618,54 +618,29 @@ export default function Navbar() {
       {/* Mobile menu: just the site's sections. Your own stuff lives on the Me tab. */}
       {open && (
         <div className="md:hidden bg-ocean-950 border-t border-ocean-800/50 px-4 pt-3 pb-[calc(3rem_+_env(safe-area-inset-bottom))] h-[calc(100dvh_-_4rem_-_env(safe-area-inset-top))] overflow-y-auto overscroll-contain">
-          {/* The Society's home on phones, now it's off the bottom bar. */}
-          <Link
-            href={SOCIETY_PATH}
-            onClick={() => setOpen(false)}
-            className={cn(
-              "mb-4 flex items-center gap-3 rounded-xl border px-4 py-3.5 active:bg-amber-500/15",
-              onSection(SOCIETY_PATH)
-                ? "border-amber-400/60 bg-amber-500/15"
-                : "border-amber-500/30 bg-amber-500/[0.07]"
-            )}
-          >
-            <Crown className="h-5 w-5 shrink-0 text-amber-300" />
-            <span className="font-display text-base text-amber-200">The Society</span>
-          </Link>
-          {user && hasShop && (
-            <Link
-              href={myShops.href}
-              onClick={() => setOpen(false)}
-              className={cn(
-                "-mt-2 mb-4 flex items-center gap-3 rounded-xl border px-4 py-3.5 active:bg-emerald-500/20",
-                onShop ? "border-emerald-400/60 bg-emerald-500/20" : "border-emerald-500/35 bg-emerald-500/[0.09]"
-              )}
-            >
-              <Store className="h-5 w-5 shrink-0 text-emerald-300" />
-              <span className="min-w-0 flex-1">
-                <span className="block font-display text-base text-emerald-100">{myShops.label}</span>
-                <span className="block truncate text-xs text-emerald-200/60">
-                  {myShops.unanswered > 0
-                    ? `${myShops.unanswered} review${myShops.unanswered === 1 ? "" : "s"} waiting on a reply`
-                    : myShops.shops.length === 1
-                      ? myShops.shops[0].name
-                      : "Updates, photos, hours and reviews"}
-                </span>
-              </span>
-              {myShops.unanswered > 0 && (
-                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-400 px-1.5 text-[11px] font-semibold text-ocean-950">
-                  {myShops.unanswered > 9 ? "9+" : myShops.unanswered}
-                </span>
-              )}
-              <ChevronRight className="h-4 w-4 shrink-0 text-emerald-300/70" />
-            </Link>
-          )}
           <div className="space-y-4">
-            {EXPLORE_GROUPS.map((g) => (
+            {EXPLORE_GROUPS.map((g0) => {
+              // The Society joins Community; a shop owner's own shop joins Buy & sell.
+              const extra: { href: string; label: string; sub: string; Icon: typeof Fish; tint?: string; badge?: number }[] =
+                g0.title === "Community"
+                  ? [{ href: SOCIETY_PATH, label: "The Society", sub: "Members club, badges and awards", Icon: Crown, tint: "text-amber-300" }]
+                  : g0.title === "Buy & sell" && user && hasShop
+                    ? [{
+                        href: myShops.href,
+                        label: myShops.label,
+                        sub: myShops.unanswered > 0
+                          ? `${myShops.unanswered} review${myShops.unanswered === 1 ? "" : "s"} waiting on a reply`
+                          : myShops.shops.length === 1 ? myShops.shops[0].name : "Updates, photos, hours and reviews",
+                        Icon: Store,
+                        badge: myShops.unanswered,
+                      }]
+                    : [];
+              const g = { ...g0, links: [...g0.links, ...extra] as typeof extra };
+              return (
               <div key={g.title}>
                 <p className="px-2 pb-1.5 font-mono text-[11px] uppercase tracking-widest text-ocean-500">{g.title}</p>
                 <div className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]">
-                  {g.links.map(({ href, label, sub, Icon }) => (
+                  {g.links.map(({ href, label, sub, Icon, tint, badge }) => (
                     <Link
                       key={href}
                       href={href}
@@ -675,17 +650,23 @@ export default function Navbar() {
                         onSection(href) ? "bg-ocean-700/40" : ""
                       )}
                     >
-                      <Icon className={cn("h-5 w-5 shrink-0", g.tint)} />
+                      <Icon className={cn("h-5 w-5 shrink-0", tint ?? g.tint)} />
                       <span className="min-w-0 flex-1 leading-tight">
                         <span className="block text-[15px] font-medium text-white">{label}</span>
                         <span className="block truncate text-xs text-ocean-400">{sub}</span>
                       </span>
+                      {!!badge && badge > 0 && (
+                        <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-400 px-1.5 text-[11px] font-semibold text-ocean-950">
+                          {badge > 9 ? "9+" : badge}
+                        </span>
+                      )}
                       <ChevronRight className="h-4 w-4 shrink-0 text-ocean-600" />
                     </Link>
                   ))}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
           <div className="mt-4 flex items-center justify-center gap-6 text-sm text-ocean-400">
             <Link href="/about" onClick={() => setOpen(false)} className="inline-flex items-center gap-1.5 py-2 hover:text-white">
