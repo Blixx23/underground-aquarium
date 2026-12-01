@@ -460,6 +460,31 @@ export default function TankBuilder({
     }
   }, [stock.length, restored]);
 
+  // Signed-out visitors who just reached 3 fish get one friendly "save it free"
+  // card. Once per visit; "Not now" or joining closes it for good this visit.
+  const [savePrompt, setSavePrompt] = useState(false);
+  useEffect(() => {
+    if (!authChecked || user || stock.length < 3 || !funnel.current.three) return;
+    try {
+      if (window.sessionStorage.getItem("ua:tbSavePrompt")) return;
+    } catch {
+      /* storage blocked */
+    }
+    const t = window.setTimeout(() => {
+      setSavePrompt(true);
+      track("Tank Builder save prompt shown");
+      try {
+        window.sessionStorage.setItem("ua:tbSavePrompt", "1");
+      } catch {
+        /* storage blocked */
+      }
+    }, 1200);
+    return () => window.clearTimeout(t);
+  }, [authChecked, user, stock.length]);
+  useEffect(() => {
+    if (user) setSavePrompt(false);
+  }, [user]);
+
   useEffect(() => {
     if (!restored) return;
     if (!gallonsInput && items.length === 0 && !currentTankId) writeLive(null);
@@ -847,7 +872,7 @@ export default function TankBuilder({
     ? "warn"
     : "good";
   const verdict = hasStock ? scoreLabel(result.score, conflicts.length) : "Add fish to score it";
-  const showResultsBar = hasStock && panel === "build" && !searchOpen;
+  const showResultsBar = hasStock && panel === "build" && !searchOpen && !savePrompt;
   const currentTank = savedTanks.find((t) => t.id === currentTankId) ?? null;
   const shownTanks = tankQuery.trim()
     ? savedTanks.filter((t) => t.name.toLowerCase().includes(tankQuery.trim().toLowerCase()))
@@ -2129,6 +2154,49 @@ export default function TankBuilder({
               <Save className="h-4 w-4" />
               {busy ? "Saving…" : dirty ? "Save changes" : "Save tank"}
             </button>
+          </div>
+        </div>
+      )}
+
+      {savePrompt && (
+        <div className="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-3 md:inset-x-auto md:bottom-6 md:right-6 md:px-0">
+          <div className="relative w-full max-w-md rounded-2xl border border-emerald-400/50 bg-ocean-950/95 p-4 shadow-2xl shadow-black/60 backdrop-blur-xl">
+            <button
+              type="button"
+              onClick={() => setSavePrompt(false)}
+              aria-label="Close"
+              className="absolute right-2 top-2 rounded-full p-1.5 text-ocean-400 hover:bg-white/10 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <p className="pr-6 text-base font-semibold text-white">Nice build! Don&apos;t lose it.</p>
+            <p className="mt-1 text-sm text-ocean-300">
+              Save your {fishCount} fish free. Come back to it anytime, add photos, show it off and track your water tests.
+            </p>
+            <div className="mt-3 flex items-center gap-3">
+              <Link
+                href={joinHref("tank-builder-3fish", "/tank-builder?save=1")}
+                onClick={() => trackJoinClick("tank-builder-3fish")}
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-ocean-950 hover:bg-emerald-400"
+              >
+                <Save className="h-4 w-4" />
+                Save my tank, free
+              </Link>
+              <Link
+                href={loginHref("tank-builder-3fish", "/tank-builder?save=1")}
+                onClick={() => trackJoinClick("tank-builder-3fish")}
+                className="text-sm text-ocean-300 hover:text-white"
+              >
+                Sign in
+              </Link>
+              <button
+                type="button"
+                onClick={() => setSavePrompt(false)}
+                className="ml-auto text-xs text-ocean-500 hover:text-ocean-300"
+              >
+                Not now
+              </button>
+            </div>
           </div>
         </div>
       )}
