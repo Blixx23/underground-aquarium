@@ -275,7 +275,8 @@ export default async function ThreadPage({
           <MessageComposer
             threadId={thread.id}
             placeholder={`Reply to ${otherName}…`}
-            quickReplies={direct ? undefined : isBuyer ? QUICK_REPLIES.buyer : QUICK_REPLIES.seller}
+            // Starters only until you've said something yourself; after that they just get in the way.
+            quickReplies={direct || lastMine ? undefined : isBuyer ? QUICK_REPLIES.buyer : QUICK_REPLIES.seller}
           />
         </div>
 
