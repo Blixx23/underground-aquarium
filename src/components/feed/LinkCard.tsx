@@ -30,7 +30,7 @@ export default function LinkCard({
             alt=""
             loading="lazy"
             referrerPolicy="no-referrer"
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover object-left"
             onError={(e) => ((e.currentTarget.parentElement as HTMLElement).style.display = "none")}
           />
         </div>
