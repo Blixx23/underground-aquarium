@@ -6,6 +6,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Avatar from "@/components/profile/Avatar";
 import { createClient } from "@/lib/supabase/server";
 import { ChevronRight, Lock } from "lucide-react";
 import Markdown from "@/components/forum/Markdown";
@@ -179,16 +180,17 @@ export default async function ThreadPage({ params }: Params) {
         .filter((x): x is string => Boolean(x))
     )
   );
-  const byId: Record<string, { username: string | null; full_name: string | null }> = {};
+  const byId: Record<string, { username: string | null; full_name: string | null; avatar_url: string | null }> = {};
   if (authorIds.length > 0) {
     const { data: profs } = await (await createClient())
       .from("profiles")
-      .select("id, username, full_name")
+      .select("id, username, full_name, avatar_url")
       .in("id", authorIds);
     for (const p of profs ?? []) {
       byId[p.id as string] = {
         username: p.username as string | null,
         full_name: p.full_name as string | null,
+        avatar_url: (p.avatar_url as string | null) ?? null,
       };
     }
   }
@@ -207,7 +209,7 @@ export default async function ThreadPage({ params }: Params) {
     const n = byId[id];
     return n?.full_name?.trim() || n?.username || "a member";
   };
-  const Author = ({ id }: { id: string | null }) => {
+  const Author = ({ id, size = 22 }: { id: string | null; size?: number }) => {
     const n = id ? byId[id] : undefined;
     const label = authorLabel(id);
     const isSoc = id ? society.has(id) : false;
@@ -223,6 +225,8 @@ export default async function ThreadPage({ params }: Params) {
     );
     return (
       <>
+        {/* Who's talking, at a glance: their picture (or initials) before the name. */}
+        <Avatar name={label} src={n?.avatar_url} society={isSoc} size={size} className="mr-1.5 align-middle" />
         {name}
         {isFounder(n?.username) && <FounderTag />}
         {isSoc && (
@@ -414,7 +418,7 @@ export default async function ThreadPage({ params }: Params) {
           <div className="min-w-0 flex-1">
             <p className="text-xs text-ocean-500 mb-2">
               Posted by{" "}
-              <Author id={op?.author_id ?? null} />{" "}
+              <Author id={op?.author_id ?? null} size={28} />{" "}
               · <time dateTime={op?.created_at ?? undefined}>{timeAgo(op?.created_at ?? null)}</time>
               {op?.edited_at && <Edited at={op.edited_at} />}
             </p>
