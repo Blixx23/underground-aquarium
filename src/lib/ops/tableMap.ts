@@ -46,7 +46,7 @@ You can also look up columns: select column_name from information_schema.columns
   forum_categories slug 'teens' (teens_only = true): only teens and admins can see or post in it.
 
 ## The Society (paid membership, $25/yr: the only live revenue)
-- member_prefs: user_id, zip (5 digits), water_type (fresh/salt/both), experience (new/some/expert), answered_at, skipped_at. Optional answers from the "Make Underground Aquarium yours" card at the top of the feed. Private: only the member and admins read it.
+- member_prefs: user_id, zip (5 digits), water_type (fresh/salt/both), experience (new/some/expert), answered_at, skipped_at. Filled from the one-question ZIP card at the top of the feed (water_type and experience are unused for now). Private: only the member and admins read it.
 - clubs: the Society is the row where slug = '${SOCIETY_SLUG}'. Other rows are local clubs
   (approved, is_public, dues_amount_cents).
 - club_members: club_id, user_id, status (for example 'active' or 'pending'), tier, honorary,
