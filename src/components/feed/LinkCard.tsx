@@ -1,6 +1,7 @@
 "use client";
 
-import { Link2, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ExternalLink, Link2, X } from "lucide-react";
 import { hostOf, type LinkPreview } from "@/lib/links/types";
 
 /** The preview card for a link on a post: picture, title, description, site. */
@@ -14,6 +15,10 @@ export default function LinkCard({
   loading?: boolean;
 }) {
   const site = link.site || hostOf(link.url);
+  // Our own pages open in place (and stay in the app); other sites open a new tab.
+  const own = /(^|\.)undergroundaquarium\.com$/i.test(hostOf(link.url));
+  const ownPath = own ? new URL(link.url).pathname + new URL(link.url).search : null;
+  const label = own ? `Open ${(link.title || "page").split(/[:|]/)[0].trim()}` : `Visit ${site}`;
   const inner = (
     <>
       {link.image ? (
@@ -43,6 +48,14 @@ export default function LinkCard({
           {link.description && <p className="mt-0.5 line-clamp-2 text-sm text-ocean-300">{link.description}</p>}
         </div>
       </div>
+      {!onRemove && (
+        <div className="px-3.5 pb-3">
+          <span className="flex w-full items-center justify-center gap-2 rounded-lg bg-ocean-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors group-hover:bg-ocean-400">
+            {label}
+            {own ? <ArrowRight className="h-4 w-4" /> : <ExternalLink className="h-4 w-4" />}
+          </span>
+        </div>
+      )}
     </>
   );
 
@@ -61,9 +74,15 @@ export default function LinkCard({
           </button>
         </>
       ) : (
-        <a href={link.url} target="_blank" rel="noopener noreferrer nofollow ugc" className="block">
-          {inner}
-        </a>
+        ownPath ? (
+          <Link href={ownPath} className="group block">
+            {inner}
+          </Link>
+        ) : (
+          <a href={link.url} target="_blank" rel="noopener noreferrer nofollow ugc" className="group block">
+            {inner}
+          </a>
+        )
       )}
     </div>
   );
