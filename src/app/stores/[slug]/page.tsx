@@ -751,7 +751,13 @@ export default async function StoreDetailPage({ params, searchParams }: Params) 
               </div>
 
               <div className="min-w-0 flex-1 sm:pb-1">
-                <h1 className="font-display text-3xl leading-tight text-white sm:text-4xl">{store.name}</h1>
+                {/* Follow sits with the name, like a profile, not in the row of trip buttons. */}
+                <div className="flex items-start justify-between gap-3">
+                  <h1 className="min-w-0 font-display text-3xl leading-tight text-white sm:text-4xl">{store.name}</h1>
+                  <div className="mt-1 shrink-0">
+                    <StoreFavoriteButton storeId={store.id} initialFavorited={isFavorited} initialCount={favoriteCount ?? 0} />
+                  </div>
+                </div>
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
                   {place && (
                     <span className="flex items-center gap-1.5 text-ocean-300">
@@ -822,10 +828,6 @@ export default async function StoreDetailPage({ params, searchParams }: Params) 
                   <Globe className="h-4 w-4" /> Website
                 </TrackedLink>
               )}
-              {/* Follow sits apart from the trip buttons, on the right. */}
-              <span className={isOwner ? "" : "sm:ml-auto"}>
-                <StoreFavoriteButton storeId={store.id} initialFavorited={isFavorited} initialCount={favoriteCount ?? 0} />
-              </span>
               {isOwner && (
                 <Link
                   href={`/my/shops/${store.slug}`}
