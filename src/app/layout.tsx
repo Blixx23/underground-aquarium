@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import AgeGate from "@/components/AgeGate";
+import UpdateWatcher from "@/components/UpdateWatcher";
+import { BUILD_SHA } from "@/lib/version";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import BottomNav from "@/components/layout/BottomNav";
@@ -173,6 +175,7 @@ export default function RootLayout({
         <GetAppBanner />
         <SiteAnalytics />
         <AgeGate />
+        <UpdateWatcher build={BUILD_SHA} />
       </body>
     </html>
   );
