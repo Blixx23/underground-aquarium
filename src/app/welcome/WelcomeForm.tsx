@@ -27,7 +27,7 @@ export default function WelcomeForm({
       return;
     }
     if (!accepted) {
-      setError("Please confirm you are 18 or older and agree to the Terms and Privacy Policy.");
+      setError("Please agree to the Terms and Privacy Policy to continue.");
       return;
     }
 
@@ -88,7 +88,7 @@ export default function WelcomeForm({
               className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/20 bg-white/5 accent-ocean-500"
             />
             <span>
-              I confirm I am 18 or older and agree to the{" "}
+              I agree to the{" "}
               <Link href="/terms" target="_blank" className="text-white hover:underline">
                 Terms of Service
               </Link>{" "}

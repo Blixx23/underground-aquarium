@@ -5,6 +5,7 @@ import { ArrowUp, Loader2, Waves } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import FeedCard from "@/components/feed/FeedCard";
 import Composer from "@/components/feed/Composer";
+import TailorCard from "@/components/feed/TailorCard";
 import { fetchFeed, FEED_PAGE, type FeedItem, type FeedScope } from "@/lib/feed";
 
 export type Viewer = {
@@ -166,6 +167,7 @@ export default function Feed({
         </div>
       )}
 
+      {showComposer && viewer && <TailorCard userId={viewer.id} />}
       {showComposer && viewer && (
         <Composer
           userId={viewer.id}

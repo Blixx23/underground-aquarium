@@ -46,6 +46,7 @@ You can also look up columns: select column_name from information_schema.columns
   forum_categories slug 'teens' (teens_only = true): only teens and admins can see or post in it.
 
 ## The Society (paid membership, $25/yr: the only live revenue)
+- member_prefs: user_id, zip (5 digits), water_type (fresh/salt/both), experience (new/some/expert), answered_at, skipped_at. Optional answers from the "Make Underground Aquarium yours" card at the top of the feed. Private: only the member and admins read it.
 - clubs: the Society is the row where slug = '${SOCIETY_SLUG}'. Other rows are local clubs
   (approved, is_public, dues_amount_cents).
 - club_members: club_id, user_id, status (for example 'active' or 'pending'), tier, honorary,
@@ -84,7 +85,7 @@ You can also look up columns: select column_name from information_schema.columns
 - forum_threads: title, slug, category_id, author_id, reply_count, last_activity_at, created_at, hidden_at, is_seeded
   (seeded = starter threads, exclude from activity). forum_posts: thread_id, author_id, is_op, created_at, hidden_at.
   forum_categories (slug, name).
-- feed_posts (user_id, created_at), community_feed (feed_type, title, href, like_count, comment_count, created_at).
+- feed_posts (user_id, created_at, link = attached link preview jsonb), community_feed (feed_type, title, href, like_count, comment_count, created_at).
 - tanks (public community tanks: name, is_public, score, updated_at), tank_comments, tank_votes.
 - events: title, status ('pending' = waiting for approval), starts_at, city, state. event_rsvps.
 

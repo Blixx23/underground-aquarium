@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   }
   if (body.accepted !== true) {
     return NextResponse.json(
-      { error: "Please confirm you are 18 or older and agree to the Terms and Privacy Policy." },
+      { error: "Please agree to the Terms and Privacy Policy to continue." },
       { status: 400 }
     );
   }

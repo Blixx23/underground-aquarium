@@ -43,7 +43,7 @@ export default function RegisterPage() {
 
     if (!accepted) {
       setError(
-        "Please confirm you are 18 or older and agree to the Terms and Privacy Policy."
+        "Please agree to the Terms and Privacy Policy to continue."
       );
       return;
     }
@@ -199,7 +199,7 @@ export default function RegisterPage() {
                   className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/20 bg-white/5 accent-ocean-500"
                 />
                 <span>
-                  I confirm I am 18 or older and agree to the{" "}
+                  I agree to the{" "}
                   <Link
                     href="/terms"
                     target="_blank"
