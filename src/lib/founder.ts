@@ -8,3 +8,6 @@ export const FOUNDER_USERNAMES = new Set(["chris_lewis", "salmon868"]);
 export function isFounder(username: string | null | undefined): boolean {
   return Boolean(username && FOUNDER_USERNAMES.has(username.toLowerCase()));
 }
+
+/** The official Underground Aquarium account. Everyone follows it and it can't be blocked. */
+export const OFFICIAL_USER_ID = "da51057d-1b2f-429f-8c2c-defd42410c14";

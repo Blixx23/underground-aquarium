@@ -1,5 +1,5 @@
 -- Every member follows, and is followed by, the official Underground Aquarium
--- account. Mirrors follow_founder. Applied in the SQL editor 2026-11-30.
+-- account, and nobody can block it. Mirrors follow_founder. Applied in the SQL editor 2026-11-30.
 insert into public.site_settings (key, value)
 select 'official_user_id', 'da51057d-1b2f-429f-8c2c-defd42410c14'
 where not exists (select 1 from public.site_settings where key = 'official_user_id');
@@ -34,3 +34,16 @@ create trigger profiles_follow_official after insert on public.profiles
 
 -- Backfill existing members.
 select public.follow_official(p.id) from public.profiles p join auth.users u on u.id = p.id;
+
+-- Nobody can block the official account.
+create or replace function public.no_block_official()
+returns trigger language plpgsql security definer set search_path = public as $fn$
+begin
+  if new.blocked_id = (select value::uuid from public.site_settings where key = 'official_user_id') then
+    raise exception 'You can''t block the Underground Aquarium account.';
+  end if;
+  return new;
+end; $fn$;
+
+create or replace trigger user_blocks_no_official before insert on public.user_blocks
+  for each row execute function public.no_block_official();

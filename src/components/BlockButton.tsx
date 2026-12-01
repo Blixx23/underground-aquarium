@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Ban, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { OFFICIAL_USER_ID } from "@/lib/founder";
 
 /**
  * Block or unblock someone. Blocking is private: they aren't told.
@@ -49,6 +50,8 @@ export default function BlockButton({
     if (now && onBlocked) onBlocked();
     router.refresh();
   }
+
+  if (userId === OFFICIAL_USER_ID) return null;
 
   return (
     <span className="inline-flex flex-col">
