@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isTeen } from "@/lib/age/server";
+import { teenLoungeProblem, pingAdminsAboutTeenPost } from "@/lib/forum/teenSafety";
 import { TEEN_READ_ONLY, TEEN_LOUNGE } from "@/lib/age/rules";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -59,9 +60,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "This thread is locked." }, { status: 403 });
   }
   // Under 18: Forums are read-only except the Teen Lounge (see lib/age/rules.ts).
-  if (await isTeen(user.id)) {
-    const { data: cat } = await supabase.from("forum_categories").select("slug").eq("id", thread.category_id).maybeSingle();
-    if (cat?.slug !== TEEN_LOUNGE) return NextResponse.json({ error: TEEN_READ_ONLY }, { status: 403 });
+  const { data: replyCat } = await supabase.from("forum_categories").select("slug").eq("id", thread.category_id).maybeSingle();
+  const inTeenLounge = replyCat?.slug === TEEN_LOUNGE;
+  if (!inTeenLounge && (await isTeen(user.id))) {
+    return NextResponse.json({ error: TEEN_READ_ONLY }, { status: 403 });
+  }
+  // Teen Lounge: no contact details, links or meetups (lib/forum/teenSafety.ts).
+  if (inTeenLounge) {
+    const problem = teenLoungeProblem(text);
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 });
   }
 
   // Who gets the "new reply" notification: the parent comment's author for a
@@ -142,6 +149,10 @@ export async function POST(req: Request) {
 
   await awardBubbles(user.id, "first_post");
   await checkPostMilestones(user.id);
+
+  if (inTeenLounge) {
+    await pingAdminsAboutTeenPost(`Reply on "${thread.title ?? "a thread"}": ${text}`, `/forums/${TEEN_LOUNGE}/${thread.slug}`, user.id);
+  }
 
   return NextResponse.json({ ok: true });
 }

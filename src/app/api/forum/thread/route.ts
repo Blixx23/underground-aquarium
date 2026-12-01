@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isTeen } from "@/lib/age/server";
+import { teenLoungeProblem, pingAdminsAboutTeenPost } from "@/lib/forum/teenSafety";
 import { TEEN_READ_ONLY, TEEN_LOUNGE } from "@/lib/age/rules";
 import { createClient } from "@/lib/supabase/server";
 import { awardBubbles } from "@/lib/awardBubbles";
@@ -90,6 +91,11 @@ export async function POST(req: Request) {
   if (categorySlug !== TEEN_LOUNGE && (await isTeen(user.id))) {
     return NextResponse.json({ error: TEEN_READ_ONLY }, { status: 403 });
   }
+  // Teen Lounge: no contact details, links or meetups (lib/forum/teenSafety.ts).
+  if (categorySlug === TEEN_LOUNGE) {
+    const problem = teenLoungeProblem(`${title}\n${text}`);
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 });
+  }
 
   const { data: cat } = await supabase
     .from("forum_categories")
@@ -150,6 +156,8 @@ export async function POST(req: Request) {
   await awardBubbles(user.id, "first_thread");
   await awardBubbles(user.id, "first_post");
   await checkPostMilestones(user.id);
+
+  if (cat.slug === TEEN_LOUNGE) await pingAdminsAboutTeenPost(title, `/forums/${cat.slug}/${slug}`, user.id);
 
   return NextResponse.json({ ok: true, category: cat.slug, slug });
 }

@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { teenLoungeProblem } from "@/lib/forum/teenSafety";
+import { TEEN_LOUNGE } from "@/lib/age/rules";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -176,6 +178,15 @@ export async function PATCH(req: Request) {
         { error: tooLongMessage("The title", title.length, MAX_TITLE) },
         { status: 400 }
       );
+    }
+  }
+
+  // Teen Lounge: edits follow the same safety rules as new posts.
+  {
+    const { data: editCat } = await supabaseAdmin.from("forum_categories").select("slug").eq("id", thread.category_id).maybeSingle();
+    if (editCat?.slug === TEEN_LOUNGE) {
+      const problem = teenLoungeProblem(`${title ?? ""}\n${text}`);
+      if (problem) return NextResponse.json({ error: problem }, { status: 400 });
     }
   }
 
