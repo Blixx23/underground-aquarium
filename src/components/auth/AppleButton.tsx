@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { nextFromLocation } from "@/lib/safeNext";
 import { appAppleSignIn, isCanceled, isInApp } from "@/lib/app/nativeSignIn";
@@ -26,6 +26,25 @@ export default function AppleButton({
   next?: string;
 }) {
   const [loading, setLoading] = useState(false);
+
+  // Coming back without finishing (closed the Apple window, hit back, switched
+  // apps) left the button stuck on "Opening Apple…". Reset it when the page is
+  // shown again, and after 20 seconds no matter what.
+  useEffect(() => {
+    if (!loading) return;
+    const reset = () => setLoading(false);
+    const onShow = () => {
+      if (document.visibilityState === "visible") window.setTimeout(reset, 1500);
+    };
+    window.addEventListener("pageshow", reset);
+    document.addEventListener("visibilitychange", onShow);
+    const t = window.setTimeout(reset, 20000);
+    return () => {
+      window.removeEventListener("pageshow", reset);
+      document.removeEventListener("visibilitychange", onShow);
+      window.clearTimeout(t);
+    };
+  }, [loading]);
   const [error, setError] = useState<string | null>(null);
   if (!APPLE_SIGNIN_ON) return null;
 
