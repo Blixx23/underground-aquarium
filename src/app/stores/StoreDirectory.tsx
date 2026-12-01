@@ -333,6 +333,16 @@ export default function StoreDirectory({
   }, [showBrowse, stores, filtered, nearPlace, ranked, limit, nearbyExtra]);
   const hasFilters = searching || stateCode !== null || activeType !== null || coords !== null;
 
+  // Near me: zoom to the closest few shops (within ~25 miles, 5 to 12 of them), not every result.
+  const fitFirst = useMemo(() => {
+    const list = ranked ?? (filtered.length === 0 && nearPlace ? nearPlace : null);
+    if (!list) return undefined;
+    const close = list.filter((r) => r.miles != null && r.miles <= 25).length;
+    return Math.min(12, Math.max(5, close));
+  }, [ranked, filtered.length, nearPlace]);
+  // The landing map starts on the visitor's area, not the whole country.
+  const mapCenter = showBrowse && approx ? { lat: approx.lat, lng: approx.lng, zoom: 8 } : null;
+
   function clearAll() {
     setQuery("");
     setStateCode(null);
@@ -507,6 +517,8 @@ export default function StoreDirectory({
         <StoreMap
           points={mapPoints}
           you={coords}
+          fitFirst={fitFirst}
+          center={mapCenter}
           height={showBrowse ? 340 : 300}
           className="mb-6"
         />

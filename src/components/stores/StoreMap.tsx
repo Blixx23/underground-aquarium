@@ -23,18 +23,28 @@ export default function StoreMap({
   points,
   height = 280,
   you,
+  fitFirst,
+  center,
   className = "",
 }: {
   points: MapPoint[];
   height?: number;
   /** The visitor's own location, when they tapped "Near me". */
   you?: { lat: number; lng: number } | null;
+  /** Zoom to only the first N points (nearest first) plus "you", instead of every pin. */
+  fitFirst?: number;
+  /** Open here instead of fitting the pins (the landing map, centered on the visitor's area). */
+  center?: { lat: number; lng: number; zoom: number } | null;
   className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<import("leaflet").Map | null>(null);
   const layer = useRef<import("leaflet").LayerGroup | null>(null);
-  const key = points.map((p) => p.slug).join("|") + (you ? `@${you.lat},${you.lng}` : "");
+  const key =
+    points.map((p) => p.slug).join("|") +
+    (you ? `@${you.lat},${you.lng}` : "") +
+    (center ? `#${center.lat},${center.lng},${center.zoom}` : "") +
+    `~${fitFirst ?? ""}`;
 
   // Create the map once.
   useEffect(() => {
@@ -85,11 +95,13 @@ export default function StoreMap({
     g.clearLayers();
     const pts = points.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng));
     const bounds: [number, number][] = [];
-    for (const p of pts) {
+    // Hundreds of pins: draw them smaller so the map isn't a carpet of dots.
+    const small = pts.length > 150;
+    pts.forEach((p, i) => {
       const marker = L.circleMarker([p.lat, p.lng], {
-        radius: p.main ? 9 : 6,
+        radius: p.main ? 9 : small ? 4 : 6,
         color: p.main ? "#fbbf24" : "#34d399",
-        weight: 2,
+        weight: small ? 1 : 2,
         fillColor: p.main ? "#fbbf24" : "#10b981",
         fillOpacity: 0.85,
       });
@@ -108,8 +120,8 @@ export default function StoreMap({
       }
       marker.bindPopup(wrap);
       marker.addTo(g);
-      bounds.push([p.lat, p.lng]);
-    }
+      if (fitFirst == null || i < fitFirst) bounds.push([p.lat, p.lng]);
+    });
     if (you) {
       L.circleMarker([you.lat, you.lng], {
         radius: 7,
@@ -122,7 +134,8 @@ export default function StoreMap({
         .addTo(g);
       bounds.push([you.lat, you.lng]);
     }
-    if (bounds.length === 1) m.setView(bounds[0], 12);
+    if (center) m.setView([center.lat, center.lng], center.zoom);
+    else if (bounds.length === 1) m.setView(bounds[0], 12);
     else if (bounds.length > 1) m.fitBounds(bounds, { padding: [28, 28], maxZoom: 13 });
   }
 
