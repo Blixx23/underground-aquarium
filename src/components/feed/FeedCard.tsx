@@ -31,6 +31,8 @@ import { categoryLabel } from "@/lib/marketplace/categories";
 import { canCommentInFeed, feedItemPath, timeAgo, type FeedComment, type FeedItem } from "@/lib/feed";
 import MentionPicker, { sendMentions } from "@/components/mentions/MentionPicker";
 import MentionText from "@/components/mentions/MentionText";
+import LinkCard from "@/components/feed/LinkCard";
+import type { LinkPreview } from "@/lib/links/types";
 import { tidyCity } from "@/lib/marketplace/place";
 import { thumb } from "@/lib/images/thumb";
 
@@ -363,6 +365,13 @@ export default function FeedCard({
         )}
       </div>
 
+      {/* A link attached to a post shows as a preview card, Facebook style. */}
+      {isPost && postLink(item.meta) && (
+        <div className="px-4 pb-1 sm:px-5">
+          <LinkCard link={postLink(item.meta)!} />
+        </div>
+      )}
+
       {/* Posts and shared tanks show their photos big; tap one for full screen. */}
       {(isPost || item.kind === "tank") && item.images.length > 0 && (
         <div className={`relative ${isPost ? "" : "mt-3"}`}>
@@ -643,4 +652,10 @@ function ClampedBody({ body }: { body: string }) {
       )}
     </div>
   );
+}
+
+/** The link saved with a post, if it has one. */
+function postLink(meta: Record<string, unknown>): LinkPreview | null {
+  const l = meta.link as LinkPreview | null | undefined;
+  return l && typeof l.url === "string" && /^https?:\/\//.test(l.url) ? l : null;
 }

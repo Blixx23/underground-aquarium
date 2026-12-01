@@ -307,7 +307,7 @@ export default async function PublicProfilePage({ params, searchParams }: Params
             <div className="min-w-0 pb-1">
               <div className="flex items-center gap-2">
                 <h1
-                  className={`truncate font-display text-2xl sm:text-3xl ${
+                  className={`break-words font-display text-2xl leading-tight sm:text-3xl ${
                     society ? "text-amber-50" : "text-white"
                   }`}
                 >
