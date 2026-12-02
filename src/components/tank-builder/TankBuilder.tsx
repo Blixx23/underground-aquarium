@@ -62,6 +62,9 @@ import { tempF } from "@/lib/units";
 
 // Every saved tank is a page worth showing off; most keepers run more than four.
 const FREE_TANK_LIMIT = 20;
+// Bigger than any home aquarium. Above this the size is ignored and can't be
+// saved, so joke sizes ("1e+160 gallons") never reach the database.
+const MAX_GALLONS = 10000;
 const MAX_PHOTOS = MAX_TANK_PHOTOS;
 const DRAFT_KEY = "ua.tankBuilder.draft.v1";
 const COMPACT_KEY = "ua.tankBuilder.compact.v1";
@@ -246,7 +249,9 @@ export default function TankBuilder({
   }
 
   const rawSize = parseFloat(gallonsInput);
-  const gallons = Number.isFinite(rawSize) && rawSize > 0 ? (unit === "L" ? lToGal(rawSize) : rawSize) : 0;
+  const enteredGallons = Number.isFinite(rawSize) && rawSize > 0 ? (unit === "L" ? lToGal(rawSize) : rawSize) : 0;
+  const sizeTooBig = enteredGallons > MAX_GALLONS;
+  const gallons = sizeTooBig ? 0 : enteredGallons;
   const galShown = round1(gallons);
 
   const speciesBySlug = useMemo(() => {
@@ -772,6 +777,10 @@ export default function TankBuilder({
     if (!user || busy) return null;
     setSaveMsg(null);
     setShowUpgrade(false);
+    if (sizeTooBig) {
+      setSaveMsg({ ok: false, text: `Tanks go up to ${MAX_GALLONS.toLocaleString("en-US")} gallons. Fix the size to save.` });
+      return null;
+    }
     const name = tankName.trim() || (galShown ? `${galShown}-gallon tank` : "My Tank");
 
     if (!currentTankId && savedTanks.length >= FREE_TANK_LIMIT) {
@@ -1253,6 +1262,12 @@ export default function TankBuilder({
                 <Ruler className="h-4 w-4" /> Measure it
               </button>
             </div>
+            {sizeTooBig && (
+              <p className="mt-2 text-sm text-coral-300">
+                That&apos;s bigger than any home aquarium. Enter a size up to {MAX_GALLONS.toLocaleString("en-US")} gallons
+                ({Math.round(MAX_GALLONS * 3.785).toLocaleString("en-US")} litres).
+              </p>
+            )}
             {/* One swipeable row on phones instead of two wrapped rows */}
             <div className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
               {QUICK_SIZES.map((g) => (
