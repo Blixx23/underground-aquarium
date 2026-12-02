@@ -11,11 +11,9 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { stripe } from "@/lib/stripe/server";
-import { SOCIETY_SLUG } from "@/lib/config";
 import MemberManager from "./MemberManager";
 import ClubPayoutButton from "./ClubPayoutButton";
 import ClubSettings from "./ClubSettings";
-import LinkBadge from "@/components/stores/LinkBadge";
 import ClubRequests from "./ClubRequests";
 import AdminSections, { type AdminSection } from "./AdminSections";
 

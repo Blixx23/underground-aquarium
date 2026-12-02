@@ -70,7 +70,7 @@ Milestones are one-time bonus awards for reaching a count:
 - **Visit streaks:** 7, 30 and 100 days in a row.
 - **Firsts:** first thread, first forum post, first saved tank, first tank with species, first public tank and first water test.
 
-Each milestone pays out once. The bonus lands automatically when you reach it; awards of 10 bubbles or more also send a **You earned bubbles** notification. Separately from bubbles, many of the same achievements also count toward [Trophies](/help/trophies).
+Each milestone pays out once. The bonus lands automatically when you reach it; awards of 10 bubbles or more also send a **You earned bubbles** notification, except the 7-day streak and the monthly visit bonus, which arrive quietly. Separately from bubbles, many of the same achievements also count toward [Trophies](/help/trophies).
 
 ## Do tiers unlock anything?
 Tiers are recognition. They show how much you've contributed, on your profile for everyone to see. They don't unlock extra features or discounts.

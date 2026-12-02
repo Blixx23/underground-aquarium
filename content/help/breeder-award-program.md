@@ -93,7 +93,7 @@ Each reviewer ticks four checks before they can approve:
 A reviewer then chooses **Approve** (only possible once all four boxes are ticked), **Deny** or **Send to judge**. Deny and Send to judge require a written reason of a minimum length (a counter shows "0/20 characters minimum" or whatever the Society has set), because you'll read it. Sending a case to the judge is never counted against a reviewer.
 
 ## How do I become a reviewer?
-You don't sign up. Entries are assigned at random to members, and they appear in your [Review Queue](/society/review). You'll never be assigned your own entry. Each completed review counts toward your Reviewer badges and raffle entries.
+You don't sign up. Entries are assigned at random to members, and they appear in your [Review Queue](/society/review), which shows in the member area menu while something is assigned to you. Until the Society has 20 members, every entry goes straight to the judge instead. You'll never be assigned your own entry. Each completed review counts toward your Reviewer badges.
 
 ### Reviewing an entry
 1. Open [Review Queue](/society/review) and click an entry. It shows the species, the code to look for, how many days are left, the setup notes and every stage's photos (click a photo to open it full size).

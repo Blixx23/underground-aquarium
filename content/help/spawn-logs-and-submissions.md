@@ -91,7 +91,7 @@ The status changes to **Under appeal**. The judge's ruling on it is final.
 If you made a genuine mistake (for example, the wrong species), email support@undergroundaquarium.com.
 
 ## What is My Submissions for?
-[My Submissions](/society/submissions) lists your award entries with a program label, date, points for approved ones (like +15) and a status of **Approved**, **In review** or **Rejected**. **New entry** opens a new spawn log. For the stage-by-stage view of a spawn log, including reviewer votes and appeals, use [Spawn Logs](/society/logs).
+[My Submissions](/society/submissions) holds entries made with the old entry form. It shows in the member area menu only while one is waiting on a decision; otherwise open it from the link at the bottom of [Spawn Logs](/society/logs). It lists your award entries with a program label, date, points for approved ones (like +15) and a status of **Approved**, **In review** or **Rejected**. **New entry** opens a new spawn log. For the stage-by-stage view of a spawn log, including reviewer votes and appeals, use [Spawn Logs](/society/logs).
 
 ## What does the judge see on a spawn log?
 Society judges get a **Judge's Desk** in the member area menu listing entries waiting on them, with the member's name and the peer votes so far. Opening one shows a **Judge's ruling** panel above the stages with:

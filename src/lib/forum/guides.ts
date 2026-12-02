@@ -4,7 +4,7 @@ import { FOUNDER_USERNAMES, OFFICIAL_USER_ID } from "@/lib/founder";
 /** Forum sections that hold chat and photo threads, never how-tos. */
 const NOT_GUIDE_CATEGORY = /off.?topic|journal|photo/i;
 /** Prompts posted to get people talking. */
-const NOT_GUIDE_TITLE = /^(introduce yourself|share your|post your|show us|aquarium memes)/i;
+const NOT_GUIDE_TITLE = /^(introduce yourself|share your|post your|show us|show your|aquarium memes|favorite |the aquarium product you wish)/i;
 
 export type Guide = {
   title: string;

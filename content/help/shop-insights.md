@@ -62,7 +62,7 @@ Views and taps show up the same day. Reload the page to see the latest.
 On the Overview, the **In [your city]** card shows where your page ranks for views among the listed shops in your city, for example "#2, most viewed of 6 shops, 7 days". It only shows a rank when your city has more than one shop and your page had views in the period. Otherwise it says "The only shop listed here." or "Ranks once people start viewing your page."
 
 ## Do I get these numbers by email?
-Yes, if you want them. Every Monday morning you get a weekly report with the week's page views, direction taps, calls, website visits, new followers and reviews, compared with the week before, plus your city rank and a tip. You can switch it off. See [Shop notifications and emails](/help/shop-notifications-and-emails).
+Yes, if you want them. Every Monday morning you get a weekly report (skipped in a week when nobody viewed your page and no reviews came in) with the week's page views, direction taps, calls, website visits, new followers and reviews, compared with the week before, plus your city rank and a tip. You can switch it off. See [Shop notifications and emails](/help/shop-notifications-and-emails).
 
 ## How can I get more views?
 - Complete your page: hours, phone, photos and a description. See [Editing your shop details and hours](/help/shop-details-and-hours).

@@ -77,7 +77,7 @@ Yes. After a successful payment, a receipt email is sent to the email you paid w
 ## What happens when my Society dues lapse?
 When your paid-through date passes and you haven't renewed:
 
-- **The whole member area locks.** That includes Overview, Breeder Program, Spawn Logs, My Submissions, Review Queue, Leaderboard, Certificates and Raffle. Any Society link sends you to [the membership page](/c/underground-aquarium-society), which says "Your membership lapsed on [date]. Renew to get back in." and shows the **Renew your membership** box with a **Renew for [amount]** button.
+- **The whole member area locks.** That includes Overview, Breeder Program, Spawn Logs, My Submissions, Review Queue, Leaderboard and Certificates. Any Society link sends you to [the membership page](/c/underground-aquarium-society), which says "Your membership lapsed on [date]. Renew to get back in." and shows the **Renew your membership** box with a **Renew for [amount]** button.
 - **You can't open new spawn logs or add stages** until you renew.
 - **The brass ring on your avatar goes away** until you're back in good standing.
 - **Nothing is deleted.** Your spawn logs, points and certificates are kept and come back the moment your renewal clears. The page says: "Your spawn logs, points and certificates are all still here. They unlock again the moment your payment clears."

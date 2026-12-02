@@ -33,7 +33,7 @@ export default async function GuidesPage() {
         </p>
         <h1 className="font-display text-3xl text-white sm:text-5xl">Fishkeeping guides</h1>
         <p className="mt-3 max-w-2xl text-ocean-300">
-          {guides.length} how-to guides from Underground Aquarium. Each one lives in the forums, so if something
+          {guides.length}{" "}how-to guides from Underground Aquarium. Each one lives in the forums, so if something
           doesn&apos;t fit your tank, ask right under it and the community will help.
         </p>
 

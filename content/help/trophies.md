@@ -10,7 +10,7 @@ pages: /trophies, /u/[username], /society
 Trophies are achievements you collect by doing things around the site: posting ads, helping in the forums, sharing tanks, logging water tests, contributing to the library and more. Every trophy is counted from what you've actually done, so they can't be faked. They show on the **Trophies** tab of your public profile.
 
 ## Where do I see my trophies?
-Open [Trophies](/trophies) (under **More** in the menu, or from your profile). You need to be signed in; signed-out visitors are sent to sign in. The page is your trophy cabinet:
+Open [Trophies](/trophies) from your profile or the menu under your picture. You need to be signed in; signed-out visitors are sent to sign in. The page is your trophy cabinet:
 
 - The heading **Trophies** with "Earned by doing things around the site. They show on your profile, and they can't be faked: every one is counted from what you've actually done."
 - **How others see it →**, which opens the Trophies tab of your public profile.

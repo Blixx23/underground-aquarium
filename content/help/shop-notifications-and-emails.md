@@ -33,7 +33,7 @@ The report also sits at the top of your dashboard's Overview until you tap **I'v
 When your shop's total page views or followers pass a milestone, you get a celebration alert with the big number. A views milestone links to your dashboard with **See your numbers**. A followers milestone suggests posting and links to **Post an update**, since "Followers see every update you post."
 
 ## What's in the Monday weekly report?
-Every Monday from 8am Pacific time, each claimed shop gets one weekly report, as an alert and an email. The alert title reads "[shop]: [N] views this week", with direction taps, calls and website visits (and your city rank, when you have one). The email, titled "Your week on Underground Aquarium", shows:
+Every Monday from 8am Pacific time, each claimed shop gets one weekly report, as an alert and an email. A week with no page views and no new reviews is skipped, so you never get a report of zeros. The alert title reads "[shop]: [N] views this week", with direction taps, calls and website visits (and your city rank, when you have one). The email, titled "Your week on Underground Aquarium", shows:
 
 - Page views this week, with the change from last week
 - "You were the #[N] most-viewed of [N] shops in [city] this week" (only when your city has more than one shop and you had views)
