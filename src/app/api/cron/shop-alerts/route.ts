@@ -8,6 +8,7 @@ import {
   milestoneEmail,
   reviewEmail,
   weeklyEmail,
+  weeklySeen,
   weeklySummary,
   weeklyTip,
   type ShopCard,
@@ -72,6 +73,10 @@ export async function GET(req: Request) {
       const { data: facts, error } = await supabaseAdmin.rpc("shop_weekly_facts", { p_store: s.id });
       if (error || !facts) continue;
       const f = facts as WeeklyFacts;
+      // A week nobody saw the shop and nobody reviewed it isn't news, and a
+      // report of zeros tells an owner the site isn't working for them. Skip it.
+      // (Claimed shops are few, so re-checking on later Monday runs is cheap.)
+      if (weeklySeen(f).seen === 0 && (f.new_reviews ?? 0) === 0) continue;
       const { title, body } = weeklySummary(f);
       const tip = weeklyTip(f);
       await supabaseAdmin.from("notifications").insert({

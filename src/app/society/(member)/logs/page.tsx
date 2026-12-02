@@ -30,6 +30,14 @@ export default async function SpawnLogsPage() {
 
   const logs = ((data ?? []) as unknown as SpawnLog[]) ?? [];
 
+  // Entries made with the old entry form live on their own page, which no
+  // longer has a tab. Link to it only for members who have some.
+  const { count: oldEntries } = await supabase
+    .from("club_award_submissions")
+    .select("id", { count: "exact", head: true })
+    .eq("club_id", ctx.society!.id)
+    .eq("user_id", ctx.userId);
+
   // One query for every log's stage count, rather than one per log.
   const counts = new Map<string, number>();
   if (logs.length > 0) {
@@ -115,6 +123,16 @@ export default async function SpawnLogsPage() {
             );
           })}
         </ul>
+      )}
+
+      {(oldEntries ?? 0) > 0 && (
+        <p className="mt-6 text-sm text-ocean-400">
+          Made an entry with the old entry form?{" "}
+          <Link href="/society/submissions" className="text-amber-300 hover:text-amber-200">
+            See those entries
+          </Link>
+          .
+        </p>
       )}
     </div>
   );

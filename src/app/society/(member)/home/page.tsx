@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Fish, Trophy, Ticket, Settings } from "lucide-react";
+import { ArrowRight, Fish, Trophy, ScrollText, Settings } from "lucide-react";
 import { getSocietyContext } from "@/lib/society/membership";
 import { createClient } from "@/lib/supabase/server";
 import { titleForPoints } from "@/lib/awards/titles";
@@ -180,10 +180,10 @@ export default async function SocietyHome() {
             Icon: Trophy,
           },
           {
-            href: "/society/raffle",
-            label: "Raffle · coming soon",
-            desc: "Approved spawns will earn you entries. Draws start soon.",
-            Icon: Ticket,
+            href: "/society/certificates",
+            label: "Certificates",
+            desc: "Your signed, verifiable certificates.",
+            Icon: ScrollText,
           },
         ].map(({ href, label, desc, Icon }) => (
           <Link key={href} href={href} className={`group ${SOC_CARD_LINK} p-5`}>

@@ -9,7 +9,6 @@ import {
   NotebookPen,
   Trophy,
   ScrollText,
-  Ticket,
   ShieldCheck,
   Gavel,
   Settings,
@@ -58,21 +57,16 @@ export default function SocietyNav({
     { href: "/society/home", label: "Overview", Icon: LayoutDashboard },
     { href: "/society/breeder", label: "Breeder Program", Icon: Fish },
     { href: "/society/logs", label: "Spawn Logs", Icon: NotebookPen },
-    {
-      href: "/society/submissions",
-      label: "My Submissions",
-      Icon: FileStack,
-      badge: pendingSubmissions || undefined,
-    },
-    {
-      href: "/society/review",
-      label: "Review Queue",
-      Icon: ShieldCheck,
-      badge: pendingReviews || undefined,
-    },
+    // The old entry form's list and the peer review queue only show when
+    // there's something in them. Everyone else sees one way in: Spawn Logs.
+    ...(pendingSubmissions > 0
+      ? [{ href: "/society/submissions", label: "My Submissions", Icon: FileStack, badge: pendingSubmissions }]
+      : []),
+    ...(pendingReviews > 0
+      ? [{ href: "/society/review", label: "Review Queue", Icon: ShieldCheck, badge: pendingReviews }]
+      : []),
     { href: "/society/leaderboard", label: "Leaderboard", Icon: Trophy },
     { href: "/society/certificates", label: "Certificates", Icon: ScrollText },
-    { href: "/society/raffle", label: "Raffle", Icon: Ticket, soon: true },
   ];
 
   if (isJudge) {

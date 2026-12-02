@@ -46,9 +46,11 @@ export async function POST() {
   // First visit of the day / week / month grants; the rest dedupe to no-ops.
   await awardBubbles(uid, "daily_login", `daily_${today}`);
   await awardBubbles(uid, "weekly_active", `week_${weekKey(now)}`);
-  await awardBubbles(uid, "monthly_active", `month_${today.slice(0, 7)}`);
+  // Quiet: just showing up shouldn't fill the bell. Bigger streaks and
+  // tier-ups still notify.
+  await awardBubbles(uid, "monthly_active", `month_${today.slice(0, 7)}`, { notify: false });
 
-  if (streak === 7) await awardBubbles(uid, "login_streak_7");
+  if (streak === 7) await awardBubbles(uid, "login_streak_7", undefined, { notify: false });
   else if (streak === 30) await awardBubbles(uid, "login_streak_30");
   else if (streak === 100) await awardBubbles(uid, "login_streak_100");
 
