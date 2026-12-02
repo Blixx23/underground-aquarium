@@ -96,6 +96,13 @@ const STATIC: Record<string, ShareCard> = {
     sub: "From ammonia and cycling to ich and KH, in plain English.",
     chips: ["Searchable", "Plain English", "Free"],
   },
+  // The homepage, and the fallback picture for any page without its own card.
+  "/": {
+    kicker: "FREE FOR FISHKEEPERS",
+    title: "Underground Aquarium",
+    sub: "Local fish stores, free classifieds, care guides and tools for the aquarium hobby.",
+    chips: ["Fish stores", "Classifieds", "Tank Builder", "Water Check"],
+  },
   // The app announcement: feed posts about the app use this as their picture.
   "/get": {
     kicker: "NOW ON THE APP STORE",

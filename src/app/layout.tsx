@@ -79,10 +79,10 @@ export const metadata: Metadata = {
     locale: "en_US",
     images: [
       {
-        url: "/og-default.png",
+        url: "/api/share-card?path=%2F",
         width: 1200,
         height: 630,
-        alt: "Underground Aquarium, the hobbyist-first aquarium marketplace",
+        alt: "Underground Aquarium: local fish stores, free classifieds and tools for fishkeepers",
       },
     ],
   },
