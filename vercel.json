@@ -5,10 +5,6 @@
       "schedule": "0 14 * * *"
     },
     {
-      "path": "/api/clubs/geocode",
-      "schedule": "0 16 * * *"
-    },
-    {
       "path": "/api/cron/purge-accounts",
       "schedule": "0 9 * * *"
     },

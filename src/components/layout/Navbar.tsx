@@ -73,7 +73,6 @@ const nav: NavItem[] = [
     label: "More",
     children: [
       { label: "Events", href: "/events", group: "Community" },
-      { label: "Trophies", href: "/trophies", group: "Community" },
       { label: "All Fish Stores", href: "/stores", group: "Community" },
       { label: "Fish Species", href: "/species", group: "Learn" },
       { label: "Courses", href: "/courses", group: "Learn" },

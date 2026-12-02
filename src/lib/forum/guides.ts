@@ -1,5 +1,5 @@
 import { supabasePublic } from "@/lib/supabase/public";
-import { FOUNDER_USERNAMES } from "@/lib/founder";
+import { FOUNDER_USERNAMES, OFFICIAL_USER_ID } from "@/lib/founder";
 
 /** Forum sections that hold chat and photo threads, never how-tos. */
 const NOT_GUIDE_CATEGORY = /off.?topic|journal|photo/i;
@@ -25,8 +25,12 @@ export async function getGuides(): Promise<Guide[]> {
   const found = await Promise.all(
     [...FOUNDER_USERNAMES].map((u) => supabasePublic.from("profiles").select("id").ilike("username", u).maybeSingle())
   );
-  const ids = found.map((r) => r.data?.id as string | undefined).filter((x): x is string => Boolean(x));
-  if (ids.length === 0) return [];
+  // The how-to threads were moved to the official @undergroundaquarium account,
+  // so its threads count as guides too.
+  const ids = [
+    OFFICIAL_USER_ID,
+    ...found.map((r) => r.data?.id as string | undefined).filter((x): x is string => Boolean(x)),
+  ];
 
   const [{ data: cats }, { data: threads }] = await Promise.all([
     supabasePublic.from("forum_categories").select("id, slug, name").eq("is_public", true),

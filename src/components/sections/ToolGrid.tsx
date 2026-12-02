@@ -4,14 +4,10 @@ import {
   Wrench,
   FlaskConical,
   BookOpen,
-  MessagesSquare,
   CalendarDays,
-  Store,
   Library,
   GraduationCap,
   ArrowRight,
-  Newspaper,
-  Trophy,
 } from "lucide-react";
 
 type Tool = {
@@ -25,28 +21,9 @@ type Tool = {
   highlight?: boolean;
 };
 
+// Classifieds, Forums, Feed and Fish Stores already sit in the top bar and
+// higher up this page, so this grid only points at the tools and learning.
 const TOOLS: Tool[] = [
-  {
-    href: "/marketplace",
-    label: "Classifieds",
-    desc: "Fish, coral, plants, tanks and gear from keepers in your metro area. Free to post, free to browse.",
-    Icon: Fish,
-    wide: true,
-  },
-  {
-    href: "/forums",
-    label: "Forums",
-    desc: "Ask anything. Get answers from keepers who've already made the mistake you're about to.",
-    Icon: MessagesSquare,
-    wide: true,
-    highlight: true,
-  },
-  {
-    href: "/feed",
-    label: "The Feed",
-    desc: "Spawns, new tanks, fresh listings and what everyone's working on, as it happens.",
-    Icon: Newspaper,
-  },
   {
     href: "/tank-builder",
     label: "Tank Builder",
@@ -66,34 +43,22 @@ const TOOLS: Tool[] = [
     Icon: BookOpen,
   },
   {
-    href: "/events",
-    label: "Events",
-    desc: "Swaps, auctions, meetups and expos happening near you.",
-    Icon: CalendarDays,
-  },
-  {
-    href: "/stores",
-    label: "Fish Stores",
-    desc: "Independent shops worth the drive, with reviews from actual hobbyists.",
-    Icon: Store,
-  },
-  {
-    href: "/glossary",
-    label: "Glossary",
-    desc: "Every term the hobby throws at you, explained without jargon.",
-    Icon: Library,
-  },
-  {
     href: "/courses",
     label: "Courses",
     desc: "Learn the fundamentals properly, from cycling to breeding.",
     Icon: GraduationCap,
   },
   {
-    href: "/trophies",
-    label: "Trophies",
-    desc: "140 of them, earned for everything you do here. They show on your profile.",
-    Icon: Trophy,
+    href: "/events",
+    label: "Events",
+    desc: "Swaps, auctions, meetups and expos happening near you.",
+    Icon: CalendarDays,
+  },
+  {
+    href: "/glossary",
+    label: "Glossary",
+    desc: "Every term the hobby throws at you, explained without jargon.",
+    Icon: Library,
   },
 ];
 
@@ -105,10 +70,10 @@ export default function ToolGrid() {
       <div className="relative max-w-7xl mx-auto px-6">
         <div className="mb-8 sm:mb-12">
           <p className="text-xs font-mono tracking-[0.25em] text-ocean-500 uppercase mb-4">
-            Free to join. Free to post.
+            Free to use
           </p>
           <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-white">
-            Jump <span className="text-ocean-300">in</span>
+            Tools <span className="text-ocean-300">and guides</span>
           </h2>
         </div>
 

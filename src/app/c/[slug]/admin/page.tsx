@@ -16,7 +16,6 @@ import MemberManager from "./MemberManager";
 import ClubPayoutButton from "./ClubPayoutButton";
 import ClubSettings from "./ClubSettings";
 import LinkBadge from "@/components/stores/LinkBadge";
-import DeleteClubButton from "./DeleteClubButton";
 import ClubRequests from "./ClubRequests";
 import AdminSections, { type AdminSection } from "./AdminSections";
 
@@ -247,15 +246,6 @@ export default async function ClubAdminPage({
         />
       ),
     });
-    // Public, approved clubs get a badge for their own website (links back help them show up in Google).
-    if (club.is_public && club.approved && club.slug !== SOCIETY_SLUG) {
-      sections.push({
-        key: "link-badge",
-        title: "Link to your club page",
-        subtitle: "A badge for your website and Facebook group",
-        slot: <LinkBadge path={`/c/${club.slug}`} name={club.name} />,
-      });
-    }
   }
 
   if (pendingDetailed.length > 0) {
@@ -352,19 +342,6 @@ export default async function ClubAdminPage({
       </div>
     ),
   });
-
-  // The Society is the whole site now, so it can never be deleted from
-  // here. The database refuses too (sql/step58_fixes.sql), in case
-  // anything ever calls delete_club for it directly.
-  if (role === "owner" && club.slug !== SOCIETY_SLUG) {
-    sections.push({
-      key: "danger",
-      title: "Delete club",
-      subtitle: "Permanently remove this club",
-      accent: "coral",
-      slot: <DeleteClubButton clubId={club.id} clubName={club.name} />,
-    });
-  }
 
   return (
     <main className="min-h-screen pt-28 pb-20 px-6">
