@@ -214,11 +214,7 @@ export default async function ClubAdminPage({
     sections.push({
       key: "settings",
       title: "Club settings",
-      subtitle: "Name, logo, visibility, and contact info",
-      badge:
-        club.is_public && !club.approved
-          ? { text: "In review", tone: "amber" }
-          : undefined,
+      subtitle: "Name, logo, description and dues",
       slot: (
         <ClubSettings
           club={{

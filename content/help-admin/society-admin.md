@@ -28,7 +28,7 @@ The page is titled **Club admin**, with a back link to the Society's name.
 
 1. **Members**, always open at the top: the roster and **Add a member**.
 2. **Manage**, a set of tiles that open one at a time when pressed:
-   - **Club settings** ("Name, logo, visibility, and contact info"). Owner and admin only.
+   - **Club settings** ("Name, logo, description and dues"). Owner and admin only.
    - **Member requests** ("Applications awaiting your approval"), only when applications are waiting, with a count badge. See [Society applications and invites](/admin/help/society-applications-and-invites).
    - **Dues & payouts**. See [Society dues admin](/admin/help/society-dues-admin).
    - **Breeder Award Program** ("Submissions and species point list"). See [Society judging and appeals](/admin/help/society-judging-and-appeals).
@@ -116,15 +116,12 @@ Owners and admins can open **Club settings**:
 - **Upload logo** (any image file).
 - **Club name** (required: "Club name can't be empty."), **Description**, **City**, **State**.
 - **Annual dues (USD)** and **Lifetime membership (one-time)**. Covered in [Society dues admin](/admin/help/society-dues-admin).
-- **Organizer & verification**: **Organizer name**, **Contact email**, **Contact phone**, **Public link (website / Facebook / IG)**, **Meeting info (where & when)** and **Nonprofit status (optional)**.
-- **Public club (shows on member profiles and discovery)**.
 
-Press **Save changes**; "Saved" appears. Ticking **Public club** requires every organizer field except nonprofit: "To list your club publicly, fill in the organizer name, email, phone, a public link, and meeting info below."
+Press **Save changes**; "Saved" appears.
+
+The old **Organizer & verification** fields and the **Public club** switch were for the retired multi-club directory and were removed in Dec 2026. Their saved values stay in the clubs table untouched.
 
 Changing the name changes it everywhere, including emails and new certificates.
-
-## What does the "In review" badge on Club settings mean?
-It shows when **Public club** is on but the club's approved flag is off. The settings then say "Pending review, your club won't appear in the public directory until an admin approves it." This comes from the old multi-club directory, which has been retired (every /clubs address now goes to /society). There's no screen to approve a club. If you want the badge gone, set approved to true on the Society's row in the clubs table in Supabase.
 
 ## Is there a Delete club section?
 No. The Society's officer page no longer has a Delete club tile, even for the owner. The database also refuses to delete the Society, whoever asks: any attempt fails with "The Underground Aquarium Society cannot be deleted." and nothing is removed. That guard is part A of step58_fixes.sql (in the sql folder), which must be run once in the Supabase SQL Editor.

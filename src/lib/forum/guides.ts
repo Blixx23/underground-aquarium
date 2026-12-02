@@ -4,6 +4,8 @@ import { FOUNDER_USERNAMES, OFFICIAL_USER_ID } from "@/lib/founder";
 /** Forum sections that hold chat and photo threads, never how-tos. */
 const NOT_GUIDE_CATEGORY = /off.?topic|journal|photo/i;
 /** Prompts posted to get people talking. */
+/** Personal posts from the official account that aren't how-tos. */
+const NOT_GUIDE_SLUGS = new Set(["white-cloud-minnow-eggs-5gxu0u"]);
 const NOT_GUIDE_TITLE = /^(introduce yourself|share your|post your|show us|show your|aquarium memes|favorite |the aquarium product you wish)/i;
 
 export type Guide = {
@@ -47,6 +49,7 @@ export async function getGuides(): Promise<Guide[]> {
     // Conversation starters ("Aquarium memes", "Introduce yourself") aren't guides.
     .filter((t) => !NOT_GUIDE_CATEGORY.test(catById.get(t.category_id as string)!.name as string))
     .filter((t) => !NOT_GUIDE_TITLE.test(t.title as string))
+    .filter((t) => !NOT_GUIDE_SLUGS.has(t.slug as string))
     .map((t) => {
       const c = catById.get(t.category_id as string)!;
       return {

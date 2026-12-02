@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Upload, Users, Check, Clock } from "lucide-react";
+import { Loader2, Upload, Users, Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type Club = {
@@ -34,7 +34,6 @@ export default function ClubSettings({ club }: { club: Club }) {
   const [description, setDescription] = useState(club.description ?? "");
   const [city, setCity] = useState(club.city ?? "");
   const [state, setState] = useState(club.state ?? "");
-  const [isPublic, setIsPublic] = useState(club.is_public);
   const [dues, setDues] = useState(
     club.dues_amount_cents ? (club.dues_amount_cents / 100).toFixed(2) : ""
   );
@@ -45,12 +44,9 @@ export default function ClubSettings({ club }: { club: Club }) {
   );
   const [logoUrl, setLogoUrl] = useState<string | null>(club.logo_url);
 
-  const [contactName, setContactName] = useState(club.contact_name ?? "");
-  const [contactEmail, setContactEmail] = useState(club.contact_email ?? "");
-  const [contactPhone, setContactPhone] = useState(club.contact_phone ?? "");
-  const [publicUrl, setPublicUrl] = useState(club.public_url ?? "");
-  const [meetingInfo, setMeetingInfo] = useState(club.meeting_info ?? "");
-  const [nonprofitInfo, setNonprofitInfo] = useState(club.nonprofit_info ?? "");
+  // The organizer/verification fields and the public-directory switch were
+  // for listing many clubs. The Society is the only club now, so they're no
+  // longer shown; save() writes their current values back unchanged.
 
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -85,21 +81,6 @@ export default function ClubSettings({ club }: { club: Club }) {
       setError("Club name can't be empty.");
       return;
     }
-    // Verification details are required before a club can go public.
-    if (isPublic) {
-      const missing =
-        !contactName.trim() ||
-        !contactEmail.trim() ||
-        !contactPhone.trim() ||
-        !publicUrl.trim() ||
-        !meetingInfo.trim();
-      if (missing) {
-        setError(
-          "To list your club publicly, fill in the organizer name, email, phone, a public link, and meeting info below."
-        );
-        return;
-      }
-    }
     const duesCents = Math.max(0, Math.round((parseFloat(dues) || 0) * 100));
     const lifetimeCents = Math.max(
       0,
@@ -114,18 +95,18 @@ export default function ClubSettings({ club }: { club: Club }) {
           description: description.trim() || null,
           city: city.trim() || null,
           state: state.trim() || null,
-          is_public: isPublic,
+          is_public: club.is_public,
           dues_amount_cents: duesCents,
           // Family plans are retired.
           family_dues_amount_cents: null,
           lifetime_dues_amount_cents: lifetimeCents || null,
           logo_url: logoUrl,
-          contact_name: contactName.trim() || null,
-          contact_email: contactEmail.trim() || null,
-          contact_phone: contactPhone.trim() || null,
-          public_url: publicUrl.trim() || null,
-          meeting_info: meetingInfo.trim() || null,
-          nonprofit_info: nonprofitInfo.trim() || null,
+          contact_name: club.contact_name,
+          contact_email: club.contact_email,
+          contact_phone: club.contact_phone,
+          public_url: club.public_url,
+          meeting_info: club.meeting_info,
+          nonprofit_info: club.nonprofit_info,
         })
         .eq("id", club.id);
       if (updErr) throw updErr;
@@ -256,108 +237,6 @@ export default function ClubSettings({ club }: { club: Club }) {
             className="w-full bg-transparent text-sm text-white placeholder-ocean-600 focus:outline-none"
           />
         </div>
-      </div>
-
-      {/* Organizer & verification */}
-      <div className="space-y-4 rounded-xl border border-ocean-800/60 bg-ocean-950/30 p-4">
-        <div>
-          <p className="text-sm font-medium text-white">
-            Organizer &amp; verification
-          </p>
-          <p className="text-xs text-ocean-500 mt-0.5">
-            Required to list your club publicly — it helps us confirm real
-            clubs.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className={labelClass}>Organizer name</label>
-            <input
-              value={contactName}
-              onChange={(e) => setContactName(e.target.value)}
-              placeholder="Jane Smith"
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className={labelClass}>Contact email</label>
-            <input
-              type="email"
-              value={contactEmail}
-              onChange={(e) => setContactEmail(e.target.value)}
-              placeholder="club@email.com"
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className={labelClass}>Contact phone</label>
-            <input
-              value={contactPhone}
-              onChange={(e) => setContactPhone(e.target.value)}
-              placeholder="(555) 123-4567"
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className={labelClass}>
-              Public link (website / Facebook / IG)
-            </label>
-            <input
-              value={publicUrl}
-              onChange={(e) => setPublicUrl(e.target.value)}
-              placeholder="https://..."
-              className={inputClass}
-            />
-          </div>
-        </div>
-        <div>
-          <label className={labelClass}>Meeting info (where &amp; when)</label>
-          <input
-            value={meetingInfo}
-            onChange={(e) => setMeetingInfo(e.target.value)}
-            placeholder="2nd Saturday monthly · Roseville Library (or online)"
-            className={inputClass}
-          />
-        </div>
-        <div>
-          <label className={labelClass}>Nonprofit status (optional)</label>
-          <input
-            value={nonprofitInfo}
-            onChange={(e) => setNonprofitInfo(e.target.value)}
-            placeholder="e.g. 501(c)(3), EIN 12-3456789 — or leave blank"
-            className={inputClass}
-          />
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <label className="flex items-center gap-2 text-sm text-ocean-200 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={isPublic}
-            onChange={(e) => setIsPublic(e.target.checked)}
-            className="rounded border-ocean-700 bg-ocean-900"
-          />
-          Public club (shows on member profiles and discovery)
-        </label>
-        {isPublic &&
-          (club.approved ? (
-            <p className="text-xs text-emerald-300 flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 shrink-0" />
-              Approved — your club is listed in the public directory.
-            </p>
-          ) : (
-            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2">
-              <p className="text-xs text-amber-200 flex items-start gap-1.5">
-                <Clock className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                <span>
-                  Pending review — your club won&apos;t appear in the public
-                  directory until an admin approves it. Members can still join
-                  with an invite link in the meantime.
-                </span>
-              </p>
-            </div>
-          ))}
       </div>
 
       <div className="flex items-center gap-3 pt-1">
