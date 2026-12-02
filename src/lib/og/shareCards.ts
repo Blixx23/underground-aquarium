@@ -96,6 +96,13 @@ const STATIC: Record<string, ShareCard> = {
     sub: "From ammonia and cycling to ich and KH, in plain English.",
     chips: ["Searchable", "Plain English", "Free"],
   },
+  // The app announcement: feed posts about the app use this as their picture.
+  "/get": {
+    kicker: "NOW ON THE APP STORE",
+    title: "Underground Aquarium in Your Pocket",
+    sub: "Alerts when the fish you want is listed near you, Water Check at the tank, messages on the go.",
+    chips: ["Free", "iPhone", "Android soon"],
+  },
   "/water-check": {
     kicker: "FREE TOOL",
     title: "Water Check",
