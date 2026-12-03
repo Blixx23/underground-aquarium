@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Activity, UserPlus, Users, MailCheck, MailWarning } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import DayBars from "@/components/stats/DayBars";
+import Avatar from "@/components/profile/Avatar";
 
 export const metadata: Metadata = { title: "Admin · Site stats" };
 export const dynamic = "force-dynamic";
@@ -91,9 +92,9 @@ export default async function SiteStatsPage() {
   // The newest members, with their profile names.
   const newest = [...members].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 25);
   const { data: profs } = newest.length
-    ? await supabaseAdmin.from("profiles").select("id, username, full_name").in("id", newest.map((m) => m.id))
+    ? await supabaseAdmin.from("profiles").select("id, username, full_name, avatar_url").in("id", newest.map((m) => m.id))
     : { data: [] };
-  const byId = new Map(((profs ?? []) as { id: string; username: string | null; full_name: string | null }[]).map((p) => [p.id, p]));
+  const byId = new Map(((profs ?? []) as { id: string; username: string | null; full_name: string | null; avatar_url: string | null }[]).map((p) => [p.id, p]));
 
   const trend =
     prevWeek > 0
@@ -133,7 +134,15 @@ export default async function SiteStatsPage() {
                 const name = p?.full_name || (p?.username ? `@${p.username}` : "No profile yet");
                 return (
                   <li key={m.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
-                    <div className="min-w-0 flex-1">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      {p?.username ? (
+                        <Link href={`/u/${p.username}`} aria-label={name} className="shrink-0">
+                          <Avatar name={p.full_name || p.username} src={p.avatar_url} size={40} />
+                        </Link>
+                      ) : (
+                        <Avatar name={p?.full_name || m.email || "?"} src={p?.avatar_url} size={40} />
+                      )}
+                      <div className="min-w-0 flex-1">
                       <p className="truncate text-white">
                         {p?.username ? (
                           <Link href={`/u/${p.username}`} className="underline decoration-ocean-600 hover:decoration-white">
@@ -149,8 +158,9 @@ export default async function SiteStatsPage() {
                           {m.email}
                         </a>
                       )}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-3 text-xs">
+                    <div className="flex items-center gap-3 pl-[52px] text-xs sm:pl-0">
                       <span
                         className={`inline-flex items-center gap-1 ${m.confirmed ? "text-emerald-300" : "text-amber-300"}`}
                         title={m.confirmed ? "Email confirmed" : "Hasn't clicked the confirmation email yet"}
