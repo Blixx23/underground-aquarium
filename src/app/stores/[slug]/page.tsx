@@ -217,6 +217,11 @@ export default async function StoreDetailPage({ params, searchParams }: Params) 
     data: { user },
   } = await supabase.auth.getUser();
   const isOwner = !!user && store.claimed_by === user.id;
+  // Admins see a shortcut to moderate each review.
+  const { data: viewer } = user
+    ? await supabase.from("profiles").select("is_admin").eq("id", user.id).maybeSingle()
+    : { data: null };
+  const isAdmin = viewer?.is_admin === true;
   const claimed = !!store.claimed_by;
 
   // Followers: total count + whether the current user follows this shop
@@ -939,6 +944,7 @@ export default async function StoreDetailPage({ params, searchParams }: Params) 
                       currentUserId={user?.id ?? null}
                       currentUserName={currentUserName}
                       isOwner={isOwner}
+                      isAdmin={isAdmin}
                       claimHref={null}
                     />
                   </div>
@@ -993,6 +999,7 @@ export default async function StoreDetailPage({ params, searchParams }: Params) 
               currentUserId={user?.id ?? null}
               currentUserName={currentUserName}
               isOwner={isOwner}
+              isAdmin={isAdmin}
               claimHref={claimed ? null : `/stores/${store.slug}#claim`}
             />
           </div>

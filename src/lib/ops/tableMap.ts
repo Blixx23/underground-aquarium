@@ -80,6 +80,10 @@ You can also look up columns: select column_name from information_schema.columns
 - store_claims (status 'pending' = an owner claiming a shop), store_edit_suggestions (status 'open' = a shop fix waiting),
   store_reviews (rating, created_at), store_ratings, store_posts (owner posts), store_favorites, store_photos,
   review_responses, store_special_hours.
+- review_reports (review_id, store_id, reporter_id, reason, details, status 'open' = a reported shop review waiting on
+  Chris at /admin/reviews, then 'removed' or 'kept'). Owners can't review their own shop (database trigger).
+- review_removals (review_id, store_id, reviewer_id, rating, body, reason, message sent from the official account,
+  removed_by, restored_at): private record of every review taken down, and how to put one back.
 
 ## Community
 - forum_threads: title, slug, category_id, author_id, reply_count, last_activity_at, created_at, hidden_at, is_seeded

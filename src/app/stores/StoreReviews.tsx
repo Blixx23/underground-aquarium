@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Star, Trash2, Reply, Pencil } from "lucide-react";
+import { Star, Trash2, Reply, Pencil, Flag, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { REVIEW_REASONS } from "@/lib/reviews/reasons";
 
 type Review = {
   id: string;
@@ -24,6 +25,7 @@ export default function StoreReviews({
   currentUserId,
   currentUserName,
   isOwner,
+  isAdmin = false,
   claimHref = null,
 }: {
   storeId: string;
@@ -31,6 +33,8 @@ export default function StoreReviews({
   currentUserId: string | null;
   currentUserName: string | null;
   isOwner: boolean;
+  /** Admins get a link to remove a review with a reason (/admin/reviews). */
+  isAdmin?: boolean;
   /** Set only for a shop nobody has claimed: where the owner goes to claim it and reply. */
   claimHref?: string | null;
 }) {
@@ -55,6 +59,37 @@ export default function StoreReviews({
   const [respondingId, setRespondingId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [respBusy, setRespBusy] = useState(false);
+
+  // Reporting someone else's review
+  const [reportingId, setReportingId] = useState<string | null>(null);
+  const [reportReason, setReportReason] = useState("");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
+  const [reported, setReported] = useState<Set<string>>(() => new Set());
+
+  async function sendReport(id: string) {
+    if (reportBusy || !reportReason) return;
+    setReportBusy(true);
+    setReportError(null);
+    try {
+      const res = await fetch("/api/reviews/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviewId: id, reason: reportReason, details: reportDetails }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? "Couldn't send the report. Please try again.");
+      setReported((prev) => new Set(prev).add(id));
+      setReportingId(null);
+      setReportReason("");
+      setReportDetails("");
+    } catch (e) {
+      setReportError(e instanceof Error ? e.message : "Couldn't send the report. Please try again.");
+    } finally {
+      setReportBusy(false);
+    }
+  }
 
   const myReview = currentUserId
     ? reviews.find((r) => r.userId === currentUserId) ?? null
@@ -272,6 +307,31 @@ export default function StoreReviews({
                     {new Date(r.createdAt).toLocaleDateString()}
                     {r.editedAt ? " · Edited" : ""}
                   </span>
+                  {isAdmin && r.userId !== currentUserId && (
+                    <Link
+                      href={`/admin/reviews?review=${r.id}`}
+                      aria-label="Moderate review"
+                      title="Moderate"
+                      className="text-ocean-400 hover:text-white transition-colors"
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                    </Link>
+                  )}
+                  {currentUserId && r.userId !== currentUserId && !reported.has(r.id) && (
+                    <button
+                      onClick={() => {
+                        setReportingId(reportingId === r.id ? null : r.id);
+                        setReportReason("");
+                        setReportDetails("");
+                        setReportError(null);
+                      }}
+                      aria-label="Report review"
+                      title="Report"
+                      className="text-ocean-500 hover:text-amber-300 transition-colors"
+                    >
+                      <Flag className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                   {r.userId === currentUserId && editingId !== r.id && (
                     <button
                       onClick={() => startEdit(r)}
@@ -348,6 +408,51 @@ export default function StoreReviews({
                     {r.body}
                   </p>
                 )
+              )}
+
+              {reported.has(r.id) && (
+                <p className="mt-2 text-xs text-ocean-400">Thanks, we&apos;ll take a look at this review.</p>
+              )}
+              {reportingId === r.id && (
+                <div className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/5 p-3">
+                  <p className="mb-2 text-sm font-medium text-white">What&apos;s wrong with this review?</p>
+                  <select
+                    value={reportReason}
+                    onChange={(e) => setReportReason(e.target.value)}
+                    className="mb-2 w-full rounded-lg border border-white/10 bg-ocean-950 px-3 py-2 text-base text-white focus:border-emerald-500/40 focus:outline-none sm:text-sm"
+                  >
+                    <option value="">Pick a reason</option>
+                    {REVIEW_REASONS.filter((x) => x.reportable).map((x) => (
+                      <option key={x.key} value={x.key}>
+                        {x.label}
+                      </option>
+                    ))}
+                  </select>
+                  <textarea
+                    value={reportDetails}
+                    onChange={(e) => setReportDetails(e.target.value)}
+                    rows={2}
+                    maxLength={1000}
+                    placeholder="Anything we should know? (optional)"
+                    className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-base text-white placeholder:text-ocean-400 focus:border-emerald-500/40 focus:outline-none sm:text-sm"
+                  />
+                  {reportError && <p className="mt-2 text-xs text-red-300">{reportError}</p>}
+                  <div className="mt-2 flex gap-2">
+                    <button
+                      onClick={() => sendReport(r.id)}
+                      disabled={reportBusy || !reportReason}
+                      className="rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-medium text-amber-200 transition-colors hover:bg-amber-500/25 disabled:opacity-50"
+                    >
+                      {reportBusy ? "Sending…" : "Send report"}
+                    </button>
+                    <button
+                      onClick={() => setReportingId(null)}
+                      className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-ocean-300 transition-colors hover:text-white"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
               )}
 
               {respondingId === r.id ? (
@@ -444,7 +549,7 @@ export default function StoreReviews({
         </p>
       ) : isOwner ? (
         <p className="text-sm text-ocean-400">
-          You manage this store, so you can&apos;t review it yourself — but
+          You manage this store, so you can&apos;t review it yourself, but
           you can respond to reviews above.
         </p>
       ) : myReview ? (

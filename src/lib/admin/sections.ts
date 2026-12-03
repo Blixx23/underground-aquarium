@@ -135,15 +135,17 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   // Community
   {
     href: "/admin/reports", label: "Reports", sub: "Flags and member feedback", group: "community", Icon: Flag,
-    about: "Posts, members and community tanks the community flagged, and what members have written in about.",
+    about: "Posts, members, community tanks and shop reviews the community flagged, and what members have written in about.",
     tab: "Posts and members",
     also: [
       { href: "/admin/tank-reports", label: "Tanks" },
+      { href: "/admin/reviews", label: "Reviews" },
       { href: "/admin/feedback", label: "Feedback" },
     ],
     queues: [
       { label: "Flagged posts and members", table: "reports", where: [["status", "open"]] },
       { label: "Flagged tanks", table: "tank_reports", where: [["status", "open"]], href: "/admin/tank-reports" },
+      { label: "Reported shop reviews", table: "review_reports", where: [["status", "open"]], href: "/admin/reviews" },
       { label: "Member feedback", table: "feedback", whereIn: ["status", ["new", "in_progress"]], href: "/admin/feedback" },
     ],
   },
