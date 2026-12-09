@@ -152,7 +152,7 @@ Yes. Near the top of [Water Check](/water-check), under **Remind me to test my w
 The highlighted choice is your current setting. You need to be signed in; signed out, it says **Sign in to turn on reminders**. You can also turn reminders off with the **Water test reminders** switch in your [notification settings](/notifications#settings).
 
 ## Where can I get a test kit?
-If you don't have one yet, **Need a test kit?** at the top of Water Check has two picks that open on Amazon: **API test strips** (quick: dip, wait a minute and match the colors) and the **API Master liquid kit** (the most accurate, about 10 minutes with test tubes). Your local fish store will have kits too. See [Finding a fish store](/help/finding-a-fish-store).
+Your local fish store will have test kits. Test strips are the quick option (dip, wait a minute and match the colors), and a liquid kit is the most accurate (about 10 minutes with test tubes). See [Finding a fish store](/help/finding-a-fish-store).
 
 ## How often should I test my water?
 Turn on a weekly reminder (above) if you'd like a nudge. Water Check's advice also mentions testing again after a fix (for example, doing another water change "tomorrow if it's still high," or re-testing after raising KH). If you log readings to a saved tank, logging at least once each week earns you bubbles. See [Logging water tests](/help/logging-water-tests).

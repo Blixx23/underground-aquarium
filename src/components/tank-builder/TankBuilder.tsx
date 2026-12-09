@@ -1982,29 +1982,6 @@ export default function TankBuilder({
                       {result.equipment.heaterNote && (
                         <p className="mt-3 text-xs leading-relaxed text-ocean-300">{result.equipment.heaterNote}</p>
                       )}
-                      {/* Amazon picks sized for this tank (Chris's Associates tag; tracked as "Gear clicked"). */}
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {result.equipment.heaterNeeded && (
-                          <a
-                            href={amazonSearch(`aquarium heater ${gearWatts(result.equipment.heaterWattsHigh)} watt`)}
-                            target="_blank"
-                            rel="noopener sponsored"
-                            onClick={() => track("Gear clicked", { kind: "heater", gallons: Math.round(gallons) })}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-medium text-ocean-100 hover:border-emerald-400/50 hover:text-white"
-                          >
-                            <Flame className="h-3.5 w-3.5" /> Heaters that fit <ExternalLink className="h-3 w-3 opacity-60" />
-                          </a>
-                        )}
-                        <a
-                          href={amazonSearch(`aquarium filter ${gearGallons(gallons)} gallon`)}
-                          target="_blank"
-                          rel="noopener sponsored"
-                          onClick={() => track("Gear clicked", { kind: "filter", gallons: Math.round(gallons) })}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-medium text-ocean-100 hover:border-emerald-400/50 hover:text-white"
-                        >
-                          <Wind className="h-3.5 w-3.5" /> Filters that fit <ExternalLink className="h-3 w-3 opacity-60" />
-                        </a>
-                      </div>
                     </div>
                   </>
                 ) : (
@@ -2249,19 +2226,3 @@ function FishThumb({ sp, ring }: { sp: Species; ring?: string }) {
   );
 }
 
-// Chris's Amazon Associates tag, the same one as the Water Check test kits.
-const AMAZON_TAG = "undergroundaq-20";
-function amazonSearch(q: string): string {
-  const u = new URL("https://www.amazon.com/s");
-  u.searchParams.set("k", q);
-  u.searchParams.set("tag", AMAZON_TAG);
-  return u.toString();
-}
-/** Heaters are sold in standard sizes; round up to the next one. */
-function gearWatts(w: number): number {
-  return [25, 50, 75, 100, 150, 200, 250, 300, 500].find((x) => x >= w) ?? 500;
-}
-/** Filters are labeled by tank size; round up to a common label so the tank is covered. */
-function gearGallons(g: number): number {
-  return [10, 20, 30, 40, 55, 75, 100, 125, 150].find((x) => x >= g) ?? Math.ceil(g / 25) * 25;
-}
