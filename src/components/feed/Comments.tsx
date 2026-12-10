@@ -13,11 +13,14 @@ import MentionPicker, { sendMentions } from "@/components/mentions/MentionPicker
 import MentionText from "@/components/mentions/MentionText";
 
 const REPLIES_SHOWN = 2;
+/** Comments a feed card shows before anyone taps in, like Facebook. */
+const PREVIEW_SHOWN = 2;
 
 /**
  * Comments on anything in the feed, the way people expect them: like a
  * comment, reply to it (one level deep, like Facebook), delete your own
- * or any on your own post. Loaded when the card opens.
+ * or any on your own post. In the feed a card shows a short preview (the
+ * first two comments) until someone taps in for the whole thread.
  */
 export default function Comments({
   kind = "post",
@@ -28,6 +31,8 @@ export default function Comments({
   autoFocus = false,
   onCountChange,
   initialComments,
+  preview = false,
+  onExpand,
 }: {
   kind?: FeedKind;
   /** The feed item's id (a post id, tank id, listing id...). */
@@ -39,6 +44,10 @@ export default function Comments({
   onCountChange: (n: number) => void;
   /** Rendered on the server (a post's own page), so search engines see them. */
   initialComments?: FeedComment[];
+  /** Show only the first few comments, no comment box (the feed). */
+  preview?: boolean;
+  /** Open the whole thread (leaves preview). */
+  onExpand?: () => void;
 }) {
   const [supabase] = useState(() => createClient());
   const [rows, setRows] = useState<FeedComment[] | null>(() =>
@@ -79,6 +88,11 @@ export default function Comments({
   useEffect(() => {
     if (autoFocus && viewerId) box.current?.focus();
   }, [autoFocus, viewerId]);
+
+  // Tapped Reply on a preview comment: the box appears once the card opens.
+  useEffect(() => {
+    if (replyTo && !preview) box.current?.focus();
+  }, [replyTo, preview]);
 
   // Back from signing in: put their comment back in the box.
   useEffect(() => {
@@ -156,6 +170,10 @@ export default function Comments({
       return;
     }
     setReplyTo(c);
+    if (preview) {
+      setExpanded((s) => new Set(s).add(c.parent_id ?? c.id));
+      onExpand?.();
+    }
     if (c.author_username && !body.trim()) setBody(`@${c.author_username} `);
     requestAnimationFrame(() => box.current?.focus());
   }
@@ -213,6 +231,12 @@ export default function Comments({
     );
   }
 
+  // The feed preview stays quiet while it loads (no spinner on every card).
+  if (preview && (rows === null || rows.length === 0)) return null;
+
+  const visible = preview ? threads.slice(0, PREVIEW_SHOWN) : threads;
+  const moreComments = (rows?.length ?? 0) - visible.length;
+
   return (
     <div className="border-t border-ocean-800/50 px-3 pb-4 pt-3 font-sans sm:px-5">
       {rows === null ? (
@@ -221,9 +245,10 @@ export default function Comments({
         </p>
       ) : (
         <ul className="space-y-4">
-          {threads.map(({ c, replies }) => {
+          {visible.map(({ c, replies }) => {
             const open = expanded.has(c.id);
-            const shown = open ? replies : replies.slice(-REPLIES_SHOWN);
+            // The preview keeps replies tucked away behind a link.
+            const shown = preview ? [] : open ? replies : replies.slice(-REPLIES_SHOWN);
             const hidden = replies.length - shown.length;
             return (
               <li key={c.id}>
@@ -233,7 +258,10 @@ export default function Comments({
                     {hidden > 0 && (
                       <button
                         type="button"
-                        onClick={() => setExpanded((s) => new Set(s).add(c.id))}
+                        onClick={() => {
+                          setExpanded((s) => new Set(s).add(c.id));
+                          if (preview) onExpand?.();
+                        }}
                         className="text-xs font-semibold text-slate-400 hover:underline"
                       >
                         View {hidden} more {hidden === 1 ? "reply" : "replies"}
@@ -247,13 +275,20 @@ export default function Comments({
               </li>
             );
           })}
+          {preview && moreComments > 0 && (
+            <li>
+              <button type="button" onClick={onExpand} className="text-sm font-semibold text-slate-400 hover:underline">
+                View all {rows.length} comments
+              </button>
+            </li>
+          )}
           {rows.length === 0 && <li className="text-sm text-slate-500">No comments yet. Start the conversation.</li>}
         </ul>
       )}
 
       {error && <p className="mt-3 text-sm text-coral-300">{error}</p>}
 
-      {viewerId ? (
+      {preview ? null : viewerId ? (
         <div className="mt-4">
           {replyTo && (
             <p className="mb-1.5 flex items-center gap-2 pl-1 text-xs text-slate-400">

@@ -461,8 +461,11 @@ export default function FeedCard({
 
       {error && <p className="px-5 pb-3 text-sm text-coral-300">{error}</p>}
 
-      {open && commentable && (
+      {/* Cards with comments show the first two right away; tapping in opens the rest and the box. */}
+      {commentable && (open || comments > 0) && (
         <Comments
+          preview={!open}
+          onExpand={() => setOpen(true)}
           kind={item.kind}
           postId={item.id}
           postOwnerId={item.user_id}
