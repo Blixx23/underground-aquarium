@@ -56,6 +56,13 @@ const SIGNED_IN_PATHS = [
   "/society/",
 ];
 
+// A shop page: /stores/<slug>. Signed out, it's served from the saved copy
+// at /stores-view/<slug>/<tab> (see that page for why). The ?tab= value
+// becomes part of the address so each tab is saved separately.
+const SHOP_PATH = /^\/stores\/([^/]+)\/?$/;
+const SHOP_TABS = ["posts", "photos", "reviews", "about"];
+const SHOP_CACHE_PATH = /^\/stores-view(\/([^/]+))?(\/([^/]+))?\/?$/;
+
 function hasSession(request: NextRequest): boolean {
   return request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
 }
@@ -117,6 +124,27 @@ export async function proxy(request: NextRequest) {
     url.pathname = `/listing/${legacy[1]}`;
     url.search = "";
     return NextResponse.redirect(url, 308);
+  }
+
+  // Nobody should land on the saved-copy address itself.
+  const cacheHit = pathname.match(SHOP_CACHE_PATH);
+  if (cacheHit) {
+    const url = request.nextUrl.clone();
+    const slug = cacheHit[2];
+    const tab = cacheHit[4];
+    url.pathname = slug ? `/stores/${slug}` : "/stores";
+    url.search = slug && tab && tab !== "posts" ? `?tab=${tab}` : "";
+    return NextResponse.redirect(url, 308);
+  }
+
+  const shop = pathname.match(SHOP_PATH);
+  if (shop && !hasSession(request) && (request.method === "GET" || request.method === "HEAD")) {
+    const raw = request.nextUrl.searchParams.get("tab") ?? "";
+    const tab = SHOP_TABS.includes(raw) ? raw : "posts";
+    const url = request.nextUrl.clone();
+    url.pathname = `/stores-view/${shop[1]}/${tab}`;
+    url.search = "";
+    return NextResponse.rewrite(url);
   }
 
   // Signed-out visitors (and every search engine crawler) have no session to

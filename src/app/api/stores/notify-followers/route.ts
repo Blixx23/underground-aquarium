@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { refreshShopCache } from "@/lib/stores/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,9 @@ export async function POST(request: Request) {
     if (!store || store.status !== "published") {
       return NextResponse.json({ ok: true });
     }
+
+    // Signed-out visitors see the new post now, not when the saved copy expires.
+    refreshShopCache(store.slug as string);
 
     // Everyone who favorited (follows) this shop.
     const { data: favs } = await supabaseAdmin
