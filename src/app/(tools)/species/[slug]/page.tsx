@@ -16,6 +16,7 @@ import { atAGlance, speciesFaq } from "@/lib/species/faq";
 import { ldJson } from "@/lib/jsonLd";
 import { tankmatesFor } from "@/lib/tankBuilder/species";
 import { buildPath } from "@/lib/tankBuilder/share";
+import { TANK_SIZES } from "@/lib/tankBuilder/sizes";
 import { glossaryLinker } from "@/lib/glossary/links";
 import { fillTokens, loadTokenRows, TOKEN_COLUMNS, type TokenRow } from "@/lib/data/tokens";
 import { classLabel, guideForSpecies, loadGuide } from "@/lib/breeding/guides";
@@ -105,16 +106,36 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-function Stat({ label, value }: { label: string; value: string | null }) {
+function Stat({ label, value, href }: { label: string; value: string | null; href?: string | null }) {
   if (!value) return null;
   return (
     <div className="rounded-lg bg-white/5 border border-white/10 px-3 py-2.5">
       <dt className="text-[11px] uppercase tracking-wide text-ocean-400 mb-0.5">
         {label}
       </dt>
-      <dd className="text-white text-sm">{value}</dd>
+      <dd className="text-white text-sm">
+        {href ? (
+          <Link href={href} className="text-emerald-300 hover:text-emerald-200 underline-offset-2 hover:underline">
+            {value}
+          </Link>
+        ) : (
+          value
+        )}
+      </dd>
     </div>
   );
+}
+
+/**
+ * The tank size guide for a species' minimum tank: the smallest guide that
+ * is at least that big (never one below the minimum), or the biggest guide.
+ * Links from every species page are how Google finds the size guides; most
+ * were sitting in the sitemap uncrawled with no page linking to them.
+ */
+function sizeGuideFor(minGal: number | null): string | null {
+  if (minGal == null || !(minGal > 0)) return null;
+  const fit = TANK_SIZES.find((t) => t.gallons >= minGal) ?? TANK_SIZES[TANK_SIZES.length - 1];
+  return fit ? `/tank-builder/${fit.slug}` : null;
 }
 
 export default async function SpeciesDetailPage({ params }: Params) {
@@ -391,7 +412,11 @@ export default async function SpeciesDetailPage({ params }: Params) {
           <Stat label="pH" value={range(s.ph_min, s.ph_max, "")} />
           <Stat label="Hardness" value={range(s.gh_min, s.gh_max, " dGH")} />
           <Stat label="Max size" value={s.max_size_in != null ? `${s.max_size_in} in` : null} />
-          <Stat label="Min tank" value={s.min_tank_gal != null ? `${s.min_tank_gal} gal` : null} />
+          <Stat
+            label="Min tank"
+            value={s.min_tank_gal != null ? `${s.min_tank_gal} gal` : null}
+            href={sizeGuideFor(s.min_tank_gal ?? null)}
+          />
           <Stat label="Temperament" value={s.temperament} />
           <Stat
             label="Social"
