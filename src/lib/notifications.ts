@@ -77,6 +77,8 @@ const KINDS: Record<string, KindMeta> = {
   water_reminder: { icon: "bell", tone: "cyan", category: "other", label: "water test reminders", mutable: true },
   comeback: { icon: "bell", tone: "emerald", category: "marketplace", label: "while-you-were-away notes", mutable: true },
   top_shop: { icon: "trophy", tone: "gold", category: "shops", label: "Top Stores notices", mutable: true },
+  club_post: { icon: "society", tone: "emerald", category: "other", label: "club posts", mutable: true },
+  club_post_comment: { icon: "comment", tone: "sky", category: "other", label: "comments on your club posts", mutable: true },
 };
 
 export function kindOf(type: string | null | undefined): KindMeta {

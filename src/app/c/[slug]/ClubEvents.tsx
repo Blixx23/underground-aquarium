@@ -30,7 +30,27 @@ export type ClubEvent = {
   show_in_directory: boolean | null;
   event_type: string | null;
   cover_image: string | null;
+  /** Shared by every meeting in a repeating series. */
+  series_id?: string | null;
 };
+
+/** The nth weekday (e.g. 2nd Thursday) of the month `monthsAhead` after `start`, same clock time. */
+function sameWeekdayMonthsAhead(start: Date, monthsAhead: number): Date {
+  const weekday = start.getDay();
+  const nth = Math.ceil(start.getDate() / 7); // 1 to 5
+  const y = start.getFullYear();
+  const m = start.getMonth() + monthsAhead;
+  const first = new Date(y, m, 1, start.getHours(), start.getMinutes());
+  const offset = (weekday - first.getDay() + 7) % 7;
+  let day = 1 + offset + (nth - 1) * 7;
+  const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  if (day > daysInMonth) day -= 7; // a "5th" weekday that doesn't exist becomes the last one
+  return new Date(first.getFullYear(), first.getMonth(), day, start.getHours(), start.getMinutes());
+}
+
+function ordinal(n: number) {
+  return ["1st", "2nd", "3rd", "4th", "last"].at(Math.min(n, 5) - 1) ?? `${n}th`;
+}
 
 function slugify(text: string) {
   return text
@@ -94,6 +114,8 @@ export default function ClubEvents({
   const [description, setDescription] = useState("");
   const [coverImage, setCoverImage] = useState<string | null>(null);
   const [listPublic, setListPublic] = useState(true);
+  // 0 = a one-off. Otherwise how many monthly meetings to make in total.
+  const [repeatCount, setRepeatCount] = useState(0);
 
   function openNew() {
     setError(null);
@@ -108,6 +130,7 @@ export default function ClubEvents({
     setDescription("");
     setCoverImage(null);
     setListPublic(true);
+    setRepeatCount(0);
     setMode("new");
   }
 
@@ -157,26 +180,28 @@ export default function ClubEvents({
     };
     try {
       if (mode === "new") {
-        const slug = `${slugify(title) || "event"}-${Math.random()
-          .toString(36)
-          .slice(2, 7)}`;
+        const first = new Date(startsAt);
+        const repeating = kind === "meeting" && repeatCount > 1;
+        const seriesId = repeating ? crypto.randomUUID() : null;
+        const rows = Array.from({ length: repeating ? repeatCount : 1 }, (_, i) => ({
+          ...payload,
+          starts_at: (i === 0 ? first : sameWeekdayMonthsAhead(first, i)).toISOString(),
+          slug: `${slugify(title) || "event"}-${Math.random().toString(36).slice(2, 7)}`,
+          created_by: userId,
+          host_kind: "club",
+          host_club_id: clubId,
+          status: "published",
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          ...(seriesId ? { series_id: seriesId } : {}),
+        }));
         const { data, error: e } = await supabase
           .from("events")
-          .insert({
-            ...payload,
-            slug,
-            created_by: userId,
-            host_kind: "club",
-            host_club_id: clubId,
-            status: "published",
-            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          })
+          .insert(rows)
           .select(
-            "id, slug, title, description, starts_at, venue_name, city, state, is_online, online_url, show_in_directory, event_type, cover_image"
-          )
-          .single();
+            "id, slug, title, description, starts_at, venue_name, city, state, is_online, online_url, show_in_directory, event_type, cover_image, series_id"
+          );
         if (e) throw e;
-        setEvents((prev) => sortByDate([...prev, data as ClubEvent]));
+        setEvents((prev) => sortByDate([...prev, ...((data ?? []) as ClubEvent[])]));
       } else {
         const id = mode as string;
         const { error: e } = await supabase
@@ -210,6 +235,31 @@ export default function ClubEvents({
       return;
     }
     setEvents((prev) => prev.filter((ev) => ev.id !== id));
+    setBusy(false);
+    setConfirmingId(null);
+    router.refresh();
+  }
+
+  // This meeting and every later one in its series.
+  async function removeSeries(ev: ClubEvent) {
+    if (!ev.series_id) return remove(ev.id);
+    setBusy(true);
+    setError(null);
+    const { error: e } = await supabase
+      .from("events")
+      .delete()
+      .eq("series_id", ev.series_id)
+      .eq("host_club_id", clubId)
+      .gte("starts_at", ev.starts_at);
+    if (e) {
+      setError("Couldn't delete those meetings.");
+      setBusy(false);
+      setConfirmingId(null);
+      return;
+    }
+    setEvents((prev) =>
+      prev.filter((x) => !(x.series_id === ev.series_id && new Date(x.starts_at) >= new Date(ev.starts_at)))
+    );
     setBusy(false);
     setConfirmingId(null);
     router.refresh();
@@ -297,8 +347,17 @@ export default function ClubEvents({
                   disabled={busy}
                   className="rounded-lg bg-coral-500/90 px-3 py-1.5 text-xs text-white transition-colors hover:bg-coral-500 disabled:opacity-60"
                 >
-                  Delete
+                  {e.series_id ? "Just this one" : "Delete"}
                 </button>
+                {e.series_id && (
+                  <button
+                    onClick={() => removeSeries(e)}
+                    disabled={busy}
+                    className="rounded-lg bg-coral-500/90 px-3 py-1.5 text-xs text-white transition-colors hover:bg-coral-500 disabled:opacity-60"
+                  >
+                    This and later
+                  </button>
+                )}
                 <button
                   onClick={() => setConfirmingId(null)}
                   disabled={busy}
@@ -404,6 +463,28 @@ export default function ClubEvents({
                 className={inputClass}
               />
             </div>
+
+            {mode === "new" && kind === "meeting" && (
+              <div>
+                <label className="mb-1 block text-xs text-ocean-400">Repeats</label>
+                <select
+                  value={repeatCount}
+                  onChange={(e) => setRepeatCount(Number(e.target.value))}
+                  className={inputClass}
+                >
+                  <option value={0}>Just once</option>
+                  <option value={6}>Every month, next 6 meetings</option>
+                  <option value={12}>Every month, next 12 meetings</option>
+                </select>
+                {repeatCount > 1 && startsAt && (
+                  <p className="mt-1 text-xs text-ocean-400">
+                    On the {ordinal(Math.ceil(new Date(startsAt).getDate() / 7))}{" "}
+                    {new Date(startsAt).toLocaleDateString(undefined, { weekday: "long" })} of each month. Each one can
+                    be edited or deleted on its own.
+                  </p>
+                )}
+              </div>
+            )}
 
             <label className="flex items-center gap-2 text-sm text-ocean-200">
               <input

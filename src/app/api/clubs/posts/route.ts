@@ -37,6 +37,64 @@ type Body = {
 
 const err = (message: string, status = 400) => NextResponse.json({ error: message }, { status });
 
+/**
+ * Bell notifications (the email job then sends them at each member's chosen pace, or not
+ * at all, under "Your clubs" in their settings). Never blocks the post if it fails.
+ */
+async function notifyClubOfPost(clubId: string, postId: string, authorId: string | null) {
+  try {
+    const [{ data: club }, { data: members }, { data: author }] = await Promise.all([
+      supabaseAdmin.from("clubs").select("name, slug").eq("id", clubId).maybeSingle(),
+      supabaseAdmin.from("club_members").select("user_id").eq("club_id", clubId).eq("status", "active"),
+      authorId
+        ? supabaseAdmin.from("profiles").select("full_name, username").eq("id", authorId).maybeSingle()
+        : Promise.resolve({ data: null }),
+    ]);
+    if (!club) return;
+    const { data: post } = await supabaseAdmin.from("club_posts").select("body").eq("id", postId).maybeSingle();
+    const who = author?.full_name || author?.username || "Someone";
+    const text = ((post?.body as string | undefined) ?? "").trim();
+    const ids = Array.from(new Set((members ?? []).map((m) => m.user_id as string).filter((id) => id && id !== authorId)));
+    const rows = ids.map((uid) => ({
+      user_id: uid,
+      type: "club_post",
+      title: `${who} posted in ${club.name}`,
+      body: text ? (text.length > 120 ? `${text.slice(0, 117)}...` : text) : "Shared photos with the club.",
+      link: `/c/${club.slug}`,
+    }));
+    for (let i = 0; i < rows.length; i += 500) {
+      await supabaseAdmin.from("notifications").insert(rows.slice(i, i + 500));
+    }
+  } catch (e) {
+    console.error("[club post notify]", e);
+  }
+}
+
+async function notifyPostAuthorOfComment(postId: string, commenterId: string, comment: string) {
+  try {
+    const { data: post } = await supabaseAdmin
+      .from("club_posts")
+      .select("author_id, club_id")
+      .eq("id", postId)
+      .maybeSingle();
+    if (!post?.author_id || post.author_id === commenterId) return;
+    const [{ data: club }, { data: who }] = await Promise.all([
+      supabaseAdmin.from("clubs").select("name, slug").eq("id", post.club_id).maybeSingle(),
+      supabaseAdmin.from("profiles").select("full_name, username").eq("id", commenterId).maybeSingle(),
+    ]);
+    if (!club) return;
+    await supabaseAdmin.from("notifications").insert({
+      user_id: post.author_id,
+      type: "club_post_comment",
+      title: `${who?.full_name || who?.username || "Someone"} commented on your post in ${club.name}`,
+      body: comment.length > 120 ? `${comment.slice(0, 117)}...` : comment,
+      link: `/c/${club.slug}`,
+    });
+  } catch (e) {
+    console.error("[club comment notify]", e);
+  }
+}
+
 /** Photos must be our own uploads (feed-photos bucket), never outside links. */
 function ownPhotoUrls(raw: unknown): string[] | null {
   if (raw == null) return [];
@@ -139,6 +197,7 @@ export async function POST(req: Request) {
         .select("id, status")
         .single();
       if (error || !data) return err(error?.message ?? "Couldn't post that.", 500);
+      if (data.status === "published") await notifyClubOfPost(club.id, data.id, user.id);
       return NextResponse.json({ ok: true, id: data.id, status: data.status });
     }
 
@@ -169,6 +228,7 @@ export async function POST(req: Request) {
         .from("club_post_comments")
         .insert({ post_id: post!.id, club_id: club.id, author_id: user.id, body: text });
       if (error) return err(error.message, 500);
+      await notifyPostAuthorOfComment(post!.id, user.id, text);
       return NextResponse.json({ ok: true });
     }
 
@@ -203,6 +263,7 @@ export async function POST(req: Request) {
         .update({ status: "published", created_at: new Date().toISOString() })
         .eq("id", post!.id);
       if (error) return err(error.message, 500);
+      if (post!.status === "pending") await notifyClubOfPost(club.id, post!.id, post!.author_id);
       return NextResponse.json({ ok: true });
     }
 

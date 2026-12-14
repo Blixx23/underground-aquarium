@@ -74,7 +74,7 @@ export default async function ClubSite({
   const { data: eventRows } = await supabaseAdmin
     .from("events")
     .select(
-      "id, slug, title, description, starts_at, venue_name, city, state, is_online, online_url, show_in_directory, event_type, cover_image, timezone"
+      "id, slug, title, description, starts_at, venue_name, city, state, is_online, online_url, show_in_directory, event_type, cover_image, timezone, series_id"
     )
     .eq("host_club_id", club.id)
     .eq("status", "published")
@@ -310,8 +310,11 @@ export default async function ClubSite({
                     {next.venue_name ? ` · ${next.venue_name}` : next.city ? ` · ${next.city}` : ""}
                   </p>
                 </div>
-                <Link href={`${base}?tab=events`} className="ml-auto shrink-0 text-sm text-emerald-300 hover:text-emerald-200">
-                  All events
+                <Link
+                  href={`/events/${next.slug}`}
+                  className="ml-auto inline-flex min-h-[40px] shrink-0 items-center rounded-xl bg-emerald-600 px-3 text-sm font-medium text-white hover:bg-emerald-500"
+                >
+                  RSVP
                 </Link>
               </section>
             )}
