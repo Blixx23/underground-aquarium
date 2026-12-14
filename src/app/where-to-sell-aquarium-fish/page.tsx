@@ -27,7 +27,9 @@ const DESC =
   "Facebook Marketplace doesn't allow animals. Here's where you can actually sell or trade your fish, shrimp, snails and plants locally, how to price them, and how to bag them for pickup.";
 
 export const metadata: Metadata = {
-  title: "Where to Sell Aquarium Fish Locally",
+  // Matches what people actually search ("where to sell fish", "...near me")
+  // and says up front what the page offers.
+  title: "Where to Sell Aquarium Fish Near You: Stores, Swaps & Free Ads",
   description: DESC,
   alternates: { canonical: "/where-to-sell-aquarium-fish" },
   ...shareMeta({ path: "/where-to-sell-aquarium-fish", alt: "Where to sell aquarium fish" }),

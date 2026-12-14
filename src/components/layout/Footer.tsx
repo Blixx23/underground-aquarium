@@ -24,6 +24,7 @@ const links = {
     { label: "The Society", href: SOCIETY_PATH },
     { label: "Verify a certificate", href: "/verify" },
     { label: "Events", href: "/events" },
+    { label: "Fish swaps", href: "/fish-swaps" },
     { label: "About Us", href: "/about" },
     { label: "Help Center", href: "/help" },
   ],
