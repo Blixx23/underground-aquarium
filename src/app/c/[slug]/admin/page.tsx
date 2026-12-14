@@ -11,6 +11,7 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { stripe } from "@/lib/stripe/server";
+import { SOCIETY_SLUG } from "@/lib/config";
 import MemberManager from "./MemberManager";
 import ClubPayoutButton from "./ClubPayoutButton";
 import ClubSettings from "./ClubSettings";
@@ -195,11 +196,16 @@ export default async function ClubAdminPage({
     ? "active"
     : "incomplete";
 
-  const { count: pendingAwards } = await supabase
-    .from("club_award_submissions")
-    .select("id", { count: "exact", head: true })
-    .eq("club_id", club.id)
-    .eq("status", "pending");
+  // The breeder award program is the Society's own. Local clubs run their own programs
+  // and only get simple leaderboards (planned), so they never see the points system.
+  const isSociety = slug === SOCIETY_SLUG;
+  const { count: pendingAwards } = isSociety
+    ? await supabase
+        .from("club_award_submissions")
+        .select("id", { count: "exact", head: true })
+        .eq("club_id", club.id)
+        .eq("status", "pending")
+    : { count: 0 };
 
   const canManageClub = role === "owner" || role === "admin";
   const duesLabel =
@@ -300,7 +306,7 @@ export default async function ClubAdminPage({
     ),
   });
 
-  sections.push({
+  if (isSociety) sections.push({
     key: "awards",
     title: "Breeder Award Program",
     subtitle: "Submissions and species point list",
