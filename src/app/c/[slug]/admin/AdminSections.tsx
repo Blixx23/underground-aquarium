@@ -9,12 +9,13 @@ import {
   Trash2,
   ChevronDown,
   Link2,
+  ListOrdered,
 } from "lucide-react";
 
 type Tone = "amber" | "emerald" | "ocean" | "coral";
 
 export type AdminSection = {
-  key: "settings" | "dues" | "awards" | "requests" | "link-badge" | "danger";
+  key: "settings" | "dues" | "awards" | "boards" | "requests" | "link-badge" | "danger";
   title: string;
   subtitle?: string;
   badge?: { text: string; tone: Tone };
@@ -26,6 +27,7 @@ const ICONS = {
   settings: Settings,
   dues: CreditCard,
   awards: Trophy,
+  boards: ListOrdered,
   requests: Inbox,
   "link-badge": Link2,
   danger: Trash2,

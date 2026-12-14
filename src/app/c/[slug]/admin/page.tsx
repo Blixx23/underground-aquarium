@@ -17,6 +17,9 @@ import ClubPayoutButton from "./ClubPayoutButton";
 import ClubSettings from "./ClubSettings";
 import ClubRequests from "./ClubRequests";
 import AdminSections, { type AdminSection } from "./AdminSections";
+import BoardsEditor from "./BoardsEditor";
+import { loadBoards } from "@/lib/clubs/boards";
+import { readFeatures } from "@/lib/clubs/site";
 
 export const metadata: Metadata = { title: "Society admin" };
 
@@ -35,7 +38,7 @@ export default async function ClubAdminPage({
   const { data: club } = await supabase
     .from("clubs")
     .select(
-      "id, name, slug, description, city, state, logo_url, is_public, approved, contact_name, contact_email, contact_phone, public_url, meeting_info, nonprofit_info, stripe_account_id, dues_amount_cents, family_dues_amount_cents, family_max, lifetime_dues_amount_cents, payouts_enabled"
+      "id, name, slug, description, city, state, logo_url, is_public, approved, contact_name, contact_email, contact_phone, public_url, meeting_info, nonprofit_info, stripe_account_id, dues_amount_cents, family_dues_amount_cents, family_max, lifetime_dues_amount_cents, payouts_enabled, features"
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -305,6 +308,24 @@ export default async function ClubAdminPage({
       </div>
     ),
   });
+
+  // Local clubs (in the test build) keep their own leaderboards instead of a points system.
+  if (!isSociety && readFeatures(club.features).beta) {
+    const boards = await loadBoards(club.id);
+    const boardMembers = enriched
+      .filter((m) => m.user_id && m.status === "active")
+      .map((m) => ({
+        userId: m.user_id as string,
+        name: (m.display_name as string | null) || nameById[m.user_id as string] || "Member",
+      }));
+    sections.push({
+      key: "boards",
+      title: "Leaderboards",
+      subtitle: "Your club's own programs, shown on your page",
+      accent: "amber",
+      slot: <BoardsEditor clubId={club.id} boards={boards} members={boardMembers} />,
+    });
+  }
 
   if (isSociety) sections.push({
     key: "awards",

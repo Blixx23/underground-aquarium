@@ -58,6 +58,9 @@ You can also look up columns: select column_name from information_schema.columns
   status 'published'/'pending' (waiting for a club officer)/'hidden', pinned_at, like_count, comment_count, created_at).
   club_post_comments (post_id, club_id, author_id, body, hidden_at), club_post_likes (post_id, user_id).
   Server only. Reports on them are in reports with target_type 'club_post'. Ignore the test club in counts.
+- club_boards: a local club's own leaderboards (club_id, title, score_label, show_on 'home'/'about'/'members'/'hidden',
+  sort_by 'score'/'manual', position). club_board_entries (board_id, club_id, user_id or typed name, score number,
+  score_text, note, position). Officers type these in; we don't score anything. The Society's awards are separate.
 - dues_payments: dues paid (amount and dates; check columns), dues_reminders.
 - spawn_logs (status, species_name, decided_at), society_certificates (kind, status; course certificates: one per user per course_id, name confirmed by the member and locked once issued), club_award_submissions.
 

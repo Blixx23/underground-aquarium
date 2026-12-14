@@ -4,6 +4,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import Avatar from "@/components/profile/Avatar";
 import ClubEvents, { type ClubEvent } from "../ClubEvents";
 import ClubFeed, { type FeedPost } from "./ClubFeed";
+import ClubBoards from "./ClubBoards";
+import { loadBoards, type Board } from "@/lib/clubs/boards";
 import type { ClubFeatures, ClubViewer } from "@/lib/clubs/site";
 
 /**
@@ -178,6 +180,11 @@ export default async function ClubSite({
       });
   }
 
+  // The club's own leaderboards for this tab.
+  const boardPlace: Board["showOn"] | null =
+    tab === "home" ? "home" : tab === "about" ? "about" : tab === "members" ? "members" : null;
+  const boards = boardPlace ? await loadBoards(club.id, [boardPlace]) : [];
+
   // Names for the About and Members tabs.
   let memberPeople = new Map<string, Person>();
   if (tab === "about" || tab === "members") {
@@ -281,6 +288,7 @@ export default async function ClubSite({
                 </Link>
               </section>
             )}
+            <ClubBoards boards={boards} />
             <ClubFeed
               clubId={club.id}
               clubSlug={club.slug}
@@ -349,6 +357,7 @@ export default async function ClubSite({
                 </ul>
               </section>
             )}
+            <ClubBoards boards={boards} />
             <section className={`${CARD} p-5`}>
               <h2 className="mb-2 font-display text-lg text-white">New here?</h2>
               <p className="text-ocean-200">
@@ -359,6 +368,11 @@ export default async function ClubSite({
           </div>
         )}
 
+        {tab === "members" && canSeeMembers && boards.length > 0 && (
+          <div className="mt-5">
+            <ClubBoards boards={boards} />
+          </div>
+        )}
         {tab === "members" && canSeeMembers && (
           <section className={`${CARD} mt-5 p-5`}>
             <h2 className="mb-1 flex items-center gap-2 font-display text-lg text-white">
