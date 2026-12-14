@@ -83,6 +83,10 @@
     {
       "path": "/api/cron/nudges",
       "schedule": "12 * * * *"
+    },
+    {
+      "path": "/api/cron/indexnow",
+      "schedule": "37 */2 * * *"
     }
   ],
   "headers": [
