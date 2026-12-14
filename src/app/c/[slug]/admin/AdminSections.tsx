@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Settings,
   CreditCard,
@@ -54,6 +54,21 @@ export default function AdminSections({
 }) {
   const [active, setActive] = useState<string | null>(null);
 
+  // The Club HQ menu links to #hq-<section>: open that tile and bring it into view.
+  useEffect(() => {
+    const openFromHash = () => {
+      const key = window.location.hash.replace(/^#hq-/, "");
+      if (!key || !sections.some((s) => s.key === key)) return;
+      setActive(key);
+      requestAnimationFrame(() =>
+        document.getElementById(`hq-${key}`)?.scrollIntoView({ behavior: "smooth", block: "start" })
+      );
+    };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+    return () => window.removeEventListener("hashchange", openFromHash);
+  }, [sections]);
+
   if (sections.length === 0) return null;
 
   return (
@@ -65,7 +80,8 @@ export default function AdminSections({
         return (
           <div
             key={s.key}
-            className={`rounded-2xl border bg-ocean-900/40 overflow-hidden transition-colors ${
+            id={`hq-${s.key}`}
+            className={`scroll-mt-36 rounded-2xl border bg-ocean-900/40 overflow-hidden transition-colors ${
               isActive ? "border-ocean-500" : "border-ocean-800/60"
             }`}
           >
@@ -106,7 +122,7 @@ export default function AdminSections({
 
             {/* Panel opens directly under its own tile. Kept mounted (hidden
                 when collapsed) so in-progress edits aren't lost. */}
-            <div className={isActive ? "border-t border-ocean-800/60 p-5" : "hidden"}>
+            <div className={isActive ? "border-t border-ocean-800/60 p-4 sm:p-5" : "hidden"}>
               {s.slot}
             </div>
           </div>

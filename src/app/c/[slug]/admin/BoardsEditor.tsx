@@ -291,8 +291,8 @@ function EntryRow({
   };
 
   return (
-    <div className="grid gap-2 rounded-lg sm:grid-cols-[1.4fr_0.7fr_1fr_1.4fr_auto] sm:items-center">
-      <div className="flex gap-1">
+    <div className="grid gap-2 rounded-lg border-b border-ocean-800/40 pb-3 last:border-0 sm:grid-cols-[1.4fr_0.7fr_1fr_1.4fr_auto] sm:items-center sm:border-0 sm:pb-0">
+      <div className="flex flex-col gap-1 sm:flex-row">
         <select
           className={INPUT}
           value={f.userId}
@@ -310,10 +310,10 @@ function EntryRow({
           <input className={INPUT} maxLength={80} placeholder="Name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
         )}
       </div>
-      <input className={INPUT} inputMode="decimal" placeholder="142" value={f.score} onChange={(e) => setF({ ...f, score: e.target.value })} aria-label="Number" />
+      <input className={INPUT} inputMode="decimal" placeholder="Number, like 142" value={f.score} onChange={(e) => setF({ ...f, score: e.target.value })} aria-label="Number" />
       <input className={INPUT} maxLength={60} placeholder="Master Breeder" value={f.scoreText} onChange={(e) => setF({ ...f, scoreText: e.target.value })} aria-label="Text score" />
       <input className={INPUT} maxLength={200} placeholder="Note (optional)" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} aria-label="Note" />
-      <div className="flex w-24 items-center justify-end gap-0.5">
+      <div className="flex items-center justify-end gap-0.5 sm:w-24">
         {entry ? (
           <>
             {manual && (

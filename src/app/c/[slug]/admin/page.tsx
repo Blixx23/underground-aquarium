@@ -364,19 +364,43 @@ export default async function ClubAdminPage({
     ),
   });
 
-  return (
-    <main className="min-h-screen pt-28 pb-20 px-6">
-      <div className="max-w-4xl mx-auto">
-        <Link
-          href={`/c/${slug}`}
-          className="inline-flex items-center gap-1.5 text-sm text-ocean-400 hover:text-ocean-200 transition-colors mb-4"
-        >
-          <ArrowLeft className="w-4 h-4" /> {club.name}
-        </Link>
-        <h1 className="font-display text-3xl text-white mb-6">Club admin</h1>
+  const hqMenu = [{ key: "members", title: "Members" }, ...sections.map((x) => ({ key: x.key, title: x.title }))];
 
+  return (
+    <main className="min-h-screen pt-24 pb-28 sm:pt-28 sm:pb-20">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <Link
+            href={`/c/${slug}`}
+            className="inline-flex min-h-[44px] min-w-0 items-center gap-1.5 text-sm text-ocean-400 transition-colors hover:text-ocean-200"
+          >
+            <ArrowLeft className="h-4 w-4 shrink-0" /> <span className="truncate">Back to {club.name}</span>
+          </Link>
+        </div>
+        <h1 className="font-display text-2xl text-white sm:text-3xl">{isSociety ? "Club admin" : "Club HQ"}</h1>
+      </div>
+
+      {/* Club HQ menu: jump straight to a section. Stays at the top while you scroll. */}
+      <nav
+        aria-label="Club HQ menu"
+        className="sticky top-[calc(64px+env(safe-area-inset-top))] z-30 mt-3 mb-6 border-y border-ocean-800/60 bg-ocean-950/95 backdrop-blur-xl"
+      >
+        <div className="mx-auto flex max-w-4xl gap-2 overflow-x-auto px-4 py-2.5 sm:px-6">
+          {hqMenu.map((m) => (
+            <a
+              key={m.key}
+              href={`#hq-${m.key}`}
+              className="inline-flex min-h-[36px] shrink-0 items-center rounded-full border border-ocean-700/60 px-3.5 text-sm text-ocean-200 transition-colors hover:bg-ocean-800/60 hover:text-white"
+            >
+              {m.title}
+            </a>
+          ))}
+        </div>
+      </nav>
+
+      <div className="mx-auto max-w-4xl px-4 sm:px-6">
         {/* Members — first and open */}
-        <section className="mb-10">
+        <section id="hq-members" className="mb-10 scroll-mt-36">
           <h2 className="text-white font-medium mb-1 flex items-center gap-2">
             <Users className="w-5 h-5 text-ocean-300" /> Members
           </h2>
