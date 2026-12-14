@@ -1,5 +1,6 @@
 import { fillDeep, fillTokens, loadTokenRows } from "@/lib/data/tokens";
 import type { Metadata } from "next";
+import { fitDescription, pageTitle } from "@/lib/seo/meta";
 import { notFound, permanentRedirect } from "next/navigation";
 import { matchLegacyGlossary } from "@/lib/legacy";
 import { ldJson } from "@/lib/jsonLd";
@@ -41,9 +42,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
   // People search "what is brackish water", so lead with the question.
   const title = (term.seo_title as string | null) || `What Is ${term.term}? Meaning for Fish Tanks`;
+  const definition = fillTokens(term.definition as string | null);
   return {
-    title,
-    description: fillTokens(term.definition as string | null) ?? undefined,
+    title: pageTitle(title),
+    description: definition ? fitDescription(definition) : undefined,
     ...shareMeta({ path: `/glossary/${slug}`, alt: `${term.term}, aquarium glossary`, type: "article" }),
     alternates: { canonical: `/glossary/${slug}` },
   };

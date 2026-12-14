@@ -1,5 +1,6 @@
 import BreedingSnapshot from "@/components/breeding/BreedingSnapshot";
 import type { Metadata } from "next";
+import { fitDescription, pageTitle } from "@/lib/seo/meta";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight, Egg, Fish, Leaf, Lightbulb, BookOpen, Wrench } from "lucide-react";
@@ -81,19 +82,20 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       guide.program === "bap" && guide.awardId
         ? [{ url: `/api/breeding/certificate/${guide.slug}`, width: 1200, height: 927, alt: `Certified ${guide.name} Breeder certificate (sample)` }]
         : [{ url: `/api/share-card?path=${encodeURIComponent(url)}`, width: 1200, height: 630, alt: guide.seoTitle }];
+    const description = fitDescription(guide.summary);
     return {
-      title: guide.seoTitle,
-      description: guide.summary,
+      title: pageTitle(guide.seoTitle),
+      description,
       alternates: { canonical: url },
-      openGraph: { title: guide.seoTitle, description: guide.summary, url, type: "article", siteName: "Underground Aquarium", images: image },
-      twitter: { card: "summary_large_image", title: guide.seoTitle, description: guide.summary, images: image.map((i) => i.url) },
+      openGraph: { title: guide.seoTitle, description, url, type: "article", siteName: "Underground Aquarium", images: image },
+      twitter: { card: "summary_large_image", title: guide.seoTitle, description, images: image.map((i) => i.url) },
     };
   }
   const reports = await fetchReports(species);
   if (reports.length === 0) return { title: "Breeding guide not found" };
   const name = reports[0].species_name;
   return {
-    title: `Breeding ${name}: Members' Spawn Reports`,
+    title: pageTitle(`Breeding ${name}: Members' Spawn Reports`),
     description: `How aquarium hobbyists bred ${name}: real spawn reports with setups and photos from Underground Aquarium Society members.`,
     alternates: { canonical: `/breeding/${species}` },
   };

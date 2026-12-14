@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageTitle, speciesDescription } from "@/lib/seo/meta";
 import ForSaleNearYou from "@/components/marketplace/ForSaleNearYou";
 import JoinPrompt from "@/components/join/JoinPrompt";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -66,9 +67,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     ? `${s.common_name} (${s.scientific_name})`
     : s.common_name;
 
-  const description =
-    fillTokens(s.summary, s as unknown as TokenRow) ??
-    `Care guide and profile for ${full} with water parameters, tank size, temperament, diet, and more at UndergroundAquarium.`;
+  // Care numbers first, then the summary: answers the search right in the result.
+  const description = speciesDescription(s, fillTokens(s.summary, s as unknown as TokenRow) ?? null);
 
   const ogTitle = `${s.common_name} Care Guide & Profile`;
   const url = `/species/${slug}`;
@@ -86,7 +86,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
   return {
     // What people search: "cardinal tetra care", "cardinal tetra tank size".
-    title: `${s.common_name} Care Guide: Tank Size, Temperature & Diet`,
+    title: pageTitle(`${s.common_name} Care Guide: Tank Size, Temperature & Diet`),
     description,
     alternates: { canonical: url },
     openGraph: {

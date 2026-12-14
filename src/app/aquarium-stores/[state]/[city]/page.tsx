@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { firstThatFits, pageTitle } from "@/lib/seo/meta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, Fish, MapPin, Plus } from "lucide-react";
@@ -73,15 +74,21 @@ export async function generateMetadata({
   if (!d) return { title: "Aquarium stores" };
   const { city: c, nearbyShops } = d;
   const n = c.stores.length;
-  const names = c.stores.slice(0, 3).map((s) => s.name).join(", ");
+  const total = n + nearbyShops.length;
+  const shops = total === 1 ? "store" : "stores";
+  // Same count as the title (in town plus nearby), so the two never disagree.
+  const where = nearbyShops.length ? `in and near ${c.name}, ${stateName(c.state)}` : `in ${c.name}, ${stateName(c.state)}`;
+  const allNames = [...c.stores.map((s) => s.name), ...nearbyShops.map((x) => x.s.name)];
+  const tail = "Addresses, hours, phone numbers and reviews.";
+  const description = firstThatFits([3, 2, 1, 0].map((k) =>
+    k ? `${total} aquarium and tropical fish ${shops} ${where}${total === 1 ? ": " : ", including "}${allNames.slice(0, k).join(", ")}. ${tail}` : `${total} aquarium and tropical fish ${shops} ${where}. ${tail}`
+  ));
   return {
     // One shop and nothing nearby is just a copy of that shop's page.
     robots: { index: n > 1 || nearbyShops.length > 0, follow: true },
     // "Fish stores near ..." matches how people actually search ("fish store near me").
-    title: `Fish Stores Near ${c.name}, ${c.state}: ${n + nearbyShops.length} Local Aquarium ${n + nearbyShops.length === 1 ? "Shop" : "Shops"}`,
-    description: `${n} aquarium and tropical fish ${n === 1 ? "store" : "stores"} in ${c.name}, ${stateName(
-      c.state
-    )}: ${names}. Addresses, phone numbers, hours and reviews, plus shops nearby.`,
+    title: pageTitle(`Fish Stores Near ${c.name}, ${c.state}: ${total} Local Aquarium ${total === 1 ? "Shop" : "Shops"}`),
+    description,
     alternates: { canonical: cityPath(c.state, c.name) },
     ...shareMeta({ path: cityPath(c.state, c.name), alt: `Aquarium stores in ${c.name}, ${c.state}` }),
   };

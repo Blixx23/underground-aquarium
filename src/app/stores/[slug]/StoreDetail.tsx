@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { firstThatFits, pageTitle } from "@/lib/seo/meta";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { cityPath, statePath, stateName } from "@/lib/stores/places";
@@ -171,9 +172,14 @@ export async function storeMetadata(slug: string, mode: ViewMode): Promise<Metad
   const lead = reviews
     ? `Rated ${avg.toFixed(1)} out of 5 from ${reviews} review${reviews === 1 ? "" : "s"}. `
     : "";
-  const what = `${store.name} is an independent aquarium store${town ? ` in ${town}` : ""}${specialty ? ` for ${specialty}` : ""}. `;
-  const raw = `${lead}${what}Hours, directions, phone, photos and the latest stock updates.`;
-  const description = raw.length > 158 ? `${raw.slice(0, 155).trimEnd()}…` : raw;
+  const base = `${store.name} is an independent aquarium store${town ? ` in ${town}` : ""}`;
+  const what = `${base}${specialty ? ` for ${specialty}` : ""}. `;
+  // Longest version that fits, so the snippet never ends mid-word.
+  const description = firstThatFits([
+    `${lead}${what}Hours, directions, phone, photos and the latest stock updates.`,
+    `${lead}${what}Hours, directions, phone and reviews.`,
+    `${lead}${base}. Hours, directions, phone and reviews.`,
+  ]);
   // Each shop shares its own designed card: logo, name, town and stars.
   // The version changes when the logo, name, town or review count does,
   // so Facebook and friends fetch the new picture instead of an old copy.
@@ -187,7 +193,7 @@ export async function storeMetadata(slug: string, mode: ViewMode): Promise<Metad
     alt: `${store.name}${place ? `, ${place}` : ""} on Underground Aquarium`,
   };
   return {
-    title,
+    title: pageTitle(title),
     description,
     alternates: { canonical: `/stores/${store.slug}` },
     robots: hidden ? { index: false, follow: false } : { index: !storeIsStub({ ...store, reviews }), follow: true },

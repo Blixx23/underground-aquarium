@@ -12,9 +12,10 @@ import { shareMeta } from "@/lib/seo/share";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Local Fish Stores Near You",
+  // Both ways people search for this page: "aquarium stores near me" and "fish store near me".
+  title: "Aquarium & Fish Stores Near Me",
   description:
-    "Find local aquarium and fish stores near you. Search by name, city, or specialty, see what each shop carries, and get directions.",
+    "Find aquarium and tropical fish stores near you: 1,400+ independent shops across the US with hours, directions, phone numbers and reviews from fishkeepers.",
   alternates: { canonical: "/stores" },
   ...shareMeta({ path: "/stores", alt: "Local fish stores near you" }),
 };
