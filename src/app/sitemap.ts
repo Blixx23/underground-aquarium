@@ -161,7 +161,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     all<{ id: string; username: string | null; bio: string | null }>((a, b) =>
       supabasePublic.from("profiles").select("id, username, bio").not("username", "is", null).range(a, b)
     ),
-    all<{ slug: string }>((a, b) => supabasePublic.from("clubs").select("slug").range(a, b)),
+    all<{ slug: string; features: { beta?: boolean; test?: boolean } | null }>((a, b) =>
+      supabasePublic.from("clubs").select("slug, features").range(a, b)
+    ),
   ]);
 
   const [opPosts, reviewed, placeStores, posts] = await Promise.all([
@@ -327,7 +329,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // The Society's own join page, which is a sales page and should rank.
-  for (const c of clubs) out.push(entry(`/c/${c.slug}`, 0.7, "weekly"));
+  // Clubs in the hidden test build (and test clubs) stay out until we go public.
+  for (const c of clubs) {
+    if (c.features?.beta || c.features?.test) continue;
+    out.push(entry(`/c/${c.slug}`, 0.7, "weekly"));
+  }
 
   // ---- Feed posts with something to say ------------------------------
   for (const p of posts) out.push(entry(`/feed/${p.id}`, 0.5, "monthly", when(p.created_at)));

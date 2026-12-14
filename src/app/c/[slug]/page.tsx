@@ -13,6 +13,8 @@ import DuesSuccessBanner from "./DuesSuccessBanner";
 import LeaveClubButton from "./LeaveClubButton";
 import JoinClubForm from "./JoinClubForm";
 import MemberSelfEdit from "./MemberSelfEdit";
+import ClubSite, { type ClubSiteClub } from "./site/ClubSite";
+import { canSeeClubSite, getClubViewer, readFeatures } from "@/lib/clubs/site";
 import {
   RENEWAL_WINDOW_DAYS,
   daysUntilPaidThrough,
@@ -23,11 +25,20 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const SOCIETY_META: Metadata = {
   title: "Join the Society",
   description:
     "Apply to join the Underground Aquarium Society: judged breeder awards, a permanent species registry, signed certificates and Society trophies.",
 };
+
+// Other clubs only get a page while they're in the hidden test build, so keep those out
+// of search until we go public.
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  if (slug === SOCIETY_SLUG) return SOCIETY_META;
+  const { data } = await supabaseAdmin.from("clubs").select("name").eq("slug", slug).maybeSingle();
+  return { title: data?.name ?? "Club", robots: { index: false, follow: false } };
+}
 
 const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
@@ -45,11 +56,15 @@ export default async function SocietyJoinPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ dues?: string; manage?: string; renew?: string }>;
+  searchParams: Promise<{ dues?: string; manage?: string; renew?: string; tab?: string }>;
 }) {
   const { slug } = await params;
   const sp = await searchParams;
-  if (slug !== SOCIETY_SLUG) redirect(SOCIETY_PATH);
+  if (slug !== SOCIETY_SLUG) {
+    const site = await clubSitePage(slug, sp.tab);
+    if (site) return site;
+    redirect(SOCIETY_PATH);
+  }
 
   const supabase = await createClient();
   const {
@@ -435,4 +450,29 @@ export default async function SocietyJoinPage({
       </div>
     </main>
   );
+}
+
+/**
+ * The new club website for a beta club, if this person may see it. Returns null for
+ * everyone else so they get the same redirect as before.
+ */
+async function clubSitePage(slug: string, tab: string | undefined) {
+  const { data: row } = await supabaseAdmin
+    .from("clubs")
+    .select("id, name, slug, description, city, state, logo_url, meeting_info, dues_amount_cents, verified_at, features")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (!row) return null;
+  const features = readFeatures(row.features);
+  if (!features.beta) return null;
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const viewer = await getClubViewer(row.id, user?.id ?? null);
+  if (!canSeeClubSite(features, viewer)) return null;
+
+  const club: ClubSiteClub = { ...(row as Omit<ClubSiteClub, "features">), features };
+  return <ClubSite club={club} viewer={viewer} tab={tab} />;
 }

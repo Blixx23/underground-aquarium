@@ -52,6 +52,12 @@ You can also look up columns: select column_name from information_schema.columns
 - club_members: club_id, user_id, status (for example 'active' or 'pending'), tier, honorary,
   joined_at, paid_through (dues good until), member_number, role, officer_title.
   Society members = club_members joined to the Society club id.
+- clubs.features (jsonb): beta = club is in the hidden test of the new club page (/c/slug with a feed),
+  test = a pretend club (slug 'test-aquarium-club'), post_approval, officers_post_only. clubs.verified_at = Verified badge date.
+- club_posts: a club's feed (club_id, author_id, body, photos jsonb, visibility 'public'/'members',
+  status 'published'/'pending' (waiting for a club officer)/'hidden', pinned_at, like_count, comment_count, created_at).
+  club_post_comments (post_id, club_id, author_id, body, hidden_at), club_post_likes (post_id, user_id).
+  Server only. Reports on them are in reports with target_type 'club_post'. Ignore the test club in counts.
 - dues_payments: dues paid (amount and dates; check columns), dues_reminders.
 - spawn_logs (status, species_name, decided_at), society_certificates (kind, status; course certificates: one per user per course_id, name confirmed by the member and locked once issued), club_award_submissions.
 
