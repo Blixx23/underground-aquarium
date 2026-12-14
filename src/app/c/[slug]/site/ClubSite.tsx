@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BadgeCheck, CalendarDays, Lock, MapPin, Settings, Sparkles, Users } from "lucide-react";
+import { BadgeCheck, CalendarDays, Home, Info, Lock, MapPin, Settings, Sparkles, Trophy, Users } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import Avatar from "@/components/profile/Avatar";
 import ClubEvents, { type ClubEvent } from "../ClubEvents";
@@ -28,7 +28,7 @@ export type ClubSiteClub = {
   features: ClubFeatures;
 };
 
-type Tab = "home" | "events" | "about" | "members";
+type Tab = "home" | "events" | "boards" | "about" | "members";
 
 const CARD = "rounded-2xl border border-ocean-800/60 bg-ocean-900/40";
 const money = (cents: number) => `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`;
@@ -64,7 +64,7 @@ export default async function ClubSite({
 }) {
   const canSeeMembers = viewer.isMember || viewer.isOfficer;
   const tab: Tab =
-    rawTab === "events" || rawTab === "about" || (rawTab === "members" && canSeeMembers)
+    rawTab === "events" || rawTab === "boards" || rawTab === "about" || (rawTab === "members" && canSeeMembers)
       ? (rawTab as Tab)
       : "home";
   const base = `/c/${club.slug}`;
@@ -180,10 +180,11 @@ export default async function ClubSite({
       });
   }
 
-  // The club's own leaderboards for this tab.
-  const boardPlace: Board["showOn"] | null =
-    tab === "home" ? "home" : tab === "about" ? "about" : tab === "members" ? "members" : null;
-  const boards = boardPlace ? await loadBoards(club.id, [boardPlace]) : [];
+  // The club's own leaderboards: the ones this viewer may see, with at least one row.
+  const places: Board["showOn"][] = canSeeMembers ? ["home", "about", "members"] : ["home", "about"];
+  const allBoards = (await loadBoards(club.id, places)).filter((b) => b.entries.length > 0);
+  const boards =
+    tab === "boards" ? allBoards : allBoards.filter((b) => b.showOn === (tab === "events" ? "" : tab));
 
   // Names for the About and Members tabs.
   let memberPeople = new Map<string, Person>();
@@ -195,37 +196,38 @@ export default async function ClubSite({
     memberPeople = new Map((people ?? []).map((p) => [p.id, p as Person]));
   }
 
-  const tabs: { key: Tab; label: string }[] = [
-    { key: "home", label: "Home" },
-    { key: "events", label: "Events" },
-    { key: "about", label: "About" },
-    ...(canSeeMembers ? [{ key: "members" as Tab, label: "Members" }] : []),
+  const tabs: { key: Tab; label: string; icon: typeof Home }[] = [
+    { key: "home", label: "Home", icon: Home },
+    { key: "events", label: "Events", icon: CalendarDays },
+    ...(allBoards.length > 0 ? [{ key: "boards" as Tab, label: "Boards", icon: Trophy }] : []),
+    { key: "about", label: "About", icon: Info },
+    ...(canSeeMembers ? [{ key: "members" as Tab, label: "Members", icon: Users }] : []),
   ];
   const where = [club.city, club.state].filter(Boolean).join(", ");
 
   return (
-    <main className="min-h-screen pt-28 pb-20 px-4 sm:px-6">
-      <div className="mx-auto max-w-3xl">
+    <main className="min-h-screen pt-24 pb-28 sm:pt-28 sm:pb-20">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6">
         {club.features.beta && (
-          <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-200">
+          <div className="mb-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
             Test version. Only admins and this club&apos;s members can see this page.
           </div>
         )}
 
         {/* Header */}
-        <header className={`${CARD} p-5 sm:p-6`}>
-          <div className="flex items-start gap-4">
+        <header className={`${CARD} p-4 sm:p-6`}>
+          <div className="flex items-center gap-3 sm:gap-4">
             {club.logo_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={club.logo_url} alt="" className="h-16 w-16 rounded-2xl object-cover" />
+              <img src={club.logo_url} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover sm:h-16 sm:w-16 sm:rounded-2xl" />
             ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-ocean-800 font-display text-2xl text-ocean-200">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ocean-800 font-display text-xl text-ocean-200 sm:h-16 sm:w-16 sm:rounded-2xl sm:text-2xl">
                 {club.name.slice(0, 1)}
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <h1 className="font-display text-2xl leading-tight text-white sm:text-3xl">{club.name}</h1>
-              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ocean-400">
+              <h1 className="break-words font-display text-xl leading-tight text-white sm:text-3xl">{club.name}</h1>
+              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-ocean-400 sm:text-sm">
                 {where && (
                   <span className="inline-flex items-center gap-1">
                     <MapPin className="h-3.5 w-3.5" /> {where}
@@ -248,27 +250,52 @@ export default async function ClubSite({
             {viewer.isOfficer && (
               <Link
                 href={`${base}/admin`}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-500"
+                className="hidden shrink-0 items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-500 sm:inline-flex"
               >
                 <Settings className="h-4 w-4" /> Club HQ
               </Link>
             )}
           </div>
+          {viewer.isOfficer && (
+            <Link
+              href={`${base}/admin`}
+              className="mt-3 flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-600 text-sm font-medium text-white transition-colors hover:bg-emerald-500 sm:hidden"
+            >
+              <Settings className="h-4 w-4" /> Club HQ
+            </Link>
+          )}
+        </header>
+      </div>
 
-          <nav className="mt-5 flex gap-1 overflow-x-auto border-t border-ocean-800/60 pt-3">
-            {tabs.map((t) => (
+      {/* Club menu: stays at the top while you scroll, big enough to tap. */}
+      <nav
+        aria-label="Club menu"
+        className="sticky top-[calc(64px+env(safe-area-inset-top))] z-30 mt-3 border-y border-ocean-800/60 bg-ocean-950/95 backdrop-blur-xl"
+      >
+        <div className="mx-auto flex max-w-3xl px-1 sm:px-6">
+          {tabs.map((t) => {
+            const Icon = t.icon;
+            const active = tab === t.key;
+            return (
               <Link
                 key={t.key}
                 href={t.key === "home" ? base : `${base}?tab=${t.key}`}
-                className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${
-                  tab === t.key ? "bg-ocean-800 text-white" : "text-ocean-400 hover:text-white"
+                aria-current={active ? "page" : undefined}
+                className={`flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 border-b-2 text-[11px] transition-colors sm:flex-none sm:flex-row sm:gap-1.5 sm:px-4 sm:text-sm ${
+                  active
+                    ? "border-emerald-400 text-white"
+                    : "border-transparent text-ocean-400 hover:text-white"
                 }`}
               >
+                <Icon className="h-5 w-5 sm:h-4 sm:w-4" />
                 {t.label}
               </Link>
-            ))}
-          </nav>
-        </header>
+            );
+          })}
+        </div>
+      </nav>
+
+      <div className="mx-auto max-w-3xl px-4 sm:px-6">
 
         {tab === "home" && (
           <div className="mt-5 space-y-5">
@@ -310,6 +337,16 @@ export default async function ClubSite({
               userId={viewer.userId}
               initialEvents={events}
             />
+          </div>
+        )}
+
+        {tab === "boards" && (
+          <div className="mt-5">
+            {boards.length > 0 ? (
+              <ClubBoards boards={boards} />
+            ) : (
+              <div className={`${CARD} p-8 text-center text-ocean-400`}>No leaderboards yet.</div>
+            )}
           </div>
         )}
 
