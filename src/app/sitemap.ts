@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { supabasePublic } from "@/lib/supabase/public";
 import { SOCIETY_PATH } from "@/lib/config";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { CLUB_DIRECTORY_PUBLIC, CLUBS_BASE, clubsStatePath, knownClubPath } from "@/lib/clubs/directory";
 import { cityPath, getPlaceStores, groupCities, milesBetween } from "@/lib/stores/places";
 import { TANK_SIZES } from "@/lib/tankBuilder/sizes";
 import { cityWorthIndexing, storeIsStub } from "@/lib/stores/thin";
@@ -334,6 +336,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const c of clubs) {
     if (c.features?.beta || c.features?.test) continue;
     out.push(entry(`/c/${c.slug}`, 0.7, "weekly"));
+  }
+
+  // ---- Club directory (only once it's public) -------------------------
+  if (CLUB_DIRECTORY_PUBLIC) {
+    const { data: known } = await supabaseAdmin
+      .from("known_clubs")
+      .select("slug, region")
+      .eq("country", "US")
+      .eq("listed", true)
+      .eq("hidden", false)
+      .is("claimed_club_id", null);
+    const states = new Set<string>();
+    out.push(entry(CLUBS_BASE, 0.7, "weekly"));
+    for (const k of known ?? []) {
+      if (!k.region) continue;
+      states.add(k.region as string);
+      out.push(entry(knownClubPath(k.region as string, k.slug as string), 0.5, "monthly"));
+    }
+    for (const st of states) out.push(entry(clubsStatePath(st), 0.6, "weekly"));
   }
 
   // ---- Feed posts with something to say ------------------------------

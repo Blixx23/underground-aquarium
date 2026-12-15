@@ -65,6 +65,10 @@ You can also look up columns: select column_name from information_schema.columns
   opened_at, closes_at, closed_at). club_checkins (session_id, club_id, user_id, near true/false/null, created_at) =
   attendance. 10 members with week-old accounts at one meeting sets clubs.verified_at with verified_via 'checkins';
   clubs with payouts_enabled also show Verified. Members' locations are never stored.
+- known_clubs: our list of 340 US aquarium clubs (slug, name, city, region = state code, country, focus, listed =
+  false if it may have closed, hidden, claimed_club_id/claimed_by/claimed_at). Pages at /clubs/<state>/<slug>
+  ("Unclaimed" with a Claim button). Claiming makes a real club page. Directory is admin-only until
+  CLUB_DIRECTORY_PUBLIC in src/lib/clubs/directory.ts is turned on.
 - dues_payments: dues paid (amount and dates; check columns), dues_reminders.
 - spawn_logs (status, species_name, decided_at), society_certificates (kind, status; course certificates: one per user per course_id, name confirmed by the member and locked once issued), club_award_submissions.
 
