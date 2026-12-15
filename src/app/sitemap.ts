@@ -8,6 +8,7 @@ import { plainText, threadIndexable } from "@/lib/forum/indexable";
 import { postIndexable } from "@/lib/feedSeo";
 import type { FeedItem } from "@/lib/feed";
 import { getHelpArticles } from "@/lib/help/content";
+import { HELP_CANONICAL } from "@/lib/help/canonical";
 
 const baseUrl = "https://www.undergroundaquarium.com";
 
@@ -204,7 +205,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ["/help", 0.5, "monthly"],
     ["/guides", 0.6, "weekly"],
     // Help Center articles, one per content/help/*.md file.
-    ...getHelpArticles("member").map((a): [string, number, Freq] => [`/help/${a.slug}`, 0.4, "monthly"]),
+    ...getHelpArticles("member").filter((a) => !HELP_CANONICAL[a.slug]).map((a): [string, number, Freq] => [`/help/${a.slug}`, 0.4, "monthly"]),
     ["/privacy", 0.2, "yearly"],
     ["/terms", 0.2, "yearly"],
   ];

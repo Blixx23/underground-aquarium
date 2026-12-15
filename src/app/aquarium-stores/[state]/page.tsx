@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { fitDescription, pageTitle } from "@/lib/seo/meta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin } from "lucide-react";
@@ -36,10 +37,10 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
   const name = stateName(d.code);
   const top = d.cities.slice(0, 3).map((c) => c.name).join(", ");
   return {
-    title: `Aquarium & Tropical Fish Stores in ${name} (${d.stores.length} Shops)`,
-    description: `${d.stores.length} independent aquarium and fish stores in ${name}${
+    title: pageTitle(`Aquarium & Tropical Fish Stores in ${name} (${d.stores.length} Shops)`),
+    description: fitDescription(`${d.stores.length} independent aquarium and fish stores in ${name}${
       top ? `, including shops in ${top}` : ""
-    }. Addresses, phone numbers and reviews.`,
+    }. Addresses, phone numbers and reviews.`),
     alternates: { canonical: statePath(d.code) },
     ...shareMeta({ path: statePath(d.code), alt: `Aquarium stores in ${name}` }),
   };

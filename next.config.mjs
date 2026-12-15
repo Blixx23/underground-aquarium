@@ -57,6 +57,11 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/fish-species", destination: "/species", permanent: true },
+      // Old WordPress links Bing still sends people to (Dec 2026).
+      { source: "/the-smartest-way-to-start-your-first-aquarium-complete-kits-explained", destination: "/courses", permanent: true },
+      { source: "/-best-beginner-fish-how-to-choose-the-right-species-for-your-first-aquarium", destination: "/species", permanent: true },
+      { source: "/vendor-information", destination: "/stores", permanent: true },
+      { source: "/sign-in", destination: "/login", permanent: true },
       { source: "/fish", destination: "/species", permanent: true },
       { source: "/browse-stores", destination: "/stores", permanent: true },
       { source: "/category/events", destination: "/events", permanent: true },

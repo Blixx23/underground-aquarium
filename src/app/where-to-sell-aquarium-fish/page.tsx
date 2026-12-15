@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { fitDescription, pageTitle } from "@/lib/seo/meta";
 import Link from "next/link";
 import {
   Fish,
@@ -29,8 +30,8 @@ const DESC =
 export const metadata: Metadata = {
   // Matches what people actually search ("where to sell fish", "...near me")
   // and says up front what the page offers.
-  title: "Where to Sell Aquarium Fish Near You: Stores, Swaps & Free Ads",
-  description: DESC,
+  title: pageTitle("Where to Sell Aquarium Fish Near You: Stores, Swaps & Free Ads"),
+  description: fitDescription(DESC),
   alternates: { canonical: "/where-to-sell-aquarium-fish" },
   ...shareMeta({ path: "/where-to-sell-aquarium-fish", alt: "Where to sell aquarium fish" }),
 };

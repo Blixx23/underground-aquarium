@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageTitle } from "@/lib/seo/meta";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Avatar from "@/components/profile/Avatar";
@@ -110,7 +111,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
   const description = op?.body ? excerpt(op.body as string) : undefined;
   return {
-    title: t.title as string,
+    title: pageTitle(t.title as string),
     description,
     alternates: { canonical: `/forums/${category}/${thread}` },
     robots: { index: indexable, follow: true },

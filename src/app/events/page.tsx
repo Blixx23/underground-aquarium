@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageTitle } from "@/lib/seo/meta";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { supabasePublic } from "@/lib/supabase/public";
@@ -8,7 +9,7 @@ import { shareMeta } from "@/lib/seo/share";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Aquarium Events Near You: Fish Swaps, Auctions & Club Meetings",
+  title: pageTitle("Aquarium Events: Fish Swaps, Auctions & Club Meetings"),
   description:
     "Aquarium society meetings, fish and frag swaps, auctions, expos and shop events across the US. Find one near you or post your own for free.",
   alternates: { canonical: "/events" },

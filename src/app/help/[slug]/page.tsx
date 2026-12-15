@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { fitDescription, pageTitle } from "@/lib/seo/meta";
+import { HELP_CANONICAL } from "@/lib/help/canonical";
 import { notFound } from "next/navigation";
 import HelpArticleView from "@/components/help/HelpArticleView";
 import { getHelpArticle, getHelpArticles } from "@/lib/help/content";
@@ -17,11 +19,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const a = getHelpArticle(slug, "member");
   if (!a) notFound();
-  const title = `${a.title} | Help`;
+  // A help article that repeats a main page points search engines at the
+  // main page, so the two don't split the credit (Bing cited both, Dec 2026).
+  const canonical = HELP_CANONICAL[a.slug] ?? `/help/${a.slug}`;
   return {
-    title,
-    description: a.summary,
-    alternates: { canonical: `/help/${a.slug}` },
+    title: pageTitle(`${a.title} | Help`),
+    description: a.summary ? fitDescription(a.summary) : undefined,
+    alternates: { canonical },
     ...shareMeta({ path: `/help/${a.slug}`, alt: a.title, type: "article" }),
   };
 }
