@@ -18,6 +18,8 @@ import ClubSettings from "./ClubSettings";
 import ClubRequests from "./ClubRequests";
 import AdminSections, { type AdminSection } from "./AdminSections";
 import BoardsEditor from "./BoardsEditor";
+import CheckinPanel, { type CheckinHistory } from "./CheckinPanel";
+import { VERIFY_AT } from "@/lib/clubs/checkin";
 import { loadBoards } from "@/lib/clubs/boards";
 import { readFeatures } from "@/lib/clubs/site";
 
@@ -318,6 +320,43 @@ export default async function ClubAdminPage({
         userId: m.user_id as string,
         name: (m.display_name as string | null) || nameById[m.user_id as string] || "Member",
       }));
+    // Meeting check-in: attendance, and the no-money road to Verified.
+    const { data: sess } = await supabaseAdmin
+      .from("club_checkin_sessions")
+      .select("id, opened_at, closes_at, closed_at")
+      .eq("club_id", club.id)
+      .order("opened_at", { ascending: false })
+      .limit(12);
+    const openSession = (sess ?? []).find(
+      (x) => !x.closed_at && new Date(x.closes_at as string).getTime() > Date.now()
+    );
+    const past = (sess ?? []).filter((x) => x.id !== openSession?.id);
+    const { data: checks } = past.length
+      ? await supabaseAdmin.from("club_checkins").select("session_id").in("session_id", past.map((x) => x.id as string))
+      : { data: [] as { session_id: string }[] };
+    const history: CheckinHistory[] = past.map((x) => ({
+      id: x.id as string,
+      openedAt: x.opened_at as string,
+      count: (checks ?? []).filter((c) => c.session_id === x.id).length,
+    }));
+    const { data: vrow } = await supabaseAdmin.from("clubs").select("verified_at").eq("id", club.id).maybeSingle();
+    sections.push({
+      key: "checkin",
+      title: "Meeting check-in",
+      subtitle: openSession ? "Check-in is open now" : "Attendance, and how your club gets Verified",
+      accent: "emerald",
+      slot: (
+        <CheckinPanel
+          clubId={club.id}
+          clubSlug={slug}
+          openSessionId={(openSession?.id as string | undefined) ?? null}
+          history={history}
+          verified={!!vrow?.verified_at || !!club.payouts_enabled}
+          verifyAt={VERIFY_AT}
+        />
+      ),
+    });
+
     sections.push({
       key: "boards",
       title: "Leaderboards",

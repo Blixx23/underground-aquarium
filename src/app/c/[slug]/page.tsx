@@ -459,7 +459,7 @@ export default async function SocietyJoinPage({
 async function clubSitePage(slug: string, tab: string | undefined) {
   const { data: row } = await supabaseAdmin
     .from("clubs")
-    .select("id, name, slug, description, city, state, logo_url, meeting_info, dues_amount_cents, verified_at, features")
+    .select("id, name, slug, description, city, state, logo_url, meeting_info, dues_amount_cents, verified_at, payouts_enabled, features")
     .eq("slug", slug)
     .maybeSingle();
   if (!row) return null;

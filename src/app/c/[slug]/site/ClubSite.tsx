@@ -25,6 +25,8 @@ export type ClubSiteClub = {
   meeting_info: string | null;
   dues_amount_cents: number | null;
   verified_at: string | null;
+  /** Stripe payouts in the club's own name also count as Verified. */
+  payouts_enabled?: boolean | null;
   features: ClubFeatures;
 };
 
@@ -236,7 +238,7 @@ export default async function ClubSite({
                 <span className="inline-flex items-center gap-1">
                   <Users className="h-3.5 w-3.5" /> {members.length} {members.length === 1 ? "member" : "members"}
                 </span>
-                {club.verified_at ? (
+                {club.verified_at || club.payouts_enabled ? (
                   <span className="inline-flex items-center gap-1 text-emerald-300">
                     <BadgeCheck className="h-3.5 w-3.5" /> Verified
                   </span>

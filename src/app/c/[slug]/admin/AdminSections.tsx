@@ -10,12 +10,13 @@ import {
   ChevronDown,
   Link2,
   ListOrdered,
+  QrCode,
 } from "lucide-react";
 
 type Tone = "amber" | "emerald" | "ocean" | "coral";
 
 export type AdminSection = {
-  key: "settings" | "dues" | "awards" | "boards" | "requests" | "link-badge" | "danger";
+  key: "settings" | "dues" | "awards" | "boards" | "checkin" | "requests" | "link-badge" | "danger";
   title: string;
   subtitle?: string;
   badge?: { text: string; tone: Tone };
@@ -28,6 +29,7 @@ const ICONS = {
   dues: CreditCard,
   awards: Trophy,
   boards: ListOrdered,
+  checkin: QrCode,
   requests: Inbox,
   "link-badge": Link2,
   danger: Trash2,

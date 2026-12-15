@@ -61,6 +61,10 @@ You can also look up columns: select column_name from information_schema.columns
 - club_boards: a local club's own leaderboards (club_id, title, score_label, show_on 'home'/'about'/'members'/'hidden',
   sort_by 'score'/'manual', position). club_board_entries (board_id, club_id, user_id or typed name, score number,
   score_text, note, position). Officers type these in; we don't score anything. The Society's awards are separate.
+- club_checkin_sessions: a meeting's check-in (club_id, event_id, started_by, secret = server only, rough anchor_lat/lng,
+  opened_at, closes_at, closed_at). club_checkins (session_id, club_id, user_id, near true/false/null, created_at) =
+  attendance. 10 members with week-old accounts at one meeting sets clubs.verified_at with verified_via 'checkins';
+  clubs with payouts_enabled also show Verified. Members' locations are never stored.
 - dues_payments: dues paid (amount and dates; check columns), dues_reminders.
 - spawn_logs (status, species_name, decided_at), society_certificates (kind, status; course certificates: one per user per course_id, name confirmed by the member and locked once issued), club_award_submissions.
 
