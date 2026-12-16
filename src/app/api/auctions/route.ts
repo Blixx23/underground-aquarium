@@ -189,12 +189,7 @@ export async function POST(req: Request) {
       if (no) return no;
       if (auction!.status !== "draft") return err("This auction is already live.");
       if (Date.parse(auction!.ends_at) <= Date.now()) return err("The end time has passed. Change the dates first.");
-      const { count } = await supabaseAdmin
-        .from("auction_lots")
-        .select("id", { count: "exact", head: true })
-        .eq("auction_id", auction!.id)
-        .eq("status", "open");
-      if (!count) return err("Add at least one lot before going live.");
+      // No lots needed yet: going live is what lets members list theirs before bidding opens.
       if (!(await refreshCardsReady(club.id))) return err("Your club's Stripe account isn't ready to take cards. Finish setting it up in Club HQ.");
       const { error } = await supabaseAdmin.from("auctions").update({ status: "live", updated_at: now }).eq("id", auction!.id);
       if (error) return err(error.message, 500);

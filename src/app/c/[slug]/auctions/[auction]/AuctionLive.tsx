@@ -237,6 +237,12 @@ function LotCard({
       setMsg({ ok: false, text: "Enter your max bid in dollars." });
       return;
     }
+    // Catch a slipped finger ($500 instead of $5.00) before it counts.
+    const cents = Math.round(dollars * 100);
+    const now = lot.bid_count ? lot.current_bid_cents : lot.starting_bid_cents;
+    if (cents >= 10000 || cents > Math.max(now, 100) * 5) {
+      if (!window.confirm(`Your max bid is ${money(cents)}. If someone bids against you, you could pay up to that much. Place it?`)) return;
+    }
     setBusy(true);
     setMsg(null);
     try {

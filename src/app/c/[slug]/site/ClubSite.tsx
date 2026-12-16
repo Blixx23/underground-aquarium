@@ -6,6 +6,7 @@ import ClubEvents, { type ClubEvent } from "../ClubEvents";
 import ClubFeed, { type FeedPost } from "./ClubFeed";
 import ClubBoards from "./ClubBoards";
 import ShareClub from "./ShareClub";
+import When from "../auctions/[auction]/When";
 import { loadBoards, type Board } from "@/lib/clubs/boards";
 import type { ClubFeatures, ClubViewer } from "@/lib/clubs/site";
 
@@ -393,7 +394,8 @@ export default async function ClubSite({
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-white">{a.title}</p>
                           <p className="text-xs text-ocean-400">
-                            {label} · {eventWhen(open ? a.ends_at : a.starts_at, null)}
+                            {label} · {open ? "first lot ends " : a.status === "ended" ? "ended " : "opens "}
+                            <When iso={open || a.status === "ended" ? a.ends_at : a.starts_at} />
                           </p>
                         </div>
                       </Link>

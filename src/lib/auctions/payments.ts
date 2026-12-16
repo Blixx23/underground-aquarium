@@ -25,6 +25,18 @@ export async function clubAcceptedTerms(clubId: string): Promise<{ at: string } 
  * webhook can never leave a paid lot marked unpaid.
  */
 
+/** Has the club finished Stripe's sign-up, even if Stripe is still reviewing it? */
+export async function stripeDetailsSubmitted(clubId: string): Promise<boolean> {
+  const { data: club } = await supabaseAdmin.from("clubs").select("stripe_standard_account_id").eq("id", clubId).maybeSingle();
+  const acct = club?.stripe_standard_account_id as string | null | undefined;
+  if (!acct) return false;
+  try {
+    return !!(await stripe.accounts.retrieve(acct)).details_submitted;
+  } catch {
+    return false;
+  }
+}
+
 /** Ask Stripe whether the club can take cards, and save it. Earns Verified the first time. */
 export async function refreshCardsReady(clubId: string): Promise<boolean> {
   const { data: club } = await supabaseAdmin

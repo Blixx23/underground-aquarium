@@ -21,7 +21,8 @@ import BoardsEditor from "./BoardsEditor";
 import CheckinPanel, { type CheckinHistory } from "./CheckinPanel";
 import AuctionsPanel, { type HqAuction } from "./AuctionsPanel";
 import FeedPanel from "./FeedPanel";
-import { clubAcceptedTerms, refreshCardsReady } from "@/lib/auctions/payments";
+import SetupChecklist, { type SetupStep } from "./SetupChecklist";
+import { clubAcceptedTerms, refreshCardsReady, stripeDetailsSubmitted } from "@/lib/auctions/payments";
 import { VERIFY_AT } from "@/lib/clubs/checkin";
 import { loadBoards } from "@/lib/clubs/boards";
 import { readFeatures } from "@/lib/clubs/site";
@@ -405,6 +406,8 @@ export default async function ClubAdminPage({
     const hasStripe = !!stripeRow?.stripe_standard_account_id;
     const cardsReady = hasStripe && (stripeRow?.cards_ready ? true : await refreshCardsReady(club.id));
     const terms = await clubAcceptedTerms(club.id);
+    // Finished Stripe's form but Stripe hasn't switched cards on yet: show "under review", not "finish".
+    const stripeReviewing = hasStripe && !cardsReady && (await stripeDetailsSubmitted(club.id));
     sections.push({
       key: "auctions",
       title: "Auctions",
@@ -419,6 +422,7 @@ export default async function ClubAdminPage({
           cardsReady={cardsReady}
           canConnect={canManageClub}
           termsAcceptedAt={terms?.at ?? null}
+          stripeReviewing={stripeReviewing}
         />
       ),
     });
@@ -471,6 +475,27 @@ export default async function ClubAdminPage({
 
   const hqMenu = [{ key: "members", title: "Members" }, ...sections.map((x) => ({ key: x.key, title: x.title }))];
 
+  // First steps for a new local club (test build only).
+  let setupSteps: SetupStep[] = [];
+  if (!isSociety && readFeatures(club.features).beta) {
+    const now = new Date().toISOString();
+    const [{ count: postCount }, { count: eventCount }, { count: memberCount }, { data: cardRow }] = await Promise.all([
+      supabaseAdmin.from("club_posts").select("id", { count: "exact", head: true }).eq("club_id", club.id),
+      supabaseAdmin.from("events").select("id", { count: "exact", head: true }).eq("host_club_id", club.id).gte("starts_at", now),
+      supabaseAdmin.from("club_members").select("id", { count: "exact", head: true }).eq("club_id", club.id).eq("status", "active"),
+      supabaseAdmin.from("clubs").select("cards_ready").eq("id", club.id).maybeSingle(),
+    ]);
+    const page = `/c/${slug}`;
+    setupSteps = [
+      { key: "about", label: "Say who you are", hint: "A few lines about your club, plus your logo.", href: "#hq-settings", done: !!club.description && !!club.logo_url },
+      { key: "meet", label: "Add when and where you meet", hint: "Shows on your About tab for new folks.", href: "#hq-settings", done: !!club.meeting_info },
+      { key: "event", label: "Put your next meeting on the calendar", hint: "Members can RSVP. Set it to repeat monthly.", href: `${page}?tab=events`, done: (eventCount ?? 0) > 0 },
+      { key: "post", label: "Write a welcome post", hint: "Your Home tab feed. Pin it so it stays on top.", href: page, done: (postCount ?? 0) > 0 },
+      { key: "members", label: "Invite your members", hint: "Add people who already have an account, or by email.", href: "#hq-members", done: (memberCount ?? 0) > 1 },
+      { key: "stripe", label: "Connect Stripe for auctions", hint: "Only needed to run online auctions. One 8% fee per sale.", href: "#hq-auctions", done: !!cardRow?.cards_ready },
+    ];
+  }
+
   return (
     <main className="min-h-screen pt-24 pb-28 sm:pt-28 sm:pb-20">
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
@@ -504,6 +529,8 @@ export default async function ClubAdminPage({
       </nav>
 
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
+        <SetupChecklist steps={setupSteps} />
+
         {/* Members — first and open */}
         <section id="hq-members" className="mb-10 scroll-mt-36">
           <h2 className="text-white font-medium mb-1 flex items-center gap-2">

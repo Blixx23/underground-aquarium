@@ -21,6 +21,7 @@ export default function AuctionsPanel({
   cardsReady,
   canConnect,
   termsAcceptedAt,
+  stripeReviewing,
 }: {
   clubId: string;
   clubSlug: string;
@@ -29,6 +30,7 @@ export default function AuctionsPanel({
   cardsReady: boolean;
   canConnect: boolean;
   termsAcceptedAt: string | null;
+  stripeReviewing: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -131,6 +133,20 @@ export default function AuctionsPanel({
                 </button>
               )}
             </div>
+          )}
+        </div>
+      ) : stripeReviewing ? (
+        <div className="rounded-xl border border-ocean-700/60 bg-ocean-950/40 p-4">
+          <p className="font-medium text-white">Stripe is checking your club&apos;s details</p>
+          <p className="mt-1 text-sm text-ocean-300">
+            You&apos;ve finished Stripe&apos;s form. Stripe usually switches on card payments within a few minutes, sometimes
+            a day or two. Come back here and you&apos;ll be able to start an auction. If Stripe needs anything else, it
+            emails you.
+          </p>
+          {canConnect && (
+            <button type="button" onClick={connect} disabled={connecting} className="mt-3 text-sm text-emerald-300 hover:underline disabled:opacity-50">
+              Open my Stripe setup
+            </button>
           )}
         </div>
       ) : (

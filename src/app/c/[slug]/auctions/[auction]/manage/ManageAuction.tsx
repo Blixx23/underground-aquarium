@@ -113,8 +113,8 @@ export default function ManageAuction({
           </div>
           {auction.status === "draft" && (
             <p className="mt-2 text-sm text-ocean-400">
-              Only officers can see a draft. Members can add lots once it&apos;s live, up until bidding opens. Going live early
-              gives sellers time to list.
+              Only officers can see a draft. Tap Go live to open it to your members: they can list lots right away, up
+              until bidding opens at the time you set. Go live a few days early so sellers have time to list.
             </p>
           )}
         </section>
