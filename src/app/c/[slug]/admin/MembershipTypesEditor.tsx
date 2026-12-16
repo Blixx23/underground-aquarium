@@ -86,6 +86,8 @@ function Row({
     price: type ? String(type.price_cents / 100) : "",
     period: type?.period ?? "year",
     description: type?.description ?? "",
+    household: type?.household ?? false,
+    householdMax: String(type?.household_max ?? 5),
   };
   const [f, setF] = useState(start);
   const [busy, setBusy] = useState(false);
@@ -100,9 +102,11 @@ function Row({
       description: f.description,
       priceCents: Math.round((Number(f.price.replace(/[$,\s]/g, "")) || 0) * 100),
       period: f.period,
+      household: f.household,
+      householdMax: Number(f.householdMax) || 5,
     });
     setBusy(false);
-    if (ok && !type) setF({ name: "", price: "", period: "year", description: "" });
+    if (ok && !type) setF({ name: "", price: "", period: "year", description: "", household: false, householdMax: "5" });
   }
 
   return (
@@ -150,6 +154,18 @@ function Row({
         placeholder="Who it's for (optional), like Under 18, or two adults and kids at one address"
         onChange={(e) => setF({ ...f, description: e.target.value })}
       />
+      <label className="flex flex-wrap items-center gap-2 text-sm text-ocean-300 sm:col-span-4">
+        <input type="checkbox" className="accent-emerald-500" checked={f.household} onChange={(e) => setF({ ...f, household: e.target.checked })} />
+        Covers a household (family plan): the person who pays can add people, up to
+        <input
+          className="min-h-[32px] w-14 rounded-lg border border-ocean-700/60 bg-ocean-950/60 px-2 text-white disabled:opacity-40"
+          inputMode="numeric"
+          disabled={!f.household}
+          value={f.householdMax}
+          onChange={(e) => setF({ ...f, householdMax: e.target.value })}
+        />
+        people in all
+      </label>
     </div>
   );
 }

@@ -68,7 +68,7 @@ export async function POST(request: Request) {
     // The member's row, so the webhook can advance the right person.
     const { data: me } = await supabase
       .from("club_members")
-      .select("id, tier, paid_through, status, membership_type_id")
+      .select("id, tier, paid_through, status, membership_type_id, family_primary_id")
       .eq("club_id", clubId)
       .eq("user_id", user.id)
       .maybeSingle();
@@ -88,6 +88,9 @@ export async function POST(request: Request) {
     // Lifetime is a one-time upgrade, not a renewal, so the window doesn't
     // apply, unless a lifetime payment is already on file (paid through
     // decades from now), in which case there is nothing left to buy.
+    if (me.family_primary_id) {
+      return NextResponse.json({ error: "You're on a family plan, so you're covered. The main member pays for it." }, { status: 400 });
+    }
     // The membership being paid for: the one picked, else the member's current one.
     const chosenType = ownTypes.length
       ? ownTypes.find((t) => t.id === (typeId || me.membership_type_id)) ?? null

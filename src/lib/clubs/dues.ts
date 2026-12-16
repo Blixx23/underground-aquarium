@@ -3,6 +3,7 @@ import { emailLayout, emailStats, sendEmail } from "@/lib/email";
 import { stripe } from "@/lib/stripe/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { PLATFORM_FEE_PERCENT } from "@/lib/config";
+import { syncFamily } from "./family";
 
 /**
  * Record a paid club dues checkout: the ledger row, the member's paid-through date, and the
@@ -141,6 +142,10 @@ export async function recordDuesSession(session: Stripe.Checkout.Session): Promi
       .eq("club_id", clubId)
       .eq("user_id", userId);
   }
+
+  // Everyone on the payer's family plan gets the same dates. Only for local clubs' own
+  // membership types; the Society's older family rows are left exactly as they were.
+  if (memberId && typeId) await syncFamily(memberId);
 
   // Receipt email to the payer. Through the queue, like everything else.
   if (payerEmail) {

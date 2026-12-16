@@ -82,6 +82,9 @@ You can also look up columns: select column_name from information_schema.columns
   own stripe_standard_account_id (direct charge, no fee); recorded in dues_payments the same way (src/lib/clubs/dues.ts).
 - club_membership_types: a local club's own memberships (club_id, name, description, price_cents, period 'year'/'lifetime',
   position, active). club_members.membership_type_id = the member's type. Paid on the club's own Stripe (dues checkout).
+- Family plans (local clubs): club_membership_types.household + household_max. People on a plan are club_members rows with
+  family_primary_id = the main member's row (name-only rows have no user_id). club_family_invites (primary_member_id,
+  user_id, status pending/accepted/declined/cancelled) = someone with an account who must accept first.
 - club_terms_acceptances: proof a club agreed to the Club Auction Terms (/terms/club-auctions) before connecting
   Stripe (club_id, user_id, terms 'club_auctions', version, fee_bps, accepted_at). New version = new row needed.
 - dues_payments: dues paid (amount and dates; check columns), dues_reminders.

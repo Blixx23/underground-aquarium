@@ -9,6 +9,8 @@ import ShareClub from "./ShareClub";
 import When from "../auctions/[auction]/When";
 import PayDuesButton from "../PayDuesButton";
 import PayMembership from "./PayMembership";
+import FamilyPlan from "./FamilyPlan";
+import { loadFamily, type FamilyInvite, type FamilyPerson } from "@/lib/clubs/family";
 import { loadMembershipTypes } from "@/lib/clubs/membershipTypes";
 import { formatPaidThrough, renewalState } from "@/lib/society/renewal";
 import { loadBoards, type Board } from "@/lib/clubs/boards";
@@ -212,13 +214,27 @@ export default async function ClubSite({
 
   // This member's dues standing (About tab).
   let myDues: { tier: string | null; paidThrough: string | null; typeId: string | null } | null = null;
-  if (tab === "about" && viewer.userId && viewer.isMember) {
+  let myRowId: string | null = null;
+  let familyOf: string | null = null;
+  if (tab === "about" && viewer.userId && (viewer.isMember || viewer.status === "lapsed")) {
     const { data: me } = await supabaseAdmin
       .from("club_members")
-      .select("tier, paid_through, membership_type_id")
+      .select("id, tier, paid_through, membership_type_id, family_primary_id")
       .eq("club_id", club.id)
       .eq("user_id", viewer.userId)
       .maybeSingle();
+    myRowId = (me?.id as string | undefined) ?? null;
+    if (me?.family_primary_id) {
+      const { data: main } = await supabaseAdmin
+        .from("club_members")
+        .select("user_id, display_name")
+        .eq("id", me.family_primary_id)
+        .maybeSingle();
+      const { data: who } = main?.user_id
+        ? await supabaseAdmin.from("profiles").select("full_name, username").eq("id", main.user_id).maybeSingle()
+        : { data: null };
+      familyOf = (who?.full_name || who?.username || main?.display_name || "another member") as string;
+    }
     myDues = me
       ? {
           tier: (me.tier as string | null) ?? null,
@@ -230,6 +246,10 @@ export default async function ClubSite({
   // The club's own memberships (Adult, Youth, Lifetime...), if it has set them up.
   const memberships = tab === "about" ? await loadMembershipTypes(club.id) : [];
   const duesOpen = !!club.cards_ready && (memberships.length > 0 || (club.dues_amount_cents ?? 0) > 0);
+  // The viewer's own family plan, if they pay for a household membership.
+  const myTypeRow = memberships.find((t) => t.id === myDues?.typeId);
+  let family: { people: FamilyPerson[]; invites: FamilyInvite[] } | null = null;
+  if (myRowId && !familyOf && myTypeRow?.household) family = await loadFamily(myRowId);
 
   // Names for the About and Members tabs.
   let memberPeople = new Map<string, Person>();
@@ -496,8 +516,10 @@ export default async function ClubSite({
                     : ""}
                 </p>
               )}
+              {familyOf && <FamilyPlan clubId={club.id} max={0} people={[]} invites={[]} onPlanOf={familyOf} />}
               {myDues &&
                 duesOpen &&
+                !familyOf &&
                 (() => {
                   const standing = renewalState(myDues.paidThrough);
                   const lifetime = myDues.tier === "lifetime";
@@ -505,10 +527,15 @@ export default async function ClubSite({
                   const amount = lifetime ? club.lifetime_dues_amount_cents ?? 0 : club.dues_amount_cents ?? 0;
                   if (standing === "current" || (lifetime && myDues.paidThrough && standing !== "lapsed")) {
                     return (
-                      <p className="mt-3 text-sm text-emerald-300">
-                        {myType ? `${myType.name} member. ` : ""}
-                        {lifetime ? "Lifetime member." : `You're paid through ${formatPaidThrough(myDues.paidThrough as string)}.`}
-                      </p>
+                      <>
+                        <p className="mt-3 text-sm text-emerald-300">
+                          {myType ? `${myType.name} member. ` : ""}
+                          {lifetime ? "Lifetime member." : `You're paid through ${formatPaidThrough(myDues.paidThrough as string)}.`}
+                        </p>
+                        {family && myTypeRow && (
+                          <FamilyPlan clubId={club.id} max={myTypeRow.household_max} people={family.people} invites={family.invites} />
+                        )}
+                      </>
                     );
                   }
                   return (

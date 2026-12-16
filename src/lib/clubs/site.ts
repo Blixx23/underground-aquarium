@@ -60,5 +60,7 @@ export async function getClubViewer(clubId: string, userId: string | null): Prom
 /** The new page is only shown for beta clubs, and only to admins and members. */
 export function canSeeClubSite(features: ClubFeatures, viewer: ClubViewer): boolean {
   if (!features.beta) return false;
-  return viewer.isAdmin || viewer.isMember;
+  // Lapsed members still get in, so they can see the club and renew. Members-only posts,
+  // bidding and the Members tab stay for active members.
+  return viewer.isAdmin || viewer.isMember || viewer.status === "lapsed";
 }

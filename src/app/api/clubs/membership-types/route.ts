@@ -6,7 +6,7 @@ import { MAX_MEMBERSHIP_TYPES } from "@/lib/clubs/membershipTypes";
 
 /**
  * Officers manage their club's membership types.
- *   save   { clubId, id?, name, description?, priceCents, period: "year" | "lifetime" }   (no id = new)
+ *   save   { clubId, id?, name, description?, priceCents, period: "year" | "lifetime", household?, householdMax? }
  *   toggle { id, active }      turning one off keeps it on members who already have it
  *   move   { id, dir: "up" | "down" }
  *   assign { memberId, typeId | null }   set a member's type (and their plan to match)
@@ -48,10 +48,12 @@ export async function POST(req: Request) {
       if (!Number.isFinite(price) || price < 0 || price > 1_000_000) return err("Enter a price in dollars.");
       const period = b.period === "lifetime" ? "lifetime" : "year";
       const description = String(b.description ?? "").trim().slice(0, 200) || null;
+      const household = b.household === true;
+      const householdMax = Math.min(12, Math.max(2, Math.round(Number(b.householdMax ?? 5)) || 5));
       if (b.id) {
         const { error } = await supabaseAdmin
           .from("club_membership_types")
-          .update({ name, description, price_cents: price, period })
+          .update({ name, description, price_cents: price, period, household, household_max: householdMax })
           .eq("id", String(b.id));
         if (error) return err(error.message, 500);
       } else {
@@ -63,7 +65,7 @@ export async function POST(req: Request) {
         if ((count ?? 0) >= MAX_MEMBERSHIP_TYPES) return err(`A club can offer up to ${MAX_MEMBERSHIP_TYPES} memberships.`);
         const { error } = await supabaseAdmin
           .from("club_membership_types")
-          .insert({ club_id: club.id, name, description, price_cents: price, period, position: count ?? 0 });
+          .insert({ club_id: club.id, name, description, price_cents: price, period, household, household_max: householdMax, position: count ?? 0 });
         if (error) return err(error.message, 500);
       }
       return NextResponse.json({ ok: true });
