@@ -45,6 +45,7 @@ import {
   MY_LISTINGS_ENABLED,
   POST_AD_PATH,
   SOCIETY_PATH,
+  SOCIETY_SLUG,
 } from "@/lib/config";
 
 type NavChild = {
@@ -158,7 +159,8 @@ export default function Navbar() {
       );
     }
     if (base === SOCIETY_PATH) {
-      return pathname.startsWith("/society") || pathname.startsWith("/c/");
+      // Only the Society's own club pages count; local clubs aren't "The Society".
+      return pathname.startsWith("/society") || pathname.startsWith(`/c/${SOCIETY_SLUG}`);
     }
     return pathname === base || pathname.startsWith(base + "/");
   }

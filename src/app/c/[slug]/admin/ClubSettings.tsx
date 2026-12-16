@@ -34,6 +34,7 @@ export default function ClubSettings({ club }: { club: Club }) {
   const [description, setDescription] = useState(club.description ?? "");
   const [city, setCity] = useState(club.city ?? "");
   const [state, setState] = useState(club.state ?? "");
+  const [meetingInfo, setMeetingInfo] = useState(club.meeting_info ?? "");
   const [dues, setDues] = useState(
     club.dues_amount_cents ? (club.dues_amount_cents / 100).toFixed(2) : ""
   );
@@ -105,7 +106,7 @@ export default function ClubSettings({ club }: { club: Club }) {
           contact_email: club.contact_email,
           contact_phone: club.contact_phone,
           public_url: club.public_url,
-          meeting_info: club.meeting_info,
+          meeting_info: meetingInfo.trim() || null,
           nonprofit_info: club.nonprofit_info,
         })
         .eq("id", club.id);
@@ -175,7 +176,18 @@ export default function ClubSettings({ club }: { club: Club }) {
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
+          rows={4}
+          className={inputClass}
+        />
+      </div>
+
+      <div>
+        <label className={labelClass}>Meetings</label>
+        <textarea
+          value={meetingInfo}
+          onChange={(e) => setMeetingInfo(e.target.value)}
           rows={2}
+          placeholder="Second Thursday of each month, 7 pm, at the community center"
           className={inputClass}
         />
       </div>

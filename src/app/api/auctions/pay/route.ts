@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { stripe } from "@/lib/stripe/server";
+import { ourFeeCents } from "@/lib/auctions/shared";
 
 /**
  * A winner pays for everything they won in one auction, in one card checkout on the
@@ -47,7 +48,9 @@ export async function POST(req: Request) {
   const byId = new Map((lots ?? []).map((l) => [l.id as string, l]));
   const total = due.reduce((n, d) => n + (d.price_cents as number), 0);
   const feeBps = (auction.platform_fee_bps as number) ?? 0;
-  const fee = Math.round((total * feeBps) / 10000);
+  // One fee for the club: 8% total, card processing included. Stripe takes its part from the
+  // club, so ours is what is left of the 8%.
+  const fee = ourFeeCents(total, feeBps);
 
   const origin = req.headers.get("origin") ?? new URL(req.url).origin;
   const page = `${origin}/c/${club.slug}/auctions/${auction.slug}`;
@@ -82,6 +85,8 @@ export async function POST(req: Request) {
             return ids.length <= 480 ? ids : "";
           })(),
           fee_bps: String(feeBps),
+          app_fee: String(fee),
+          total: String(total),
         },
         success_url: `${page}?paid={CHECKOUT_SESSION_ID}`,
         cancel_url: page,

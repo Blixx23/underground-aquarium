@@ -56,7 +56,9 @@ export async function confirmAuctionCheckout(sessionId: string, accountId: strin
   if (session.metadata?.kind !== "auction" || session.payment_status !== "paid") return 0;
   const lotIds = (session.metadata.lot_ids ?? "").split(",").filter(Boolean);
   const winner = session.metadata.winner_id;
-  const feeBps = Number(session.metadata.fee_bps ?? 0) || 0;
+  // Our fee for the whole checkout, shared across its lots by price.
+  const appFee = Number(session.metadata.app_fee ?? 0) || 0;
+  const total = Number(session.metadata.total ?? 0) || 0;
   if (!winner) return 0;
   const pi = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id ?? null;
 
@@ -75,7 +77,7 @@ export async function confirmAuctionCheckout(sessionId: string, accountId: strin
         paid_at: now,
         stripe_payment_intent: pi,
         checkout_session_id: session.id,
-        platform_fee_cents: Math.round(((r.price_cents as number) * feeBps) / 10000),
+        platform_fee_cents: total > 0 ? Math.round((appFee * (r.price_cents as number)) / total) : 0,
       })
       .eq("lot_id", r.lot_id);
     if (!error) n++;

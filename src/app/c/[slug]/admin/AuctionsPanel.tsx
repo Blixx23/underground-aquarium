@@ -95,9 +95,9 @@ export default function AuctionsPanel({
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
           <p className="font-medium text-white">{hasStripe ? "Finish setting up Stripe" : "Step 1: connect your club's Stripe"}</p>
           <p className="mt-1 text-sm text-ocean-300">
-            Auction money goes straight to your club, never through us. Stripe takes its normal card fee and
-            Underground Aquarium takes 8% of each sale. Your club handles any refunds from its own Stripe. Setting it up
-            takes about 10 minutes and needs your club&apos;s bank details. It also gives your club the Verified badge.
+            Auction money goes straight to your club. One simple fee: 8% of each sale, card processing included.
+            Setting it up takes about 10 minutes and needs your club&apos;s bank details. It also gives your club the
+            Verified badge.
           </p>
           {canConnect ? (
             <button

@@ -359,7 +359,7 @@ export default function MemberManager({
       setNotice(
         data.emailed
           ? "Dues request emailed."
-          : "Couldn't email — email isn't set up."
+          : "Couldn't email. Email isn't set up."
       );
     } catch (err) {
       setError(
@@ -477,7 +477,7 @@ export default function MemberManager({
                 >
                   {searching
                     ? `No members match “${query.trim()}”.`
-                    : "No members yet — add one below."}
+                    : "No members yet. Add one below."}
                 </td>
               </tr>
             ) : (

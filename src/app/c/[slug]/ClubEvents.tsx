@@ -436,8 +436,8 @@ export default function ClubEvents({
             </div>
             <p className="mt-1.5 text-xs text-ocean-500">
               {kind === "meeting"
-                ? "Simple — just the title, time, and place."
-                : "Full — adds a cover image and shows as a rich card."}
+                ? "Simple: just the title, time and place."
+                : "Full: adds a cover image and shows as a rich card."}
             </p>
           </div>
 
@@ -500,7 +500,7 @@ export default function ClubEvents({
               <input
                 value={onlineUrl}
                 onChange={(e) => setOnlineUrl(e.target.value)}
-                placeholder="Event link (e.g. Zoom or Meet URL) — optional"
+                placeholder="Event link, like a Zoom or Meet link (optional)"
                 className={inputClass}
               />
             ) : (
@@ -532,7 +532,7 @@ export default function ClubEvents({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
-              placeholder="Details (agenda, what to bring, parking…) — optional"
+              placeholder="Details: agenda, what to bring, parking (optional)"
               className={`${inputClass} resize-none`}
             />
             {kind === "event" && (
@@ -578,7 +578,7 @@ export default function ClubEvents({
           <CalendarClock className="mx-auto mb-3 h-8 w-8 text-ocean-600" />
           <p className="text-sm text-ocean-400">
             No upcoming events
-            {isOfficer ? " — add your next meeting above." : " yet."}
+            {isOfficer ? ". Add your next meeting above." : " yet."}
           </p>
         </div>
       ) : (

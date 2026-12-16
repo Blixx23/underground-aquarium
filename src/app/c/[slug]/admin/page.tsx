@@ -20,12 +20,13 @@ import AdminSections, { type AdminSection } from "./AdminSections";
 import BoardsEditor from "./BoardsEditor";
 import CheckinPanel, { type CheckinHistory } from "./CheckinPanel";
 import AuctionsPanel, { type HqAuction } from "./AuctionsPanel";
+import FeedPanel from "./FeedPanel";
 import { refreshCardsReady } from "@/lib/auctions/payments";
 import { VERIFY_AT } from "@/lib/clubs/checkin";
 import { loadBoards } from "@/lib/clubs/boards";
 import { readFeatures } from "@/lib/clubs/site";
 
-export const metadata: Metadata = { title: "Society admin" };
+export const metadata: Metadata = { title: "Club HQ" };
 
 export default async function ClubAdminPage({
   params,
@@ -284,12 +285,12 @@ export default async function ClubAdminPage({
         </p>
         {payoutStatus === "active" && (
           <p className="text-sm text-emerald-300 mt-2">
-            Connected — your club can collect dues.
+            Connected. Your club can collect dues.
           </p>
         )}
         {payoutStatus === "incomplete" && (
           <p className="text-sm text-amber-300 mt-2">
-            Setup started but not finished — pick up where you left off.
+            Setup started but not finished. Pick up where you left off.
           </p>
         )}
         {payoutStatus === "none" && (
@@ -322,6 +323,29 @@ export default async function ClubAdminPage({
         userId: m.user_id as string,
         name: (m.display_name as string | null) || nameById[m.user_id as string] || "Member",
       }));
+    // The club feed: posting rules, and posts waiting for an officer.
+    const feats = readFeatures(club.features);
+    const { count: pendingPosts } = await supabaseAdmin
+      .from("club_posts")
+      .select("id", { count: "exact", head: true })
+      .eq("club_id", club.id)
+      .eq("status", "pending");
+    sections.push({
+      key: "feed",
+      title: "Feed and posts",
+      subtitle: pendingPosts ? `${pendingPosts} waiting for your OK` : "Who can post, and post approval",
+      accent: "amber",
+      slot: (
+        <FeedPanel
+          clubId={club.id}
+          clubSlug={slug}
+          postApproval={!!feats.post_approval}
+          officersPostOnly={!!feats.officers_post_only}
+          pending={pendingPosts ?? 0}
+        />
+      ),
+    });
+
     // Meeting check-in: attendance, and the no-money road to Verified.
     const { data: sess } = await supabaseAdmin
       .from("club_checkin_sessions")
@@ -486,7 +510,7 @@ export default async function ClubAdminPage({
           <p className="text-ocean-400 mb-4 text-sm">
             Add members, set their plan, role, and status, or remove them.
             Search by name, username, email, or phone. The owner row is locked.
-            Dues are paid online — each member&apos;s row shows whether they&apos;re
+            Dues are paid online. Each member&apos;s row shows whether they&apos;re
             paid, owe, or are covered.
           </p>
           <MemberManager

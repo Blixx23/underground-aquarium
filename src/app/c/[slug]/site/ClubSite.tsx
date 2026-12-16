@@ -5,6 +5,7 @@ import Avatar from "@/components/profile/Avatar";
 import ClubEvents, { type ClubEvent } from "../ClubEvents";
 import ClubFeed, { type FeedPost } from "./ClubFeed";
 import ClubBoards from "./ClubBoards";
+import ShareClub from "./ShareClub";
 import { loadBoards, type Board } from "@/lib/clubs/boards";
 import type { ClubFeatures, ClubViewer } from "@/lib/clubs/site";
 
@@ -262,6 +263,9 @@ export default async function ClubSite({
                 )}
               </div>
             </div>
+            <div className="hidden shrink-0 items-center gap-2 sm:flex">
+              <ShareClub name={club.name} path={base} />
+            </div>
             {viewer.isOfficer && (
               <Link
                 href={`${base}/admin`}
@@ -271,14 +275,17 @@ export default async function ClubSite({
               </Link>
             )}
           </div>
-          {viewer.isOfficer && (
-            <Link
-              href={`${base}/admin`}
-              className="mt-3 flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-600 text-sm font-medium text-white transition-colors hover:bg-emerald-500 sm:hidden"
-            >
-              <Settings className="h-4 w-4" /> Club HQ
-            </Link>
-          )}
+          <div className="mt-3 flex gap-2 sm:hidden">
+            {viewer.isOfficer && (
+              <Link
+                href={`${base}/admin`}
+                className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 text-sm font-medium text-white transition-colors hover:bg-emerald-500"
+              >
+                <Settings className="h-4 w-4" /> Club HQ
+              </Link>
+            )}
+            <ShareClub name={club.name} path={base} />
+          </div>
         </header>
       </div>
 
@@ -410,6 +417,11 @@ export default async function ClubSite({
 
         {tab === "about" && (
           <div className="mt-5 space-y-5">
+            {viewer.isOfficer && (
+              <Link href={`${base}/admin#hq-settings`} className="inline-flex min-h-[40px] items-center gap-1.5 text-sm text-emerald-300 hover:underline">
+                <Settings className="h-4 w-4" /> Edit your About, meetings, dues and logo in Club HQ
+              </Link>
+            )}
             <section className={`${CARD} p-5`}>
               <h2 className="mb-2 font-display text-lg text-white">Who we are</h2>
               <p className="whitespace-pre-line text-ocean-200">
@@ -478,10 +490,16 @@ export default async function ClubSite({
               {members.map((m) => {
                 const p = memberPeople.get(m.user_id as string);
                 const name = nameOf(p, m.display_name as string | null);
+                const role =
+                  (m.officer_title as string | null) ||
+                  (m.role === "owner" ? "Organizer" : m.role === "admin" || m.role === "officer" ? "Officer" : null);
                 const inner = (
                   <>
                     <Avatar name={name} src={p?.avatar_url ?? null} size={32} />
-                    <span className="truncate text-ocean-100">{name}</span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-ocean-100">{name}</span>
+                      {role && <span className="block text-xs text-amber-200">{role}</span>}
+                    </span>
                   </>
                 );
                 return (

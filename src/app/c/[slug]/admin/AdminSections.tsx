@@ -12,12 +12,13 @@ import {
   ListOrdered,
   QrCode,
   Gavel,
+  MessageSquare,
 } from "lucide-react";
 
 type Tone = "amber" | "emerald" | "ocean" | "coral";
 
 export type AdminSection = {
-  key: "settings" | "dues" | "awards" | "boards" | "checkin" | "auctions" | "requests" | "link-badge" | "danger";
+  key: "settings" | "dues" | "awards" | "boards" | "checkin" | "auctions" | "feed" | "requests" | "link-badge" | "danger";
   title: string;
   subtitle?: string;
   badge?: { text: string; tone: Tone };
@@ -32,6 +33,7 @@ const ICONS = {
   boards: ListOrdered,
   checkin: QrCode,
   auctions: Gavel,
+  feed: MessageSquare,
   requests: Inbox,
   "link-badge": Link2,
   danger: Trash2,

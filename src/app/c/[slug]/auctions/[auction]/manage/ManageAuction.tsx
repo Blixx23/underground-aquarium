@@ -263,8 +263,8 @@ export default function ManageAuction({
         <section className={CARD}>
           <h2 className="font-display text-lg text-white">Sales by seller</h2>
           <p className="mb-3 text-sm text-ocean-400">
-            Sold lots, not counting cancelled wins. Before Underground Aquarium&apos;s 8% and Stripe&apos;s card fee, and before
-            your club&apos;s split. Settle up with sellers the way your club always does.
+            Sold lots, not counting cancelled wins, before the 8% fee and your club&apos;s split. Settle up with sellers the
+            way your club always does.
           </p>
           <ul className="space-y-1 text-sm">
             {sellerTotals.map((t) => (

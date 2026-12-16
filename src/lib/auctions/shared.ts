@@ -11,6 +11,20 @@
  */
 export const PLATFORM_FEE_BPS = 800;
 
+/**
+ * Stripe's US card fee, which Stripe takes from the club's account on every payment.
+ * Clubs see ONE fee (8% total), so ours is 8% minus this: the club's total cost stays 8%.
+ */
+export const STRIPE_PCT_BPS = 290;
+export const STRIPE_FIXED_CENTS = 30;
+
+/** Our share of a checkout so the club's total cost (Stripe + us) is the auction's fee. */
+export function ourFeeCents(totalCents: number, feeBps: number) {
+  const all = Math.round((totalCents * feeBps) / 10000);
+  const stripeCut = Math.round((totalCents * STRIPE_PCT_BPS) / 10000) + STRIPE_FIXED_CENTS;
+  return Math.max(0, all - stripeCut);
+}
+
 export type AuctionStatus = "draft" | "live" | "ended" | "cancelled";
 export type LotStatus = "open" | "sold" | "unsold" | "withdrawn";
 
