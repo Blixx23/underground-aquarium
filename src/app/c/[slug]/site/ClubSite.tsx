@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BadgeCheck, CalendarDays, Home, Info, Lock, MapPin, Settings, Sparkles, Trophy, Users } from "lucide-react";
+import { BadgeCheck, CalendarDays, Gavel, Home, Info, Lock, MapPin, Settings, Sparkles, Trophy, Users } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import Avatar from "@/components/profile/Avatar";
 import ClubEvents, { type ClubEvent } from "../ClubEvents";
@@ -30,7 +30,7 @@ export type ClubSiteClub = {
   features: ClubFeatures;
 };
 
-type Tab = "home" | "events" | "boards" | "about" | "members";
+type Tab = "home" | "events" | "auctions" | "boards" | "about" | "members";
 
 const CARD = "rounded-2xl border border-ocean-800/60 bg-ocean-900/40";
 const money = (cents: number) => `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`;
@@ -66,7 +66,7 @@ export default async function ClubSite({
 }) {
   const canSeeMembers = viewer.isMember || viewer.isOfficer;
   const tab: Tab =
-    rawTab === "events" || rawTab === "boards" || rawTab === "about" || (rawTab === "members" && canSeeMembers)
+    rawTab === "events" || rawTab === "auctions" || rawTab === "boards" || rawTab === "about" || (rawTab === "members" && canSeeMembers)
       ? (rawTab as Tab)
       : "home";
   const base = `/c/${club.slug}`;
@@ -182,6 +182,18 @@ export default async function ClubSite({
       });
   }
 
+  // Club auctions (officers also see drafts).
+  let aq = supabaseAdmin
+    .from("auctions")
+    .select("id, slug, title, status, starts_at, ends_at")
+    .eq("club_id", club.id)
+    .neq("status", "cancelled")
+    .order("starts_at", { ascending: false })
+    .limit(30);
+  if (!viewer.isOfficer) aq = aq.neq("status", "draft");
+  const { data: auctionRows } = await aq;
+  const auctions = (auctionRows ?? []) as { id: string; slug: string; title: string; status: string; starts_at: string; ends_at: string }[];
+
   // The club's own leaderboards: the ones this viewer may see, with at least one row.
   const places: Board["showOn"][] = canSeeMembers ? ["home", "about", "members"] : ["home", "about"];
   const allBoards = (await loadBoards(club.id, places)).filter((b) => b.entries.length > 0);
@@ -201,6 +213,7 @@ export default async function ClubSite({
   const tabs: { key: Tab; label: string; icon: typeof Home }[] = [
     { key: "home", label: "Home", icon: Home },
     { key: "events", label: "Events", icon: CalendarDays },
+    ...(auctions.length > 0 || viewer.isOfficer ? [{ key: "auctions" as Tab, label: "Auctions", icon: Gavel }] : []),
     ...(allBoards.length > 0 ? [{ key: "boards" as Tab, label: "Boards", icon: Trophy }] : []),
     { key: "about", label: "About", icon: Info },
     ...(canSeeMembers ? [{ key: "members" as Tab, label: "Members", icon: Users }] : []),
@@ -342,6 +355,46 @@ export default async function ClubSite({
               userId={viewer.userId}
               initialEvents={events}
             />
+          </div>
+        )}
+
+        {tab === "auctions" && (
+          <div className="mt-5 space-y-3">
+            {viewer.isOfficer && (
+              <Link
+                href={`${base}/admin#hq-auctions`}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-emerald-500/40 px-4 text-sm font-medium text-emerald-300 hover:bg-emerald-500/10"
+              >
+                <Gavel className="h-4 w-4" /> Start an auction
+              </Link>
+            )}
+            {auctions.length === 0 ? (
+              <div className={`${CARD} p-8 text-center text-ocean-400`}>No auctions yet.</div>
+            ) : (
+              <ul className="space-y-2">
+                {auctions.map((a) => {
+                  const open = a.status === "live" && Date.now() >= Date.parse(a.starts_at);
+                  const label =
+                    a.status === "draft" ? "Draft" : a.status === "ended" ? "Ended" : open ? "Bidding open" : "Opens soon";
+                  return (
+                    <li key={a.id}>
+                      <Link
+                        href={`${base}/auctions/${a.slug}`}
+                        className={`${CARD} flex min-h-[64px] items-center gap-3 px-4 py-3 hover:border-emerald-500/40`}
+                      >
+                        <Gavel className={`h-5 w-5 shrink-0 ${open ? "text-emerald-300" : "text-ocean-500"}`} />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-white">{a.title}</p>
+                          <p className="text-xs text-ocean-400">
+                            {label} · {eventWhen(open ? a.ends_at : a.starts_at, null)}
+                          </p>
+                        </div>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
         )}
 

@@ -19,6 +19,7 @@ import ClubRequests from "./ClubRequests";
 import AdminSections, { type AdminSection } from "./AdminSections";
 import BoardsEditor from "./BoardsEditor";
 import CheckinPanel, { type CheckinHistory } from "./CheckinPanel";
+import AuctionsPanel, { type HqAuction } from "./AuctionsPanel";
 import { VERIFY_AT } from "@/lib/clubs/checkin";
 import { loadBoards } from "@/lib/clubs/boards";
 import { readFeatures } from "@/lib/clubs/site";
@@ -355,6 +356,27 @@ export default async function ClubAdminPage({
           verifyAt={VERIFY_AT}
         />
       ),
+    });
+
+    const { data: aRows } = await supabaseAdmin
+      .from("auctions")
+      .select("id, slug, title, status, starts_at")
+      .eq("club_id", club.id)
+      .order("starts_at", { ascending: false })
+      .limit(20);
+    const hqAuctions: HqAuction[] = (aRows ?? []).map((a) => ({
+      id: a.id as string,
+      slug: a.slug as string,
+      title: a.title as string,
+      status: a.status as string,
+      startsAt: a.starts_at as string,
+    }));
+    sections.push({
+      key: "auctions",
+      title: "Auctions",
+      subtitle: "Online auctions your members list in and bid on",
+      accent: "emerald",
+      slot: <AuctionsPanel clubId={club.id} clubSlug={slug} auctions={hqAuctions} />,
     });
 
     sections.push({

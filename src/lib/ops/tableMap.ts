@@ -69,6 +69,12 @@ You can also look up columns: select column_name from information_schema.columns
   false if it may have closed, hidden, claimed_club_id/claimed_by/claimed_at). Pages at /clubs/<state>/<slug>
   ("Unclaimed" with a Claim button). Claiming makes a real club page. Directory is admin-only until
   CLUB_DIRECTORY_PUBLIC in src/lib/clubs/directory.ts is turned on.
+- auctions: a club's online auction (club_id, slug, title, status 'draft'/'live'/'ended'/'cancelled', starts_at, ends_at,
+  bid_increment_cents, extend_seconds, cards_enabled, platform_fee_bps = our fee saved per auction). auction_lots (public:
+  lot_number, title, species_id, seller_id, starting/current_bid_cents, bid_count, ends_at, status 'open'/'sold'/'unsold'/
+  'withdrawn'). Server only: auction_lot_leaders (who is winning + hidden max), auction_bids (every bid), auction_results
+  (winner_id, price_cents, paid_status 'unpaid'/'paid_card'/'paid_at_club'/'void'). Bids go only through the database
+  function place_auction_bid; the cron /api/cron/auction-close runs close_ended_auction_lots every minute.
 - dues_payments: dues paid (amount and dates; check columns), dues_reminders.
 - spawn_logs (status, species_name, decided_at), society_certificates (kind, status; course certificates: one per user per course_id, name confirmed by the member and locked once issued), club_award_submissions.
 
