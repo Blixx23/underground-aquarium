@@ -10,6 +10,9 @@ import When from "../auctions/[auction]/When";
 import PayDuesButton from "../PayDuesButton";
 import PayMembership from "./PayMembership";
 import FamilyPlan from "./FamilyPlan";
+import JoinClub from "./JoinClub";
+import LeaveClub from "./LeaveClub";
+import { CLUB_PAGES_PUBLIC } from "@/lib/clubs/site";
 import { loadFamily, type FamilyInvite, type FamilyPerson } from "@/lib/clubs/family";
 import { loadMembershipTypes } from "@/lib/clubs/membershipTypes";
 import { formatPaidThrough, renewalState } from "@/lib/society/renewal";
@@ -270,14 +273,23 @@ export default async function ClubSite({
     ...(canSeeMembers ? [{ key: "members" as Tab, label: "Members", icon: Users }] : []),
   ];
   const where = [club.city, club.state].filter(Boolean).join(", ");
+  const paidTypes = club.cards_ready ? (tab === "about" ? memberships : await loadMembershipTypes(club.id)) : [];
+  const memberCountNote =
+    paidTypes.some((t) => t.price_cents > 0) ? " Dues are on the About tab." : "";
 
   return (
     <main className="min-h-screen pt-24 pb-28 sm:pt-28 sm:pb-20">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        {club.features.beta && (
+        {club.features.test ? (
           <div className="mb-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-            Test version. Only admins and this club&apos;s members can see this page.
+            Pretend club for testing. Anyone with the link can see it and try joining.
           </div>
+        ) : (
+          !CLUB_PAGES_PUBLIC && (
+            <div className="mb-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+              Test version. Only admins and this club&apos;s members can see this page.
+            </div>
+          )
         )}
 
         {/* Header */}
@@ -325,6 +337,24 @@ export default async function ClubSite({
               </Link>
             )}
           </div>
+          {!viewer.isMember && (
+            <div className="mt-4 border-t border-ocean-800/60 pt-4">
+              <JoinClub
+                clubId={club.id}
+                clubName={club.name}
+                state={viewer.status === "pending" ? "pending" : viewer.status === "lapsed" ? "lapsed" : "none"}
+                signedIn={!!viewer.userId}
+                loginHref={`/login?next=${encodeURIComponent(base)}`}
+                needsOk={!!club.features.join_approval}
+              />
+              {viewer.status !== "pending" && (
+                <p className="mt-2 text-xs text-ocean-400">
+                  Members see members-only posts, bid in club auctions and check in at meetings.
+                  {memberCountNote}
+                </p>
+              )}
+            </div>
+          )}
           <div className="mt-3 flex gap-2 sm:hidden">
             {viewer.isOfficer && (
               <Link
@@ -586,6 +616,7 @@ export default async function ClubSite({
                 everything. Bring questions, and bring a bag if there&apos;s a swap or auction.
               </p>
             </section>
+            {viewer.isMember && viewer.role !== "owner" && <LeaveClub clubId={club.id} clubName={club.name} />}
           </div>
         )}
 

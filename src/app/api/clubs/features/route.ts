@@ -7,7 +7,7 @@ import { getClubViewer, readFeatures } from "@/lib/clubs/site";
  * Officers switch the club's feed rules. Only these keys can be changed here; the test
  * and beta switches stay with admins.  Body: { clubId, post_approval?, officers_post_only? }
  */
-const ALLOWED = ["post_approval", "officers_post_only"] as const;
+const ALLOWED = ["post_approval", "officers_post_only", "join_approval"] as const;
 
 export async function POST(req: Request) {
   const supabase = await createClient();

@@ -14,7 +14,7 @@ import LeaveClubButton from "./LeaveClubButton";
 import JoinClubForm from "./JoinClubForm";
 import MemberSelfEdit from "./MemberSelfEdit";
 import ClubSite, { type ClubSiteClub } from "./site/ClubSite";
-import { canSeeClubSite, getClubViewer, readFeatures } from "@/lib/clubs/site";
+import { CLUB_PAGES_PUBLIC, canSeeClubSite, getClubViewer, readFeatures } from "@/lib/clubs/site";
 import { confirmClubDuesCheckout } from "@/lib/clubs/dues";
 import {
   RENEWAL_WINDOW_DAYS,
@@ -37,8 +37,19 @@ const SOCIETY_META: Metadata = {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   if (slug === SOCIETY_SLUG) return SOCIETY_META;
-  const { data } = await supabaseAdmin.from("clubs").select("name").eq("slug", slug).maybeSingle();
-  return { title: data?.name ?? "Club", robots: { index: false, follow: false } };
+  const { data } = await supabaseAdmin.from("clubs").select("name, city, state, features").eq("slug", slug).maybeSingle();
+  const f = readFeatures(data?.features);
+  const listed = CLUB_PAGES_PUBLIC && !!f.beta && !f.test;
+  const where = [data?.city, data?.state].filter(Boolean).join(", ");
+  return {
+    title: data?.name ?? "Club",
+    ...(listed
+      ? {
+          description: `${data?.name} is an aquarium club${where ? ` in ${where}` : ""}. News, meetings, auctions and members on Underground Aquarium.`,
+          alternates: { canonical: `/c/${slug}` },
+        }
+      : { robots: { index: false, follow: false } }),
+  };
 }
 
 const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;

@@ -378,8 +378,8 @@ export default async function ClubAdminPage({
       .eq("status", "pending");
     sections.push({
       key: "feed",
-      title: "Feed and posts",
-      subtitle: pendingPosts ? `${pendingPosts} waiting for your OK` : "Who can post, and post approval",
+      title: "Joining and posts",
+      subtitle: pendingPosts ? `${pendingPosts} posts waiting for your OK` : "Who can join and post, and approvals",
       accent: "amber",
       slot: (
         <FeedPanel
@@ -387,6 +387,7 @@ export default async function ClubAdminPage({
           clubSlug={slug}
           postApproval={!!feats.post_approval}
           officersPostOnly={!!feats.officers_post_only}
+          joinApproval={!!feats.join_approval}
           pending={pendingPosts ?? 0}
         />
       ),

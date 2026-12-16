@@ -3,6 +3,7 @@ import { supabasePublic } from "@/lib/supabase/public";
 import { SOCIETY_PATH } from "@/lib/config";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { CLUB_DIRECTORY_PUBLIC, CLUBS_BASE, clubsStatePath, knownClubPath } from "@/lib/clubs/directory";
+import { CLUB_PAGES_PUBLIC } from "@/lib/clubs/site";
 import { cityPath, getPlaceStores, groupCities, milesBetween } from "@/lib/stores/places";
 import { TANK_SIZES } from "@/lib/tankBuilder/sizes";
 import { cityWorthIndexing, storeIsStub } from "@/lib/stores/thin";
@@ -334,7 +335,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // The Society's own join page, which is a sales page and should rank.
   // Clubs in the hidden test build (and test clubs) stay out until we go public.
   for (const c of clubs) {
-    if (c.features?.beta || c.features?.test) continue;
+    // Test clubs never; club pages in the hidden build only once they go public.
+    if (c.features?.test || (c.features?.beta && !CLUB_PAGES_PUBLIC)) continue;
     out.push(entry(`/c/${c.slug}`, 0.7, "weekly"));
   }
 

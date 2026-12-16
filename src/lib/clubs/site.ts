@@ -6,6 +6,13 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
  * Everyone else is sent to /society exactly like before, so the page doesn't exist for them.
  */
 
+/**
+ * The one switch for going public. While false, club pages are only for admins, a club's own
+ * members (and lapsed ones, to renew), and anyone on the pretend test club (so a second account
+ * can try joining). Flip to true when Chris says the club pages go public.
+ */
+export const CLUB_PAGES_PUBLIC = false;
+
 export type ClubFeatures = {
   beta?: boolean;
   test?: boolean;
@@ -13,6 +20,8 @@ export type ClubFeatures = {
   post_approval?: boolean;
   /** Only officers can start posts (members can still comment). */
   officers_post_only?: boolean;
+  /** New members wait for an officer's OK before they're in. */
+  join_approval?: boolean;
 };
 
 export type ClubRole = "owner" | "admin" | "officer" | "member" | null;
@@ -60,7 +69,8 @@ export async function getClubViewer(clubId: string, userId: string | null): Prom
 /** The new page is only shown for beta clubs, and only to admins and members. */
 export function canSeeClubSite(features: ClubFeatures, viewer: ClubViewer): boolean {
   if (!features.beta) return false;
+  if (CLUB_PAGES_PUBLIC || features.test) return true;
   // Lapsed members still get in, so they can see the club and renew. Members-only posts,
   // bidding and the Members tab stay for active members.
-  return viewer.isAdmin || viewer.isMember || viewer.status === "lapsed";
+  return viewer.isAdmin || viewer.isMember || viewer.status === "lapsed" || viewer.status === "pending";
 }
