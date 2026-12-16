@@ -30,7 +30,7 @@ export default async function ManageAuctionPage({ params }: { params: Promise<{ 
       .select("id, lot_number, title, seller_id, bid_count, current_bid_cents, starting_bid_cents, status")
       .eq("auction_id", auction.id)
       .order("lot_number"),
-    supabaseAdmin.from("auction_results").select("lot_id, winner_id, price_cents, paid_status").eq("auction_id", auction.id),
+    supabaseAdmin.from("auction_results").select("lot_id, winner_id, price_cents, paid_status, pay_by").eq("auction_id", auction.id),
   ]);
   const ids = new Set<string>();
   for (const l of lots ?? []) if (l.seller_id) ids.add(l.seller_id as string);
@@ -56,6 +56,7 @@ export default async function ManageAuctionPage({ params }: { params: Promise<{ 
       status: l.status as ManageLot["status"],
       winner: r?.winner_id ? name(r.winner_id as string) : null,
       paid: (r?.paid_status as ManageLot["paid"]) ?? null,
+      payBy: (r?.pay_by as string | null) ?? null,
     };
   });
 

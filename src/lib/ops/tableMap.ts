@@ -75,6 +75,10 @@ You can also look up columns: select column_name from information_schema.columns
   'withdrawn'). Server only: auction_lot_leaders (who is winning + hidden max), auction_bids (every bid), auction_results
   (winner_id, price_cents, paid_status 'unpaid'/'paid_card'/'paid_at_club'/'void'). Bids go only through the database
   function place_auction_bid; the cron /api/cron/auction-close runs close_ended_auction_lots every minute.
+  Online auctions are card only: clubs.stripe_standard_account_id (the club's own Stripe, Standard) and clubs.cards_ready
+  must be set to make one. Winners pay on the auction page (direct charge to the club, our 8% as Stripe's application
+  fee); auction_results.pay_by = 48 hours after close, then the cron voids it. checkout_session_id = the paying checkout.
+  Club dues still use the older clubs.stripe_account_id (Express) and are unchanged.
 - dues_payments: dues paid (amount and dates; check columns), dues_reminders.
 - spawn_logs (status, species_name, decided_at), society_certificates (kind, status; course certificates: one per user per course_id, name confirmed by the member and locked once issued), club_award_submissions.
 

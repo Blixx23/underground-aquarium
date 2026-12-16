@@ -6,6 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { PLATFORM_FEE_PERCENT } from "@/lib/config";
 import { SUPPORT_EMAIL } from "@/lib/email/provider";
 import { PRINT_EDITIONS, formatDollars, type PrintEdition } from "@/lib/certificates/prints";
+import { confirmAuctionCheckout, refreshCardsReady } from "@/lib/auctions/payments";
 
 type ShippingDetails = {
   name?: string | null;
@@ -65,6 +66,14 @@ export async function POST(request: Request) {
       console.error("Failed to update club payouts_enabled:", clubErr.message);
     }
 
+    // A club's own auction account (Standard): can it take cards now?
+    const { data: auctionClub } = await supabaseAdmin
+      .from("clubs")
+      .select("id")
+      .eq("stripe_standard_account_id", account.id)
+      .maybeSingle();
+    if (auctionClub) await refreshCardsReady(auctionClub.id as string);
+
     console.log(`Account ${account.id} payouts_enabled -> ${enabled}`);
     return NextResponse.json({ received: true });
   }
@@ -86,6 +95,12 @@ export async function POST(request: Request) {
 
   if (event.type === "checkout.session.completed") {
     const session = event.data.object as Stripe.Checkout.Session;
+
+    // --- Club auction winnings (paid on the club's own account) ---
+    if (session.metadata?.kind === "auction") {
+      if (event.account) await confirmAuctionCheckout(session.id, event.account);
+      return NextResponse.json({ received: true });
+    }
 
     // --- Club membership dues ---
     if (session.metadata?.type === "club_dues") {

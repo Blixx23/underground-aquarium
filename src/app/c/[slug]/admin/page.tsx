@@ -20,6 +20,7 @@ import AdminSections, { type AdminSection } from "./AdminSections";
 import BoardsEditor from "./BoardsEditor";
 import CheckinPanel, { type CheckinHistory } from "./CheckinPanel";
 import AuctionsPanel, { type HqAuction } from "./AuctionsPanel";
+import { refreshCardsReady } from "@/lib/auctions/payments";
 import { VERIFY_AT } from "@/lib/clubs/checkin";
 import { loadBoards } from "@/lib/clubs/boards";
 import { readFeatures } from "@/lib/clubs/site";
@@ -371,12 +372,29 @@ export default async function ClubAdminPage({
       status: a.status as string,
       startsAt: a.starts_at as string,
     }));
+    // The club's own Stripe for card-only auctions. Ask Stripe again until it's ready.
+    const { data: stripeRow } = await supabaseAdmin
+      .from("clubs")
+      .select("stripe_standard_account_id, cards_ready")
+      .eq("id", club.id)
+      .maybeSingle();
+    const hasStripe = !!stripeRow?.stripe_standard_account_id;
+    const cardsReady = hasStripe && (stripeRow?.cards_ready ? true : await refreshCardsReady(club.id));
     sections.push({
       key: "auctions",
       title: "Auctions",
       subtitle: "Online auctions your members list in and bid on",
       accent: "emerald",
-      slot: <AuctionsPanel clubId={club.id} clubSlug={slug} auctions={hqAuctions} />,
+      slot: (
+        <AuctionsPanel
+          clubId={club.id}
+          clubSlug={slug}
+          auctions={hqAuctions}
+          hasStripe={hasStripe}
+          cardsReady={cardsReady}
+          canConnect={canManageClub}
+        />
+      ),
     });
 
     sections.push({

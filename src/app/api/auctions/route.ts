@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { limit } from "@/lib/rateLimit";
 import { canSeeClubSite, getClubViewer, readFeatures } from "@/lib/clubs/site";
 import { PLATFORM_FEE_BPS, slugify } from "@/lib/auctions/core";
+import { refreshCardsReady } from "@/lib/auctions/payments";
 
 /**
  * Running a club auction (everything but bidding, which has its own route).
@@ -13,7 +14,7 @@ import { PLATFORM_FEE_BPS, slugify } from "@/lib/auctions/core";
  *   cancel        officer  { auctionId }                         (no bids yet)
  *   add_lot       member   { auctionId, title, description?, quantity?, startingBidCents?, photos?, speciesId? }
  *   withdraw_lot  seller or officer { lotId }                    (no bids yet)
- *   mark_paid     officer  { lotId, paid: "paid_at_club" | "unpaid" | "void" }
+ *   mark_paid     officer  { lotId, paid: "unpaid" | "void" }   (card payments mark themselves paid)
  */
 
 const MAX_LOTS_PER_SELLER = 40;
@@ -118,6 +119,10 @@ export async function POST(req: Request) {
     case "create": {
       const no = officerOnly();
       if (no) return no;
+      // Online auctions are card only, paid straight to the club's own Stripe.
+      if (!(await refreshCardsReady(club.id))) {
+        return err("Connect your club's Stripe account first. Auctions are paid by card, straight to your club.");
+      }
       const title = clean(b.title, 120);
       if (!title) return err("Give the auction a name.");
       const d = dates(b);
@@ -136,6 +141,7 @@ export async function POST(req: Request) {
           ends_at: d.ends,
           bid_increment_cents: Number.isFinite(inc) ? Math.min(10000, Math.max(25, inc)) : 100,
           platform_fee_bps: PLATFORM_FEE_BPS,
+          cards_enabled: true,
           created_by: user.id,
         })
         .select("id, slug")
@@ -186,6 +192,7 @@ export async function POST(req: Request) {
         .eq("auction_id", auction!.id)
         .eq("status", "open");
       if (!count) return err("Add at least one lot before going live.");
+      if (!(await refreshCardsReady(club.id))) return err("Your club's Stripe account isn't ready to take cards. Finish setting it up in Club HQ.");
       const { error } = await supabaseAdmin.from("auctions").update({ status: "live", updated_at: now }).eq("id", auction!.id);
       if (error) return err(error.message, 500);
       return NextResponse.json({ ok: true });
@@ -273,11 +280,18 @@ export async function POST(req: Request) {
     case "mark_paid": {
       const no = officerOnly();
       if (no) return no;
-      const paid = ["paid_at_club", "unpaid", "void"].includes(b.paid ?? "") ? b.paid : null;
-      if (!paid) return err("Pick paid at the club, unpaid or void.");
+      const paid = ["unpaid", "void"].includes(b.paid ?? "") ? b.paid : null;
+      if (!paid) return err("Pick unpaid or void.");
+      const { data: cur } = await supabaseAdmin.from("auction_results").select("paid_status").eq("lot_id", lot!.id).maybeSingle();
+      if (cur?.paid_status === "paid_card") return err("This lot was paid by card. Refunds are done from your club's Stripe.");
       const { error } = await supabaseAdmin
         .from("auction_results")
-        .update({ paid_status: paid, paid_at: paid === "paid_at_club" ? now : null })
+        .update({
+          paid_status: paid,
+          paid_at: null,
+          // Un-voiding gives the winner another 48 hours.
+          ...(paid === "unpaid" ? { pay_by: new Date(Date.now() + 48 * 3600 * 1000).toISOString() } : {}),
+        })
         .eq("lot_id", lot!.id);
       if (error) return err(error.message, 500);
       return NextResponse.json({ ok: true });

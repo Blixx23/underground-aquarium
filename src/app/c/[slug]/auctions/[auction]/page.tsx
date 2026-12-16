@@ -9,14 +9,21 @@ import { auctionPhase, loadAuction, loadLots, money, myLeads } from "@/lib/aucti
 import AuctionLive from "./AuctionLive";
 import AddLot from "./AddLot";
 import When from "./When";
+import PayBanner from "./PayBanner";
+import { confirmAuctionCheckout } from "@/lib/auctions/payments";
 
-type P = { params: Promise<{ slug: string; auction: string }> };
+type P = { params: Promise<{ slug: string; auction: string }>; searchParams: Promise<{ paid?: string }> };
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-export default async function AuctionPage({ params }: P) {
+export default async function AuctionPage({ params, searchParams }: P) {
   const { slug, auction: auctionSlug } = await params;
-  const { data: club } = await supabaseAdmin.from("clubs").select("id, name, slug, features").eq("slug", slug).maybeSingle();
+  const { paid: paidSession } = await searchParams;
+  const { data: club } = await supabaseAdmin
+    .from("clubs")
+    .select("id, name, slug, features, stripe_standard_account_id")
+    .eq("slug", slug)
+    .maybeSingle();
   if (!club) notFound();
   const supabase = await createClient();
   const {
@@ -29,11 +36,34 @@ export default async function AuctionPage({ params }: P) {
   const auction = await loadAuction(club.id, auctionSlug);
   if (!auction || (auction.status === "draft" && !viewer.isOfficer)) notFound();
 
+  // Back from Stripe: confirm with Stripe straight away, so the page shows it paid.
+  let justPaid = false;
+  if (paidSession && club.stripe_standard_account_id) {
+    justPaid = (await confirmAuctionCheckout(paidSession, club.stripe_standard_account_id as string)) > 0;
+  }
+
   const lots = await loadLots(auction.id);
+  // What this member won here.
+  const { data: wins } = viewer.userId
+    ? await supabaseAdmin
+        .from("auction_results")
+        .select("price_cents, paid_status, pay_by")
+        .eq("auction_id", auction.id)
+        .eq("winner_id", viewer.userId)
+    : { data: [] as { price_cents: number; paid_status: string; pay_by: string | null }[] };
+  const owedRows = (wins ?? []).filter((w) => w.paid_status === "unpaid");
+  const paidRows = (wins ?? []).filter((w) => w.paid_status === "paid_card");
+  const sum = (rows: { price_cents: number }[]) => rows.reduce((n, r) => n + (r.price_cents as number), 0);
+  const dueBy = owedRows.map((w) => w.pay_by as string | null).filter(Boolean).sort()[0] ?? null;
   const mine = await myLeads(
     lots.map((l) => l.id),
     viewer.userId
   );
+  // Lots this member has bid on (to show "outbid" on the ones they're no longer winning).
+  const { data: myBidRows } = viewer.userId
+    ? await supabaseAdmin.from("auction_bids").select("lot_id").eq("auction_id", auction.id).eq("bidder_id", viewer.userId)
+    : { data: [] as { lot_id: string }[] };
+  const bidOn = Array.from(new Set((myBidRows ?? []).map((b) => b.lot_id as string)));
   const speciesIds = Array.from(new Set(lots.map((l) => l.species_id).filter(Boolean))) as string[];
   const { data: sp } = speciesIds.length
     ? await supabaseAdmin.from("species").select("id, common_name, slug").in("id", speciesIds)
@@ -80,7 +110,7 @@ export default async function AuctionPage({ params }: P) {
             <p className="text-xs text-ocean-400">
               Bids go up by {money(auction.bid_increment_cents)}. Lots end one after another, and a bid in the last{" "}
               {Math.round(auction.extend_seconds / 60)} minutes adds {Math.round(auction.extend_seconds / 60)} more.
-              Pay {auction.cards_enabled ? "by card or " : ""}at the club.
+              Winners pay by card on this page within 48 hours, straight to the club.
             </p>
           </div>
           {auction.description && <p className="mt-3 whitespace-pre-line text-ocean-200">{auction.description}</p>}
@@ -91,6 +121,18 @@ export default async function AuctionPage({ params }: P) {
             </details>
           )}
         </header>
+
+        {(owedRows.length > 0 || paidRows.length > 0) && (
+          <div className="mt-5">
+            <PayBanner
+              auctionId={auction.id}
+              owed={{ count: owedRows.length, total: sum(owedRows) }}
+              paid={{ count: paidRows.length, total: sum(paidRows) }}
+              dueBy={dueBy}
+              justPaid={justPaid || (!!paidSession && paidRows.length > 0)}
+            />
+          </div>
+        )}
 
         {acceptingLots && viewer.isMember && (
           <div className="mt-5">
@@ -110,6 +152,7 @@ export default async function AuctionPage({ params }: P) {
             signedIn={!!viewer.userId}
             userId={viewer.userId}
             myMax={mine}
+            bidOn={bidOn}
             speciesNames={speciesNames}
           />
         </div>

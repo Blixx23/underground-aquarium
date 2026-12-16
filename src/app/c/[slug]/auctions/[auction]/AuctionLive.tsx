@@ -24,6 +24,8 @@ type Props = {
   userId: string | null;
   /** Lots this viewer is winning, with their max. */
   myMax: Record<string, number>;
+  /** Lots this viewer has bid on at some point. */
+  bidOn: string[];
   speciesNames: Record<string, { name: string; slug: string }>;
 };
 
@@ -54,6 +56,8 @@ export default function AuctionLive(p: Props) {
   const supabase = useMemo(() => createClient(), []);
   const [lots, setLots] = useState<Lot[]>(p.initialLots);
   const [myMax, setMyMax] = useState<Record<string, number>>(p.myMax);
+  const [bidOn, setBidOn] = useState<Set<string>>(() => new Set(p.bidOn));
+  const [filter, setFilter] = useState<"all" | "mine" | "selling" | "open">("all");
   const now = useClock(p.serverNow);
 
   const refetch = useCallback(async () => {
@@ -113,9 +117,45 @@ export default function AuctionLive(p: Props) {
     );
   }
 
+  const shown = lots.filter((l) =>
+    filter === "mine"
+      ? bidOn.has(l.id) || l.id in myMax
+      : filter === "selling"
+        ? l.seller_id === p.userId
+        : filter === "open"
+          ? l.status === "open" && Date.parse(l.ends_at) > now
+          : true
+  );
+  const chips: { key: typeof filter; label: string; show: boolean }[] = [
+    { key: "all", label: `All lots (${lots.length})`, show: true },
+    { key: "open", label: "Still open", show: true },
+    { key: "mine", label: "My bids", show: !!p.userId },
+    { key: "selling", label: "My lots", show: lots.some((l) => l.seller_id === p.userId) },
+  ];
+
   return (
+    <div className="space-y-4">
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {chips
+          .filter((c) => c.show)
+          .map((c) => (
+            <button
+              key={c.key}
+              type="button"
+              onClick={() => setFilter(c.key)}
+              className={`min-h-[36px] shrink-0 rounded-full border px-3.5 text-sm transition-colors ${
+                filter === c.key ? "border-emerald-500/60 bg-emerald-500/10 text-white" : "border-ocean-700/60 text-ocean-300 hover:text-white"
+              }`}
+            >
+              {c.label}
+            </button>
+          ))}
+      </div>
+      {shown.length === 0 && (
+        <p className="rounded-2xl border border-ocean-800/60 bg-ocean-900/40 p-6 text-center text-ocean-400">Nothing here.</p>
+      )}
     <ul className="grid gap-4 sm:grid-cols-2">
-      {lots.map((l) => (
+      {shown.map((l) => (
         <LotCard
           key={l.id}
           lot={l}
@@ -126,15 +166,17 @@ export default function AuctionLive(p: Props) {
           signedIn={p.signedIn}
           isSeller={!!p.userId && l.seller_id === p.userId}
           myMax={myMax[l.id] ?? null}
+          outbid={bidOn.has(l.id) && !(l.id in myMax)}
           species={l.species_id ? p.speciesNames[l.species_id] ?? null : null}
-          onResult={(lead, max) =>
+          onResult={(lead, max) => {
+            setBidOn((s) => new Set(s).add(l.id));
             setMyMax((m) => {
               const copy = { ...m };
               if (lead) copy[l.id] = max;
               else delete copy[l.id];
               return copy;
-            })
-          }
+            });
+          }}
           onPrice={(price, endsAt) =>
             setLots((prev) =>
               prev.map((x) =>
@@ -147,6 +189,7 @@ export default function AuctionLive(p: Props) {
         />
       ))}
     </ul>
+    </div>
   );
 }
 
@@ -159,6 +202,7 @@ function LotCard({
   signedIn,
   isSeller,
   myMax,
+  outbid,
   species,
   onResult,
   onPrice,
@@ -171,6 +215,7 @@ function LotCard({
   signedIn: boolean;
   isSeller: boolean;
   myMax: number | null;
+  outbid: boolean;
   species: { name: string; slug: string } | null;
   onResult: (leading: boolean, max: number) => void;
   onPrice: (price: number, endsAt?: string) => void;
@@ -179,6 +224,7 @@ function LotCard({
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [photo, setPhoto] = useState(0);
   const msLeft = Date.parse(lot.ends_at) - now;
   const closed = lot.status !== "open" || msLeft <= 0;
   const winning = myMax !== null;
@@ -223,9 +269,23 @@ function LotCard({
         winning && !closed ? "border-emerald-500/50" : "border-ocean-800/60"
       }`}
     >
-      {lot.photos[0] ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={lot.photos[0]} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+      {lot.photos.length > 0 ? (
+        <button
+          type="button"
+          onClick={() => setPhoto((i) => (i + 1) % lot.photos.length)}
+          className="relative block w-full"
+          aria-label={lot.photos.length > 1 ? "Next photo" : "Photo"}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={lot.photos.at(photo) ?? lot.photos[0]} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+          {lot.photos.length > 1 && (
+            <span className="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/50 px-2 py-1">
+              {lot.photos.map((_, i) => (
+                <span key={i} className={`h-1.5 w-1.5 rounded-full ${i === photo ? "bg-white" : "bg-white/40"}`} />
+              ))}
+            </span>
+          )}
+        </button>
       ) : (
         <div className="flex aspect-[4/3] w-full items-center justify-center bg-ocean-950/60 text-ocean-600">
           <Gavel className="h-10 w-10" />
@@ -265,6 +325,9 @@ function LotCard({
           <p className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-2.5 py-1 text-sm text-emerald-300">
             <Trophy className="h-4 w-4" /> You&apos;re winning (your max {money(myMax!)})
           </p>
+        )}
+        {outbid && !closed && (
+          <p className="rounded-lg bg-coral-500/10 px-2.5 py-1 text-sm text-coral-300">You&apos;ve been outbid. Bid again to win it.</p>
         )}
         {winning && closed && lot.status === "sold" && (
           <p className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-2.5 py-1 text-sm text-emerald-300">

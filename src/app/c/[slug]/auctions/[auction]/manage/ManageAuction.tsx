@@ -15,6 +15,7 @@ export type ManageLot = {
   status: "open" | "sold" | "unsold" | "withdrawn";
   winner: string | null;
   paid: "unpaid" | "paid_card" | "paid_at_club" | "void" | null;
+  payBy: string | null;
 };
 export type SellerTotal = { seller: string; sold: number; total: number };
 
@@ -205,7 +206,15 @@ export default function ManageAuction({
       {results.length > 0 && (
         <section className={CARD}>
           <h2 className="font-display text-lg text-white">Winners and payment</h2>
-          <p className="mb-3 text-sm text-ocean-400">Mark each lot as it&apos;s paid at the club. Void a lot if the winner backs out.</p>
+          <p className="mb-3 text-sm text-ocean-400">
+            Winners pay by card on the auction page within 48 hours, straight to your club&apos;s Stripe. Lots mark
+            themselves paid. Unpaid wins cancel themselves after 48 hours, or void one sooner if the winner backs out.
+            Refunds are done from your club&apos;s Stripe.
+          </p>
+          <p className="mb-3 text-sm text-ocean-300">
+            Paid: {money(results.filter((l) => l.paid === "paid_card").reduce((n, l) => n + l.price, 0))} ·
+            Waiting: {money(results.filter((l) => l.paid === "unpaid").reduce((n, l) => n + l.price, 0))}
+          </p>
           <ul className="divide-y divide-ocean-800/60">
             {results.map((l) => (
               <li key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 text-sm">
@@ -213,19 +222,36 @@ export default function ManageAuction({
                 <span className="min-w-0 flex-1 truncate text-white">{l.title}</span>
                 <span className="text-ocean-200">{l.winner ?? "Member"}</span>
                 <span className="w-20 text-right font-medium text-white">{money(l.price)}</span>
-                {l.paid === "paid_card" ? (
-                  <span className="rounded-lg bg-emerald-500/10 px-2 py-1 text-xs text-emerald-300">Paid by card</span>
+                {l.paid === "paid_card" || l.paid === "paid_at_club" ? (
+                  <span className="rounded-lg bg-emerald-500/10 px-2 py-1 text-xs text-emerald-300">Paid</span>
+                ) : l.paid === "void" ? (
+                  <span className="flex items-center gap-2">
+                    <span className="rounded-lg bg-coral-500/10 px-2 py-1 text-xs text-coral-300">Cancelled</span>
+                    <button
+                      type="button"
+                      disabled={!!busy}
+                      onClick={() => run(`p-${l.id}`, { action: "mark_paid", lotId: l.id, paid: "unpaid" })}
+                      className="text-xs text-ocean-300 hover:underline"
+                    >
+                      Give 48 more hours
+                    </button>
+                  </span>
                 ) : (
-                  <select
-                    value={l.paid ?? "unpaid"}
-                    disabled={!!busy}
-                    onChange={(e) => run(`p-${l.id}`, { action: "mark_paid", lotId: l.id, paid: e.target.value })}
-                    className="min-h-[36px] rounded-lg border border-ocean-700/60 bg-ocean-950 px-2 text-xs text-white"
-                  >
-                    <option value="unpaid">Not paid yet</option>
-                    <option value="paid_at_club">Paid at the club</option>
-                    <option value="void">Void</option>
-                  </select>
+                  <span className="flex items-center gap-2">
+                    <span className="rounded-lg bg-amber-500/10 px-2 py-1 text-xs text-amber-200">
+                      Waiting{l.payBy ? ` (due ${new Date(l.payBy).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric" })})` : ""}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={!!busy}
+                      onClick={() => {
+                        if (window.confirm(`Cancel ${l.winner ?? "this member"}'s win on lot ${l.number}?`)) run(`p-${l.id}`, { action: "mark_paid", lotId: l.id, paid: "void" });
+                      }}
+                      className="text-xs text-coral-400 hover:underline"
+                    >
+                      Cancel win
+                    </button>
+                  </span>
                 )}
               </li>
             ))}
@@ -236,7 +262,10 @@ export default function ManageAuction({
       {sellerTotals.length > 0 && (
         <section className={CARD}>
           <h2 className="font-display text-lg text-white">Sales by seller</h2>
-          <p className="mb-3 text-sm text-ocean-400">Before your club&apos;s split. Settle up with sellers the way your club always does.</p>
+          <p className="mb-3 text-sm text-ocean-400">
+            Sold lots, not counting cancelled wins. Before Underground Aquarium&apos;s 8% and Stripe&apos;s card fee, and before
+            your club&apos;s split. Settle up with sellers the way your club always does.
+          </p>
           <ul className="space-y-1 text-sm">
             {sellerTotals.map((t) => (
               <li key={t.seller} className="flex justify-between rounded-lg bg-ocean-950/40 px-3 py-1.5">

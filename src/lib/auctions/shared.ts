@@ -5,11 +5,11 @@
  */
 
 /**
- * Underground Aquarium's fee on card sales, in basis points (100 = 1%). Saved onto each
- * auction when it's made, so changing it never touches past auctions. Card payments aren't
- * switched on yet, so nothing is charged until they are.
+ * Underground Aquarium's fee on online auction sales, in basis points (800 = 8%), taken from
+ * the club's card payments as Stripe's application fee. Saved onto each auction when it's
+ * made, so changing it never touches past auctions.
  */
-export const PLATFORM_FEE_BPS = 0;
+export const PLATFORM_FEE_BPS = 800;
 
 export type AuctionStatus = "draft" | "live" | "ended" | "cancelled";
 export type LotStatus = "open" | "sold" | "unsold" | "withdrawn";
