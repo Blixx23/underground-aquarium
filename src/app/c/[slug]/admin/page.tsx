@@ -21,7 +21,7 @@ import BoardsEditor from "./BoardsEditor";
 import CheckinPanel, { type CheckinHistory } from "./CheckinPanel";
 import AuctionsPanel, { type HqAuction } from "./AuctionsPanel";
 import FeedPanel from "./FeedPanel";
-import { refreshCardsReady } from "@/lib/auctions/payments";
+import { clubAcceptedTerms, refreshCardsReady } from "@/lib/auctions/payments";
 import { VERIFY_AT } from "@/lib/clubs/checkin";
 import { loadBoards } from "@/lib/clubs/boards";
 import { readFeatures } from "@/lib/clubs/site";
@@ -404,6 +404,7 @@ export default async function ClubAdminPage({
       .maybeSingle();
     const hasStripe = !!stripeRow?.stripe_standard_account_id;
     const cardsReady = hasStripe && (stripeRow?.cards_ready ? true : await refreshCardsReady(club.id));
+    const terms = await clubAcceptedTerms(club.id);
     sections.push({
       key: "auctions",
       title: "Auctions",
@@ -417,6 +418,7 @@ export default async function ClubAdminPage({
           hasStripe={hasStripe}
           cardsReady={cardsReady}
           canConnect={canManageClub}
+          termsAcceptedAt={terms?.at ?? null}
         />
       ),
     });

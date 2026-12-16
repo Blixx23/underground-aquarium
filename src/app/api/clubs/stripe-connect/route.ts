@@ -3,12 +3,15 @@ import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { stripe } from "@/lib/stripe/server";
 import { getClubViewer } from "@/lib/clubs/site";
+import { CLUB_AUCTION_TERMS_VERSION, PLATFORM_FEE_BPS } from "@/lib/auctions/shared";
+import { clubAcceptedTerms } from "@/lib/auctions/payments";
 
 /**
  * Connect the club's OWN Stripe account (Standard) so it can run card-only online auctions.
  * The club is the seller: money lands in its account, and refunds and chargebacks are its own.
  * Separate from the older dues account, which keeps working as it is.
- * Body: { clubId }  ->  { url } to Stripe's sign-up, which comes back to Club HQ.
+ * The club must agree to the Club Auction Terms (fee included) first; we record who and when.
+ * Body: { clubId, agree }  ->  { url } to Stripe's sign-up, which comes back to Club HQ.
  */
 export async function POST(req: Request) {
   try {
@@ -17,7 +20,7 @@ export async function POST(req: Request) {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
-    const { clubId } = (await req.json().catch(() => ({}))) as { clubId?: string };
+    const { clubId, agree } = (await req.json().catch(() => ({}))) as { clubId?: string; agree?: boolean };
 
     const { data: club } = await supabaseAdmin
       .from("clubs")
@@ -29,6 +32,20 @@ export async function POST(req: Request) {
     // The account belongs to the club, so only its owner or admins set it up.
     if (!viewer.isAdmin && !(viewer.isMember && ["owner", "admin"].includes(viewer.role ?? ""))) {
       return NextResponse.json({ error: "Only the club's owner or admins can connect Stripe." }, { status: 403 });
+    }
+
+    if (!(await clubAcceptedTerms(club.id))) {
+      if (agree !== true) {
+        return NextResponse.json({ error: "Please agree to the Club Auction Terms first." }, { status: 400 });
+      }
+      const { error: termsErr } = await supabaseAdmin.from("club_terms_acceptances").insert({
+        club_id: club.id,
+        user_id: user.id,
+        terms: "club_auctions",
+        version: CLUB_AUCTION_TERMS_VERSION,
+        fee_bps: PLATFORM_FEE_BPS,
+      });
+      if (termsErr && !/duplicate|unique/i.test(termsErr.message)) throw new Error(termsErr.message);
     }
 
     let acct = club.stripe_standard_account_id as string | null;

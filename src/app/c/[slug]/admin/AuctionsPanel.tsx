@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, CreditCard, Gavel, Loader2, Plus } from "lucide-react";
+import { CLUB_AUCTION_TERMS_PATH } from "@/lib/auctions/shared";
 
 /** Club HQ: start an auction, and jump to the club's auctions. */
 
@@ -19,6 +20,7 @@ export default function AuctionsPanel({
   hasStripe,
   cardsReady,
   canConnect,
+  termsAcceptedAt,
 }: {
   clubId: string;
   clubSlug: string;
@@ -26,6 +28,7 @@ export default function AuctionsPanel({
   hasStripe: boolean;
   cardsReady: boolean;
   canConnect: boolean;
+  termsAcceptedAt: string | null;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -35,6 +38,8 @@ export default function AuctionsPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [connecting, setConnecting] = useState(false);
+  const [agree, setAgree] = useState(false);
+  const needsTerms = !termsAcceptedAt;
 
   async function connect() {
     setConnecting(true);
@@ -43,7 +48,7 @@ export default function AuctionsPanel({
       const res = await fetch("/api/clubs/stripe-connect", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clubId }),
+        body: JSON.stringify({ clubId, agree }),
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok || !j.url) throw new Error(j.error || "Couldn't reach Stripe.");
@@ -88,9 +93,46 @@ export default function AuctionsPanel({
       </p>
 
       {cardsReady ? (
-        <p className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-3 py-1.5 text-sm text-emerald-300">
-          <CheckCircle2 className="h-4 w-4" /> Your club&apos;s Stripe is connected and can take cards.
-        </p>
+        <div className="space-y-2">
+          <p className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-3 py-1.5 text-sm text-emerald-300">
+            <CheckCircle2 className="h-4 w-4" /> Your club&apos;s Stripe is connected and can take cards.
+          </p>
+          {termsAcceptedAt ? (
+            <p className="text-xs text-ocean-400">
+              Your club agreed to the{" "}
+              <a href={CLUB_AUCTION_TERMS_PATH} target="_blank" rel="noreferrer" className="underline">
+                Club Auction Terms
+              </a>{" "}
+              on {new Date(termsAcceptedAt).toLocaleDateString()}.
+            </p>
+          ) : (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-ocean-200">
+              The Club Auction Terms were updated. Agree to the new version to start new auctions.
+              {canConnect && (
+                <label className="mt-2 flex items-start gap-2">
+                  <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 accent-emerald-500" />
+                  <span>
+                    For my club, I agree to the{" "}
+                    <a href={CLUB_AUCTION_TERMS_PATH} target="_blank" rel="noreferrer" className="text-white underline">
+                      Club Auction Terms
+                    </a>
+                    .
+                  </span>
+                </label>
+              )}
+              {canConnect && (
+                <button
+                  type="button"
+                  onClick={connect}
+                  disabled={connecting || !agree}
+                  className="mt-2 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-emerald-600 px-3 text-sm text-white hover:bg-emerald-500 disabled:opacity-40"
+                >
+                  {connecting && <Loader2 className="h-4 w-4 animate-spin" />} Agree and continue
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       ) : (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
           <p className="font-medium text-white">{hasStripe ? "Finish setting up Stripe" : "Step 1: connect your club's Stripe"}</p>
@@ -99,11 +141,23 @@ export default function AuctionsPanel({
             Setting it up takes about 10 minutes and needs your club&apos;s bank details. It also gives your club the
             Verified badge.
           </p>
+          {canConnect && needsTerms && (
+            <label className="mt-3 flex items-start gap-2 text-sm text-ocean-200">
+              <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 accent-emerald-500" />
+              <span>
+                For my club, I agree to the{" "}
+                <a href={CLUB_AUCTION_TERMS_PATH} target="_blank" rel="noreferrer" className="text-white underline">
+                  Club Auction Terms
+                </a>
+                , including the 8% fee on each sale, and I confirm I can agree for the club.
+              </span>
+            </label>
+          )}
           {canConnect ? (
             <button
               type="button"
               onClick={connect}
-              disabled={connecting}
+              disabled={connecting || (needsTerms && !agree)}
               className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-medium text-white hover:bg-emerald-500 disabled:opacity-50"
             >
               {connecting ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
@@ -134,7 +188,7 @@ export default function AuctionsPanel({
 
       {error && !open && <p className="text-sm text-coral-400">{error}</p>}
 
-      {!cardsReady ? null : !open ? (
+      {!cardsReady || needsTerms ? null : !open ? (
         <button
           type="button"
           onClick={() => setOpen(true)}

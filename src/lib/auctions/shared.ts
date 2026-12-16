@@ -11,6 +11,10 @@
  */
 export const PLATFORM_FEE_BPS = 800;
 
+/** The Club Auction Terms clubs agree to before connecting Stripe. A new date = a new version to agree to. */
+export const CLUB_AUCTION_TERMS_VERSION = "2026-12-16";
+export const CLUB_AUCTION_TERMS_PATH = "/terms/club-auctions";
+
 /**
  * Stripe's US card fee, which Stripe takes from the club's account on every payment.
  * Clubs see ONE fee (8% total), so ours is 8% minus this: the club's total cost stays 8%.

@@ -1,6 +1,19 @@
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { CLUB_AUCTION_TERMS_VERSION } from "./shared";
+
+/** Has the club agreed to the current Club Auction Terms? */
+export async function clubAcceptedTerms(clubId: string): Promise<{ at: string } | null> {
+  const { data } = await supabaseAdmin
+    .from("club_terms_acceptances")
+    .select("accepted_at")
+    .eq("club_id", clubId)
+    .eq("terms", "club_auctions")
+    .eq("version", CLUB_AUCTION_TERMS_VERSION)
+    .maybeSingle();
+  return data ? { at: data.accepted_at as string } : null;
+}
 
 /**
  * Card payments for online club auctions. Direct charges on the club's own Stripe account

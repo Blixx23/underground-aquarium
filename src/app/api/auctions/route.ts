@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { limit } from "@/lib/rateLimit";
 import { canSeeClubSite, getClubViewer, readFeatures } from "@/lib/clubs/site";
 import { PLATFORM_FEE_BPS, slugify } from "@/lib/auctions/core";
-import { refreshCardsReady } from "@/lib/auctions/payments";
+import { clubAcceptedTerms, refreshCardsReady } from "@/lib/auctions/payments";
 
 /**
  * Running a club auction (everything but bidding, which has its own route).
@@ -122,6 +122,9 @@ export async function POST(req: Request) {
       // Online auctions are card only, paid straight to the club's own Stripe.
       if (!(await refreshCardsReady(club.id))) {
         return err("Connect your club's Stripe account first. Auctions are paid by card, straight to your club.");
+      }
+      if (!(await clubAcceptedTerms(club.id))) {
+        return err("The Club Auction Terms have been updated. An owner or admin needs to agree to them in Club HQ first.");
       }
       const title = clean(b.title, 120);
       if (!title) return err("Give the auction a name.");
