@@ -80,6 +80,8 @@ You can also look up columns: select column_name from information_schema.columns
   fee); auction_results.pay_by = 48 hours after close, then the cron voids it. checkout_session_id = the paying checkout.
   Club dues: the Society still uses the older clubs.stripe_account_id (Express). Local test-build clubs collect dues on their
   own stripe_standard_account_id (direct charge, no fee); recorded in dues_payments the same way (src/lib/clubs/dues.ts).
+- club_membership_types: a local club's own memberships (club_id, name, description, price_cents, period 'year'/'lifetime',
+  position, active). club_members.membership_type_id = the member's type. Paid on the club's own Stripe (dues checkout).
 - club_terms_acceptances: proof a club agreed to the Club Auction Terms (/terms/club-auctions) before connecting
   Stripe (club_id, user_id, terms 'club_auctions', version, fee_bps, accepted_at). New version = new row needed.
 - dues_payments: dues paid (amount and dates; check columns), dues_reminders.

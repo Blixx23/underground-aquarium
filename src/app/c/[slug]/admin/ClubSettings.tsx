@@ -26,7 +26,7 @@ type Club = {
   lifetime_dues_amount_cents: number | null;
 };
 
-export default function ClubSettings({ club }: { club: Club }) {
+export default function ClubSettings({ club, hideDues = false }: { club: Club; hideDues?: boolean }) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
 
@@ -211,6 +211,8 @@ export default function ClubSettings({ club }: { club: Club }) {
         </div>
       </div>
 
+      {!hideDues && (
+      <>
       <div>
         <label className={labelClass}>Annual dues (USD)</label>
         <div className="flex items-center gap-1 rounded-lg bg-ocean-900/60 border border-ocean-800/60 px-3 py-2 focus-within:border-ocean-500 max-w-[160px]">
@@ -250,6 +252,8 @@ export default function ClubSettings({ club }: { club: Club }) {
           />
         </div>
       </div>
+      </>
+      )}
 
       <div className="flex items-center gap-3 pt-1">
         <button

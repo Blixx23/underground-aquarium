@@ -8,6 +8,8 @@ import ClubBoards from "./ClubBoards";
 import ShareClub from "./ShareClub";
 import When from "../auctions/[auction]/When";
 import PayDuesButton from "../PayDuesButton";
+import PayMembership from "./PayMembership";
+import { loadMembershipTypes } from "@/lib/clubs/membershipTypes";
 import { formatPaidThrough, renewalState } from "@/lib/society/renewal";
 import { loadBoards, type Board } from "@/lib/clubs/boards";
 import type { ClubFeatures, ClubViewer } from "@/lib/clubs/site";
@@ -209,17 +211,25 @@ export default async function ClubSite({
     tab === "boards" ? allBoards : allBoards.filter((b) => b.showOn === (tab === "events" ? "" : tab));
 
   // This member's dues standing (About tab).
-  let myDues: { tier: string | null; paidThrough: string | null } | null = null;
+  let myDues: { tier: string | null; paidThrough: string | null; typeId: string | null } | null = null;
   if (tab === "about" && viewer.userId && viewer.isMember) {
     const { data: me } = await supabaseAdmin
       .from("club_members")
-      .select("tier, paid_through")
+      .select("tier, paid_through, membership_type_id")
       .eq("club_id", club.id)
       .eq("user_id", viewer.userId)
       .maybeSingle();
-    myDues = me ? { tier: (me.tier as string | null) ?? null, paidThrough: (me.paid_through as string | null) ?? null } : null;
+    myDues = me
+      ? {
+          tier: (me.tier as string | null) ?? null,
+          paidThrough: (me.paid_through as string | null) ?? null,
+          typeId: (me.membership_type_id as string | null) ?? null,
+        }
+      : null;
   }
-  const duesOpen = !!club.cards_ready && (club.dues_amount_cents ?? 0) > 0;
+  // The club's own memberships (Adult, Youth, Lifetime...), if it has set them up.
+  const memberships = tab === "about" ? await loadMembershipTypes(club.id) : [];
+  const duesOpen = !!club.cards_ready && (memberships.length > 0 || (club.dues_amount_cents ?? 0) > 0);
 
   // Names for the About and Members tabs.
   let memberPeople = new Map<string, Person>();
@@ -462,24 +472,42 @@ export default async function ClubSite({
                   Thanks! Your dues are paid. A receipt is on its way to your email.
                 </p>
               )}
-              <p className="text-ocean-200">
-                {club.dues_amount_cents && club.dues_amount_cents > 0
-                  ? `${money(club.dues_amount_cents)} a year.`
-                  : "This club doesn't charge dues."}
-                {club.lifetime_dues_amount_cents && club.lifetime_dues_amount_cents > 0
-                  ? ` Lifetime membership: ${money(club.lifetime_dues_amount_cents)}.`
-                  : ""}
-              </p>
+              {memberships.length > 0 ? (
+                <ul className="space-y-1.5">
+                  {memberships.map((t) => (
+                    <li key={t.id} className="flex items-baseline justify-between gap-3">
+                      <span>
+                        <span className="text-white">{t.name}</span>
+                        {t.description && <span className="block text-xs text-ocean-400">{t.description}</span>}
+                      </span>
+                      <span className="shrink-0 text-ocean-200">
+                        {t.price_cents > 0 ? `${money(t.price_cents)} ${t.period === "lifetime" ? "once" : "a year"}` : "Free"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-ocean-200">
+                  {club.dues_amount_cents && club.dues_amount_cents > 0
+                    ? `${money(club.dues_amount_cents)} a year.`
+                    : "This club doesn't charge dues."}
+                  {club.lifetime_dues_amount_cents && club.lifetime_dues_amount_cents > 0
+                    ? ` Lifetime membership: ${money(club.lifetime_dues_amount_cents)}.`
+                    : ""}
+                </p>
+              )}
               {myDues &&
                 duesOpen &&
                 (() => {
                   const standing = renewalState(myDues.paidThrough);
                   const lifetime = myDues.tier === "lifetime";
+                  const myType = memberships.find((t) => t.id === myDues.typeId);
                   const amount = lifetime ? club.lifetime_dues_amount_cents ?? 0 : club.dues_amount_cents ?? 0;
                   if (standing === "current" || (lifetime && myDues.paidThrough && standing !== "lapsed")) {
                     return (
                       <p className="mt-3 text-sm text-emerald-300">
-                        You&apos;re paid through {formatPaidThrough(myDues.paidThrough as string)}.
+                        {myType ? `${myType.name} member. ` : ""}
+                        {lifetime ? "Lifetime member." : `You're paid through ${formatPaidThrough(myDues.paidThrough as string)}.`}
                       </p>
                     );
                   }
@@ -492,7 +520,11 @@ export default async function ClubSite({
                             ? `Your membership runs out ${formatPaidThrough(myDues.paidThrough as string)}. You can renew now.`
                             : "Your membership has run out."}
                       </p>
-                      {amount > 0 && <PayDuesButton clubId={club.id} label={`Pay ${money(amount)} dues`} />}
+                      {memberships.length > 0 ? (
+                        <PayMembership clubId={club.id} types={memberships} currentTypeId={myDues.typeId} />
+                      ) : (
+                        amount > 0 && <PayDuesButton clubId={club.id} label={`Pay ${money(amount)} dues`} />
+                      )}
                     </div>
                   );
                 })()}

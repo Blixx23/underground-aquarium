@@ -29,6 +29,7 @@ type Member = {
   joined_at: string;
   account_name?: string | null;
   paid_online?: boolean;
+  membership_type_id?: string | null;
 };
 
 const ROLES = ["member", "officer", "admin"];
@@ -40,11 +41,14 @@ export default function MemberManager({
   clubId,
   clubHasDues,
   initialMembers,
+  membershipTypes,
 }: {
   clubId: string;
   viewerRole: string;
   clubHasDues: boolean;
   initialMembers: Member[];
+  /** A local club's own memberships; when given, the plan column picks from these. */
+  membershipTypes?: { id: string; name: string }[];
 }) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
@@ -274,6 +278,26 @@ export default function MemberManager({
       setError(err instanceof Error ? err.message : "Couldn't add member.");
     } finally {
       setAdding(false);
+    }
+  }
+
+  // A local club's own membership types (the server sets the yearly or lifetime plan to match).
+  async function assignType(memberId: string, typeId: string | null) {
+    setError(null);
+    setBusyId(memberId);
+    try {
+      const res = await fetch("/api/clubs/membership-types", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "assign", memberId, typeId }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error || "Couldn't update.");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't update.");
+    } finally {
+      setBusyId(null);
     }
   }
 
@@ -590,6 +614,20 @@ export default function MemberManager({
                         </span>
                       ) : m.honorary ? (
                         <span className="whitespace-nowrap text-amber-200">Honorary lifetime</span>
+                      ) : membershipTypes ? (
+                        <select
+                          value={m.membership_type_id ?? ""}
+                          disabled={busy}
+                          onChange={(e) => assignType(m.id, e.target.value || null)}
+                          className={fieldClass}
+                        >
+                          <option value="">Pick a membership</option>
+                          {membershipTypes.map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.name}
+                            </option>
+                          ))}
+                        </select>
                       ) : (
                         <div className="flex flex-col items-start gap-1">
                           <select

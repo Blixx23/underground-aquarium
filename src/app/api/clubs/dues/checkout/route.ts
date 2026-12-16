@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { stripe } from "@/lib/stripe/server";
 import { PLATFORM_FEE_PERCENT, SOCIETY_SLUG } from "@/lib/config";
+import { loadMembershipTypes } from "@/lib/clubs/membershipTypes";
 import {
   RENEWAL_WINDOW_DAYS,
   daysUntilPaidThrough,
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Please sign in." }, { status: 401 });
     }
 
-    const { clubId } = await request.json();
+    const { clubId, typeId } = (await request.json()) as { clubId?: string; typeId?: string };
     if (!clubId) {
       return NextResponse.json({ error: "Missing club." }, { status: 400 });
     }
@@ -39,7 +40,13 @@ export async function POST(request: Request) {
     if (!club) {
       return NextResponse.json({ error: "Club not found." }, { status: 404 });
     }
+    // Local clubs on their own Stripe sell their own membership types.
+    const ownTypes =
+      club.slug !== SOCIETY_SLUG && club.stripe_standard_account_id && club.cards_ready
+        ? await loadMembershipTypes(club.id)
+        : [];
     const hasAnyDues =
+      ownTypes.length > 0 ||
       (club.dues_amount_cents ?? 0) > 0 ||
       (club.lifetime_dues_amount_cents ?? 0) > 0;
     if (!hasAnyDues) {
@@ -61,7 +68,7 @@ export async function POST(request: Request) {
     // The member's row, so the webhook can advance the right person.
     const { data: me } = await supabase
       .from("club_members")
-      .select("id, tier, paid_through, status")
+      .select("id, tier, paid_through, status, membership_type_id")
       .eq("club_id", clubId)
       .eq("user_id", user.id)
       .maybeSingle();
@@ -81,7 +88,14 @@ export async function POST(request: Request) {
     // Lifetime is a one-time upgrade, not a renewal, so the window doesn't
     // apply, unless a lifetime payment is already on file (paid through
     // decades from now), in which case there is nothing left to buy.
-    const isLifetimeTier = me.tier === "lifetime";
+    // The membership being paid for: the one picked, else the member's current one.
+    const chosenType = ownTypes.length
+      ? ownTypes.find((t) => t.id === (typeId || me.membership_type_id)) ?? null
+      : null;
+    if (ownTypes.length && !chosenType) {
+      return NextResponse.json({ error: "Pick a membership first." }, { status: 400 });
+    }
+    const isLifetimeTier = chosenType ? chosenType.period === "lifetime" : me.tier === "lifetime";
     const yearsLeft = (daysUntilPaidThrough(me.paid_through) ?? 0) / 365;
     if (isLifetimeTier && yearsLeft > 50) {
       return NextResponse.json(
@@ -104,12 +118,16 @@ export async function POST(request: Request) {
     // retired: anyone still marked "family" simply pays individual dues.
     //  - lifetime: a one-time payment that covers ~100 years (effectively forever)
     //  - everyone else: the standard dues
-    const isLifetime = me.tier === "lifetime";
+    const isLifetime = chosenType ? chosenType.period === "lifetime" : me.tier === "lifetime";
 
     let amount: number;
     let coversMonths = "12";
     let productLabel = "membership dues";
-    if (isLifetime) {
+    if (chosenType) {
+      amount = chosenType.price_cents;
+      coversMonths = chosenType.period === "lifetime" ? "1200" : "12";
+      productLabel = `${chosenType.name} membership`;
+    } else if (isLifetime) {
       if ((club.lifetime_dues_amount_cents ?? 0) <= 0) {
         return NextResponse.json(
           { error: "This club hasn't set a lifetime membership rate yet." },
@@ -147,7 +165,14 @@ export async function POST(request: Request) {
           ],
           ...(fee > 0 ? { payment_intent_data: { application_fee_amount: fee } } : {}),
           customer_email: user.email ?? undefined,
-          metadata: { type: "club_dues", clubId: club.id, userId: user.id, memberId: me.id, coversMonths },
+          metadata: {
+            type: "club_dues",
+            clubId: club.id,
+            userId: user.id,
+            memberId: me.id,
+            coversMonths,
+            ...(chosenType ? { membershipTypeId: chosenType.id } : {}),
+          },
           // Confirmed with Stripe when the member comes back (see the club page).
           success_url: `${origin}/c/${club.slug}?tab=about&dues=success&dsid={CHECKOUT_SESSION_ID}`,
           cancel_url: `${origin}/c/${club.slug}?tab=about`,

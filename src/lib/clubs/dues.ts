@@ -86,6 +86,17 @@ export async function recordDuesSession(session: Stripe.Checkout.Session): Promi
   }
   const coversUntilStr = coversUntil.toISOString().slice(0, 10);
 
+  // A local club's membership type, picked at checkout: put the member on it (and the matching plan).
+  const typeFields: Record<string, string> = {};
+  const typeId = session.metadata.membershipTypeId;
+  if (typeId) {
+    const { data: t } = await supabaseAdmin.from("club_membership_types").select("id, period").eq("id", typeId).maybeSingle();
+    if (t) {
+      typeFields.membership_type_id = t.id as string;
+      typeFields.tier = t.period === "lifetime" ? "lifetime" : "individual";
+    }
+  }
+
   // Snapshot identity so the ledger survives club/member deletion.
   let clubName: string | null = null;
   if (clubId) {
@@ -121,12 +132,12 @@ export async function recordDuesSession(session: Stripe.Checkout.Session): Promi
   if (memberId) {
     await supabaseAdmin
       .from("club_members")
-      .update({ status: "active", paid_through: coversUntilStr })
+      .update({ status: "active", paid_through: coversUntilStr, ...typeFields })
       .eq("id", memberId);
   } else if (clubId && userId) {
     await supabaseAdmin
       .from("club_members")
-      .update({ status: "active", paid_through: coversUntilStr })
+      .update({ status: "active", paid_through: coversUntilStr, ...typeFields })
       .eq("club_id", clubId)
       .eq("user_id", userId);
   }

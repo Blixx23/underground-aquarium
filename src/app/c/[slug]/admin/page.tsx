@@ -22,6 +22,8 @@ import CheckinPanel, { type CheckinHistory } from "./CheckinPanel";
 import AuctionsPanel, { type HqAuction } from "./AuctionsPanel";
 import FeedPanel from "./FeedPanel";
 import SetupChecklist, { type SetupStep } from "./SetupChecklist";
+import MembershipTypesEditor from "./MembershipTypesEditor";
+import { loadMembershipTypes } from "@/lib/clubs/membershipTypes";
 import { clubAcceptedTerms, refreshCardsReady, stripeDetailsSubmitted } from "@/lib/auctions/payments";
 import { VERIFY_AT } from "@/lib/clubs/checkin";
 import { loadBoards } from "@/lib/clubs/boards";
@@ -84,7 +86,7 @@ export default async function ClubAdminPage({
   const { data: members } = await supabase
     .from("club_members")
     .select(
-      "id, user_id, role, status, tier, honorary, officer_title, family_primary_id, display_name, email, paid_through, joined_at"
+      "id, user_id, role, status, tier, honorary, officer_title, family_primary_id, display_name, email, paid_through, joined_at, membership_type_id"
     )
     .eq("club_id", club.id)
     .order("joined_at", { ascending: true });
@@ -229,7 +231,7 @@ export default async function ClubAdminPage({
     sections.push({
       key: "settings",
       title: "Club settings",
-      subtitle: "Name, logo, description and dues",
+      subtitle: !isSociety && readFeatures(club.features).beta ? "Name, logo, description and meetings" : "Name, logo, description and dues",
       slot: (
         <ClubSettings
           club={{
@@ -252,6 +254,8 @@ export default async function ClubAdminPage({
             family_max: club.family_max,
             lifetime_dues_amount_cents: club.lifetime_dues_amount_cents,
           }}
+          // Local clubs set prices as membership types in the Dues section instead.
+          hideDues={!isSociety && readFeatures(club.features).beta}
         />
       ),
     });
@@ -276,35 +280,35 @@ export default async function ClubAdminPage({
       .eq("id", club.id)
       .maybeSingle();
     const ready = !!own?.cards_ready;
+    const types = await loadMembershipTypes(club.id, true);
+    const activeTypes = types.filter((t) => t.active);
+    const priceLine = activeTypes
+      .slice(0, 3)
+      .map((t) => `${t.name} $${(t.price_cents / 100).toFixed(t.price_cents % 100 ? 2 : 0)}`)
+      .join(", ");
     sections.push({
       key: "dues",
-      title: "Dues",
-      subtitle: club.dues_amount_cents > 0 ? `$${(club.dues_amount_cents / 100).toFixed(2)} a year` : "Free to join",
-      badge: ready ? { text: "Collecting", tone: "emerald" } : { text: "Not set up", tone: "ocean" },
+      title: "Dues and memberships",
+      subtitle: activeTypes.length ? priceLine + (activeTypes.length > 3 ? "..." : "") : "Free to join",
+      badge: ready && activeTypes.length ? { text: "Collecting", tone: "emerald" } : { text: "Not set up", tone: "ocean" },
       slot: (
-        <div className="space-y-3 text-sm">
+        <div className="space-y-4 text-sm">
           <p className="text-ocean-300">
             Members pay dues by card on your club&apos;s About tab, straight to your club&apos;s Stripe (the same account
-            as auctions). Each member&apos;s paid-through date shows in the Members list above, and renewals open 30
-            days before it runs out.
+            as auctions). Each member&apos;s membership and paid-through date show in the Members list above, and yearly
+            memberships can be renewed in the 30 days before they run out.
           </p>
-          <ol className="list-decimal space-y-1 pl-5 text-ocean-200">
-            <li className={club.dues_amount_cents > 0 ? "text-ocean-400 line-through" : ""}>
-              Set your yearly dues (and lifetime price, if you offer one) in{" "}
-              <a href="#hq-settings" className="text-emerald-300 underline">
-                Club settings
-              </a>
-              .
-            </li>
-            <li className={ready ? "text-ocean-400 line-through" : ""}>
-              Connect your club&apos;s Stripe in{" "}
-              <a href="#hq-auctions" className="text-emerald-300 underline">
+          <MembershipTypesEditor clubId={club.id} types={types} />
+          {!ready && (
+            <p className="text-amber-200">
+              To collect dues, connect your club&apos;s Stripe in{" "}
+              <a href="#hq-auctions" className="underline">
                 Auctions
               </a>
               .
-            </li>
-          </ol>
-          {ready && club.dues_amount_cents > 0 && <p className="text-emerald-300">All set. Members can pay dues now.</p>}
+            </p>
+          )}
+          {ready && activeTypes.length > 0 && <p className="text-emerald-300">All set. Members can pay dues now.</p>}
         </div>
       ),
     });
@@ -514,6 +518,9 @@ export default async function ClubAdminPage({
     ),
   });
 
+  // Local clubs' own membership types, for the plan column in the Members list.
+  const memberTypes = !isSociety && readFeatures(club.features).beta ? await loadMembershipTypes(club.id) : [];
+
   const hqMenu = [{ key: "members", title: "Members" }, ...sections.map((x) => ({ key: x.key, title: x.title }))];
 
   // First steps for a new local club (test build only).
@@ -533,7 +540,8 @@ export default async function ClubAdminPage({
       { key: "event", label: "Put your next meeting on the calendar", hint: "Members can RSVP. Set it to repeat monthly.", href: `${page}?tab=events`, done: (eventCount ?? 0) > 0 },
       { key: "post", label: "Write a welcome post", hint: "Your Home tab feed. Pin it so it stays on top.", href: page, done: (postCount ?? 0) > 0 },
       { key: "members", label: "Invite your members", hint: "Add people who already have an account, or by email.", href: "#hq-members", done: (memberCount ?? 0) > 1 },
-      { key: "stripe", label: "Connect Stripe for auctions", hint: "Only needed to run online auctions. One 8% fee per sale.", href: "#hq-auctions", done: !!cardRow?.cards_ready },
+      { key: "stripe", label: "Connect Stripe for dues and auctions", hint: "Needed to take dues or run online auctions by card.", href: "#hq-auctions", done: !!cardRow?.cards_ready },
+      { key: "dues", label: "Set your memberships and dues", hint: "Like Adult $30 a year, Youth $15. Skip it if you're free to join.", href: "#hq-dues", done: memberTypes.length > 0 },
     ];
   }
 
@@ -586,7 +594,8 @@ export default async function ClubAdminPage({
           <MemberManager
             clubId={club.id}
             viewerRole={role as string}
-            clubHasDues={(club.dues_amount_cents ?? 0) > 0}
+            clubHasDues={(club.dues_amount_cents ?? 0) > 0 || memberTypes.length > 0}
+            membershipTypes={memberTypes.length ? memberTypes.map((t) => ({ id: t.id, name: t.name })) : undefined}
             initialMembers={rosterWithPaid}
           />
         </section>
