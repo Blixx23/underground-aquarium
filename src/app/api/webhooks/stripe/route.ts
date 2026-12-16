@@ -29,13 +29,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Missing signature" }, { status: 400 });
   }
 
+  // Two Stripe destinations post here: one for our own account, and one for events on
+  // connected accounts (clubs' own Stripe: auction and dues payments, account status).
+  // Each has its own signing secret, so try both.
   let event: Stripe.Event;
   try {
-    event = stripe.webhooks.constructEvent(
-      body,
-      signature,
-      process.env.STRIPE_WEBHOOK_SECRET!
-    );
+    try {
+      event = stripe.webhooks.constructEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET!);
+    } catch (first) {
+      const connectSecret = process.env.STRIPE_CONNECT_WEBHOOK_SECRET;
+      if (!connectSecret) throw first;
+      event = stripe.webhooks.constructEvent(body, signature, connectSecret);
+    }
   } catch (err) {
     const message = err instanceof Error ? err.message : "Invalid signature";
     console.error("Webhook signature check failed:", message);
