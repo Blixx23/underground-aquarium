@@ -1,40 +1,87 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import { APP_STORE_URL } from "@/lib/config";
+import { createClient } from "@/lib/supabase/client";
 
 const KEY = "ua:appBannerClosed";
-const QUIET_DAYS = 14;
+const COUNT_KEY = "ua:appBannerCloses";
+const PAGES_KEY = "ua:appBannerPages";
+const QUIET_DAYS = 60;
+const MAX_CLOSES = 2;
+const MIN_PAGES = 2;
+// Long enough for a "join free" card to appear first, so we can step aside.
+const WAIT_MS = 1500;
+
+/** True while the visitor has closed it recently, or often enough to mean no. */
+function isQuiet() {
+  try {
+    const closed = Number(localStorage.getItem(KEY) ?? 0);
+    if (!closed) return false;
+    // Anyone who closed it before closes were counted has closed it once.
+    const closes = Number(localStorage.getItem(COUNT_KEY) ?? 1);
+    return closes >= MAX_CLOSES || Date.now() - closed < QUIET_DAYS * 86_400_000;
+  } catch {
+    return false; // storage blocked: nothing remembered
+  }
+}
 
 /**
  * A bright "Get the app" bar for iPhone and iPad visitors on the website.
  * Safari's own app banner takes the page's dark colours and disappears
- * into it, so this replaces it. Never shown inside the app itself, and
- * once closed it stays away for two weeks.
+ * into it, so this replaces it. Kept gentle on purpose: never inside the
+ * app, never for signed-in members, never on the first page of a visit,
+ * never alongside a "join free" card. Closing it buys 60 days of quiet,
+ * and closing it twice turns it off for good.
  */
 export default function GetAppBanner() {
+  const pathname = usePathname();
+  const pages = useRef(0);
+  const lastPath = useRef<string | null>(null);
   const [show, setShow] = useState(false);
 
   useEffect(() => {
+    setShow(false);
     if (!APP_STORE_URL) return;
     const ua = navigator.userAgent;
     const iOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     if (!iOS || /UAApp/.test(ua)) return;
-    try {
-      const closed = Number(localStorage.getItem(KEY) ?? 0);
-      if (Date.now() - closed < QUIET_DAYS * 86_400_000) return;
-    } catch {
-      /* private browsing: show it */
+
+    if (lastPath.current !== pathname) {
+      lastPath.current = pathname;
+      pages.current += 1;
+      try {
+        // Survives full page loads within the same visit.
+        pages.current = Number(sessionStorage.getItem(PAGES_KEY) ?? 0) + 1;
+        sessionStorage.setItem(PAGES_KEY, String(pages.current));
+      } catch {
+        /* storage blocked: the count above still works */
+      }
     }
-    setShow(true);
-  }, []);
+    if (pages.current < MIN_PAGES || isQuiet()) return;
+
+    let active = true;
+    const timer = setTimeout(async () => {
+      const { data } = await createClient().auth.getSession();
+      if (!active || data.session) return;
+      if (document.querySelector("[data-join-prompt]")) return;
+      setShow(true);
+    }, WAIT_MS);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [pathname]);
 
   if (!show) return null;
 
   function close() {
     setShow(false);
     try {
+      const before = Number(localStorage.getItem(COUNT_KEY) ?? (localStorage.getItem(KEY) ? 1 : 0));
+      localStorage.setItem(COUNT_KEY, String(before + 1));
       localStorage.setItem(KEY, String(Date.now()));
     } catch {
       /* fine */

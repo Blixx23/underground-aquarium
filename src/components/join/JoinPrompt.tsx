@@ -51,6 +51,7 @@ export default function JoinPrompt({
     <Link
       href={joinHref(spot, next)}
       onClick={() => trackJoinClick(spot)}
+      data-join-prompt // the app banner stays away while this is showing
       className={`group relative block overflow-hidden rounded-2xl p-[2px] shadow-[0_0_28px_-8px_rgba(52,211,153,0.6)] ${className}`}
     >
       <span
