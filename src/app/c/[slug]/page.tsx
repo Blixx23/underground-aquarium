@@ -15,6 +15,7 @@ import JoinClubForm from "./JoinClubForm";
 import MemberSelfEdit from "./MemberSelfEdit";
 import ClubSite, { type ClubSiteClub } from "./site/ClubSite";
 import { canSeeClubSite, getClubViewer, readFeatures } from "@/lib/clubs/site";
+import { confirmClubDuesCheckout } from "@/lib/clubs/dues";
 import {
   RENEWAL_WINDOW_DAYS,
   daysUntilPaidThrough,
@@ -56,12 +57,12 @@ export default async function SocietyJoinPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ dues?: string; manage?: string; renew?: string; tab?: string }>;
+  searchParams: Promise<{ dues?: string; manage?: string; renew?: string; tab?: string; dsid?: string }>;
 }) {
   const { slug } = await params;
   const sp = await searchParams;
   if (slug !== SOCIETY_SLUG) {
-    const site = await clubSitePage(slug, sp.tab);
+    const site = await clubSitePage(slug, sp.tab, sp.dsid);
     if (site) return site;
     redirect(SOCIETY_PATH);
   }
@@ -456,10 +457,12 @@ export default async function SocietyJoinPage({
  * The new club website for a beta club, if this person may see it. Returns null for
  * everyone else so they get the same redirect as before.
  */
-async function clubSitePage(slug: string, tab: string | undefined) {
+async function clubSitePage(slug: string, tab: string | undefined, duesSession?: string) {
   const { data: row } = await supabaseAdmin
     .from("clubs")
-    .select("id, name, slug, description, city, state, logo_url, meeting_info, dues_amount_cents, verified_at, payouts_enabled, features")
+    .select(
+      "id, name, slug, description, city, state, logo_url, meeting_info, dues_amount_cents, lifetime_dues_amount_cents, verified_at, payouts_enabled, features, stripe_standard_account_id, cards_ready"
+    )
     .eq("slug", slug)
     .maybeSingle();
   if (!row) return null;
@@ -473,6 +476,12 @@ async function clubSitePage(slug: string, tab: string | undefined) {
   const viewer = await getClubViewer(row.id, user?.id ?? null);
   if (!canSeeClubSite(features, viewer)) return null;
 
+  // Back from paying dues on the club's own Stripe: confirm it with Stripe right away.
+  let duesJustPaid = false;
+  if (duesSession && row.stripe_standard_account_id) {
+    duesJustPaid = await confirmClubDuesCheckout(duesSession, row.stripe_standard_account_id as string);
+  }
+
   const club: ClubSiteClub = { ...(row as Omit<ClubSiteClub, "features">), features };
-  return <ClubSite club={club} viewer={viewer} tab={tab} />;
+  return <ClubSite club={club} viewer={viewer} tab={tab} duesJustPaid={duesJustPaid} />;
 }

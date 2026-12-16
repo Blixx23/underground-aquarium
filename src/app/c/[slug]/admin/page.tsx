@@ -267,7 +267,48 @@ export default async function ClubAdminPage({
     });
   }
 
-  sections.push({
+  // Local clubs in the test build collect dues on their own Stripe (the same account as auctions).
+  const ownStripeDues = !isSociety && readFeatures(club.features).beta;
+  if (ownStripeDues) {
+    const { data: own } = await supabaseAdmin
+      .from("clubs")
+      .select("stripe_standard_account_id, cards_ready")
+      .eq("id", club.id)
+      .maybeSingle();
+    const ready = !!own?.cards_ready;
+    sections.push({
+      key: "dues",
+      title: "Dues",
+      subtitle: club.dues_amount_cents > 0 ? `$${(club.dues_amount_cents / 100).toFixed(2)} a year` : "Free to join",
+      badge: ready ? { text: "Collecting", tone: "emerald" } : { text: "Not set up", tone: "ocean" },
+      slot: (
+        <div className="space-y-3 text-sm">
+          <p className="text-ocean-300">
+            Members pay dues by card on your club&apos;s About tab, straight to your club&apos;s Stripe (the same account
+            as auctions). Each member&apos;s paid-through date shows in the Members list above, and renewals open 30
+            days before it runs out.
+          </p>
+          <ol className="list-decimal space-y-1 pl-5 text-ocean-200">
+            <li className={club.dues_amount_cents > 0 ? "text-ocean-400 line-through" : ""}>
+              Set your yearly dues (and lifetime price, if you offer one) in{" "}
+              <a href="#hq-settings" className="text-emerald-300 underline">
+                Club settings
+              </a>
+              .
+            </li>
+            <li className={ready ? "text-ocean-400 line-through" : ""}>
+              Connect your club&apos;s Stripe in{" "}
+              <a href="#hq-auctions" className="text-emerald-300 underline">
+                Auctions
+              </a>
+              .
+            </li>
+          </ol>
+          {ready && club.dues_amount_cents > 0 && <p className="text-emerald-300">All set. Members can pay dues now.</p>}
+        </div>
+      ),
+    });
+  } else sections.push({
     key: "dues",
     title: "Dues & payouts",
     subtitle: duesLabel,

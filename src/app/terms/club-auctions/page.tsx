@@ -90,7 +90,11 @@ export default function ClubAuctionTermsPage() {
                 Each auction keeps the fee that applied when it was created. If we change the fee, we&apos;ll tell your
                 club at least 30 days before it applies to new auctions.
               </li>
-              <li>Running a club page, posting, events, check-ins and leaderboards stay free.</li>
+              <li>
+                Membership dues your club collects through the same Stripe account have no Underground Aquarium fee (Stripe
+                still charges its normal card fee on them). Running a club page, posting, events, check-ins and
+                leaderboards stay free.
+              </li>
             </List>
           </Section>
 

@@ -7,6 +7,8 @@ import ClubFeed, { type FeedPost } from "./ClubFeed";
 import ClubBoards from "./ClubBoards";
 import ShareClub from "./ShareClub";
 import When from "../auctions/[auction]/When";
+import PayDuesButton from "../PayDuesButton";
+import { formatPaidThrough, renewalState } from "@/lib/society/renewal";
 import { loadBoards, type Board } from "@/lib/clubs/boards";
 import type { ClubFeatures, ClubViewer } from "@/lib/clubs/site";
 
@@ -26,6 +28,8 @@ export type ClubSiteClub = {
   logo_url: string | null;
   meeting_info: string | null;
   dues_amount_cents: number | null;
+  lifetime_dues_amount_cents?: number | null;
+  cards_ready?: boolean | null;
   verified_at: string | null;
   /** Stripe payouts in the club's own name also count as Verified. */
   payouts_enabled?: boolean | null;
@@ -61,10 +65,12 @@ export default async function ClubSite({
   club,
   viewer,
   tab: rawTab,
+  duesJustPaid = false,
 }: {
   club: ClubSiteClub;
   viewer: ClubViewer;
   tab: string | undefined;
+  duesJustPaid?: boolean;
 }) {
   const canSeeMembers = viewer.isMember || viewer.isOfficer;
   const tab: Tab =
@@ -201,6 +207,19 @@ export default async function ClubSite({
   const allBoards = (await loadBoards(club.id, places)).filter((b) => b.entries.length > 0);
   const boards =
     tab === "boards" ? allBoards : allBoards.filter((b) => b.showOn === (tab === "events" ? "" : tab));
+
+  // This member's dues standing (About tab).
+  let myDues: { tier: string | null; paidThrough: string | null } | null = null;
+  if (tab === "about" && viewer.userId && viewer.isMember) {
+    const { data: me } = await supabaseAdmin
+      .from("club_members")
+      .select("tier, paid_through")
+      .eq("club_id", club.id)
+      .eq("user_id", viewer.userId)
+      .maybeSingle();
+    myDues = me ? { tier: (me.tier as string | null) ?? null, paidThrough: (me.paid_through as string | null) ?? null } : null;
+  }
+  const duesOpen = !!club.cards_ready && (club.dues_amount_cents ?? 0) > 0;
 
   // Names for the About and Members tabs.
   let memberPeople = new Map<string, Person>();
@@ -436,13 +455,47 @@ export default async function ClubSite({
                 <p className="whitespace-pre-line text-ocean-200">{club.meeting_info}</p>
               </section>
             )}
-            <section className={`${CARD} p-5`}>
+            <section id="dues" className={`${CARD} scroll-mt-36 p-5`}>
               <h2 className="mb-2 font-display text-lg text-white">Dues</h2>
+              {duesJustPaid && (
+                <p className="mb-3 rounded-lg bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300">
+                  Thanks! Your dues are paid. A receipt is on its way to your email.
+                </p>
+              )}
               <p className="text-ocean-200">
                 {club.dues_amount_cents && club.dues_amount_cents > 0
                   ? `${money(club.dues_amount_cents)} a year.`
-                  : "No dues listed yet."}
+                  : "This club doesn't charge dues."}
+                {club.lifetime_dues_amount_cents && club.lifetime_dues_amount_cents > 0
+                  ? ` Lifetime membership: ${money(club.lifetime_dues_amount_cents)}.`
+                  : ""}
               </p>
+              {myDues &&
+                duesOpen &&
+                (() => {
+                  const standing = renewalState(myDues.paidThrough);
+                  const lifetime = myDues.tier === "lifetime";
+                  const amount = lifetime ? club.lifetime_dues_amount_cents ?? 0 : club.dues_amount_cents ?? 0;
+                  if (standing === "current" || (lifetime && myDues.paidThrough && standing !== "lapsed")) {
+                    return (
+                      <p className="mt-3 text-sm text-emerald-300">
+                        You&apos;re paid through {formatPaidThrough(myDues.paidThrough as string)}.
+                      </p>
+                    );
+                  }
+                  return (
+                    <div className="mt-3 space-y-2">
+                      <p className="text-sm text-amber-200">
+                        {standing === "none"
+                          ? "You haven't paid dues yet."
+                          : standing === "expiring"
+                            ? `Your membership runs out ${formatPaidThrough(myDues.paidThrough as string)}. You can renew now.`
+                            : "Your membership has run out."}
+                      </p>
+                      {amount > 0 && <PayDuesButton clubId={club.id} label={`Pay ${money(amount)} dues`} />}
+                    </div>
+                  );
+                })()}
             </section>
             {officers.length > 0 && (
               <section className={`${CARD} p-5`}>

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { stripe } from "@/lib/stripe/server";
-import { PLATFORM_FEE_PERCENT } from "@/lib/config";
+import { PLATFORM_FEE_PERCENT, SOCIETY_SLUG } from "@/lib/config";
 import {
   RENEWAL_WINDOW_DAYS,
   daysUntilPaidThrough,
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     const { data: club } = await supabase
       .from("clubs")
       .select(
-        "id, slug, name, dues_amount_cents, lifetime_dues_amount_cents, stripe_account_id, payouts_enabled"
+        "id, slug, name, dues_amount_cents, lifetime_dues_amount_cents, stripe_account_id, payouts_enabled, stripe_standard_account_id, cards_ready"
       )
       .eq("id", clubId)
       .maybeSingle();
@@ -45,7 +45,13 @@ export async function POST(request: Request) {
     if (!hasAnyDues) {
       return NextResponse.json({ error: "This club has no dues." }, { status: 400 });
     }
-    if (!club.stripe_account_id || !club.payouts_enabled) {
+    // Local clubs collect dues on their own Stripe account (the same one as auctions): the club
+    // is the seller, like auctions. The Society keeps its older setup below.
+    const ownAccount =
+      club.slug !== SOCIETY_SLUG && club.stripe_standard_account_id && club.cards_ready
+        ? (club.stripe_standard_account_id as string)
+        : null;
+    if (!ownAccount && (!club.stripe_account_id || !club.payouts_enabled)) {
       return NextResponse.json(
         { error: "This club isn't set up to collect dues yet." },
         { status: 400 }
@@ -128,6 +134,28 @@ export async function POST(request: Request) {
     // field has to be left off entirely rather than sent as a zero.
     const fee = Math.round(amount * PLATFORM_FEE_PERCENT);
     const origin = request.headers.get("origin") ?? new URL(request.url).origin;
+
+    if (ownAccount) {
+      const own = await stripe.checkout.sessions.create(
+        {
+          mode: "payment",
+          line_items: [
+            {
+              quantity: 1,
+              price_data: { currency: "usd", unit_amount: amount, product_data: { name: `${club.name} ${productLabel}` } },
+            },
+          ],
+          ...(fee > 0 ? { payment_intent_data: { application_fee_amount: fee } } : {}),
+          customer_email: user.email ?? undefined,
+          metadata: { type: "club_dues", clubId: club.id, userId: user.id, memberId: me.id, coversMonths },
+          // Confirmed with Stripe when the member comes back (see the club page).
+          success_url: `${origin}/c/${club.slug}?tab=about&dues=success&dsid={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${origin}/c/${club.slug}?tab=about`,
+        },
+        { stripeAccount: ownAccount }
+      );
+      return NextResponse.json({ url: own.url });
+    }
 
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
