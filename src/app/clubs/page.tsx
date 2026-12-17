@@ -1,9 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { MapPin, Users } from "lucide-react";
+import { ChevronRight, MapPin, Users } from "lucide-react";
 import { pageTitle } from "@/lib/seo/meta";
-import { CLUB_DIRECTORY_PUBLIC, canViewDirectory, clubsStatePath, stateCounts } from "@/lib/clubs/directory";
+import { STATE_NAMES } from "@/lib/stores/places";
+import {
+  CLUB_DIRECTORY_PUBLIC,
+  canViewDirectory,
+  clubsStatePath,
+  finderClubs,
+  myClubs,
+  stateCounts,
+} from "@/lib/clubs/directory";
+import ClubFinder from "./ClubFinder";
+
+const ROLE_LABEL: Record<string, string> = {
+  owner: "Owner",
+  admin: "Officer",
+  officer: "Officer",
+};
 
 export const metadata: Metadata = {
   title: pageTitle("Aquarium Clubs Near You, by State"),
@@ -16,8 +32,28 @@ export const metadata: Metadata = {
 export default async function ClubsHome() {
   const view = await canViewDirectory();
   if (!view.ok) notFound();
-  const states = await stateCounts();
+  const [states, clubs, mine] = await Promise.all([
+    stateCounts(),
+    finderClubs(),
+    view.userId ? myClubs(view.userId) : Promise.resolve([]),
+  ]);
   const total = states.reduce((n, s) => n + s.count, 0);
+
+  // Rough location from the visitor's connection (Vercel adds these), so "Near me"
+  // still works when the browser won't share one.
+  const h = await headers();
+  const ipLat = Number(h.get("x-vercel-ip-latitude"));
+  const ipLng = Number(h.get("x-vercel-ip-longitude"));
+  let ipCity: string | null = h.get("x-vercel-ip-city");
+  try {
+    ipCity = ipCity ? decodeURIComponent(ipCity) : null;
+  } catch {
+    /* keep it as sent */
+  }
+  const approx =
+    h.get("x-vercel-ip-latitude") && Number.isFinite(ipLat) && Number.isFinite(ipLng) && (ipLat !== 0 || ipLng !== 0)
+      ? { lat: ipLat, lng: ipLng, city: ipCity }
+      : null;
 
   return (
     <main className="min-h-screen px-4 pb-28 pt-24 sm:px-6 sm:pb-20 sm:pt-28">
@@ -30,9 +66,48 @@ export default async function ClubsHome() {
         <h1 className="font-display text-3xl text-white sm:text-4xl">Aquarium clubs near you</h1>
         <p className="mt-2 max-w-2xl text-ocean-300">
           {total} local aquarium clubs and fish societies across the US. Clubs hold meetings, auctions and swaps,
-          and they&apos;re the best way to meet fishkeepers near you. Pick your state.
+          and they&apos;re the best way to meet fishkeepers near you.
         </p>
-        <ul className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+
+        {mine.length > 0 && (
+          <section id="mine" className="mt-6 scroll-mt-28">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-ocean-400">Your clubs</h2>
+            <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+              {mine.map((c) => (
+                <li key={c.slug}>
+                  <Link
+                    href={c.href}
+                    className="flex min-h-[56px] items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-2 transition-colors hover:border-amber-400/60"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium text-white">{c.name}</span>
+                      <span className="block text-xs text-ocean-400">
+                        {[
+                          c.status === "pending"
+                            ? "Waiting for approval"
+                            : c.status === "lapsed"
+                              ? "Dues lapsed"
+                              : ROLE_LABEL[c.role ?? ""] ?? "Member",
+                          c.city && c.state ? `${c.city}, ${c.state}` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-ocean-400" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <div className="mt-6">
+          <ClubFinder clubs={clubs} stateNames={STATE_NAMES} approx={approx} />
+        </div>
+
+        <h2 className="mt-10 text-sm font-semibold uppercase tracking-wide text-ocean-400">Browse by state</h2>
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {states.map((s) => (
             <li key={s.code}>
               <Link

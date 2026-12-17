@@ -10,6 +10,8 @@ export type MapPoint = {
   lng: number;
   /** Shown under the name in the popup: "Sacramento, CA" or "5.7 mi". */
   sub?: string | null;
+  /** Where the pin's name links. Shops by default; the club finder passes its own. */
+  href?: string;
   /** The shop this page is about: drawn larger and brighter. */
   main?: boolean;
 };
@@ -107,7 +109,7 @@ export default function StoreMap({
       });
       const wrap = document.createElement("div");
       const a = document.createElement("a");
-      a.href = `/stores/${p.slug}`;
+      a.href = p.href ?? `/stores/${p.slug}`;
       a.textContent = p.name;
       a.style.fontWeight = "600";
       wrap.appendChild(a);

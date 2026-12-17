@@ -20,9 +20,9 @@ const OLD_ORDER_PATH = /^\/(orders|checkout)(\/.*)?$/;
 // on the right listing.
 const LEGACY_PRODUCT_PATH = /^\/marketplace\/([^/]+)\/?$/;
 
-// The multi-club directory is gone. There is one society now, so every
-// /clubs URL — the index, discover, new, start — lands on its front door.
-const LEGACY_CLUBS_PATH = /^\/clubs(\/.*)?$/;
+// The old multi-club pages (/clubs/discover, /new, /start) land on the Society's
+// front door. /clubs itself and /clubs/<state> now belong to the club directory.
+const LEGACY_CLUBS_PATH = /^\/clubs\/(discover|new|start)(\/.*)?$/;
 
 // Inside the iPhone app (its user agent says "UAApp") the club page, which
 // is where people join and pay dues, shows a plain "not in the app" page
