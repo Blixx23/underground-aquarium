@@ -16,6 +16,7 @@ import {
   Newspaper,
   Search,
   Heart,
+  Users,
 } from "lucide-react";
 import {
   MessagesSquare,
@@ -37,6 +38,7 @@ import Avatar from "@/components/profile/Avatar";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
+import { CLUB_DIRECTORY_PUBLIC, CLUBS_NEAR_ME_PATH } from "@/lib/clubs/flags";
 import NotificationBell from "./NotificationBell";
 import MessageBell from "./MessageBell";
 import SearchModal, { openSiteSearch } from "@/components/search/SearchModal";
@@ -246,6 +248,7 @@ export default function Navbar() {
     full_name: string | null;
     username: string | null;
     avatar_url: string | null;
+    is_admin?: boolean | null;
   } | null>(null);
   // Society members in good standing wear the gold ring here too.
   const [inSociety, setInSociety] = useState(false);
@@ -258,7 +261,7 @@ export default function Navbar() {
     let live = true;
     supabase
       .from("profiles")
-      .select("full_name, username, avatar_url")
+      .select("full_name, username, avatar_url, is_admin")
       .eq("id", user.id)
       .maybeSingle()
       .then(({ data }) => {
@@ -541,6 +544,10 @@ export default function Navbar() {
                       { href: "/profile", label: "Dashboard & settings", Icon: Settings },
                       { href: "/feed", label: "The Feed", Icon: Newspaper },
                       { href: "/trophies", label: "Trophies", Icon: Trophy },
+                      // Clubs you're in, plus the club finder. Admins only until the club build is public.
+                      ...(CLUB_DIRECTORY_PUBLIC || me?.is_admin
+                        ? [{ href: CLUBS_NEAR_ME_PATH, label: "My clubs", Icon: Users }]
+                        : []),
                       ...(MY_LISTINGS_ENABLED
                         ? [
                             { href: "/my/listings", label: "My listings", Icon: ClipboardList },
@@ -624,7 +631,12 @@ export default function Navbar() {
               // The Society joins Community; a shop owner's own shop joins Buy & sell.
               const extra: { href: string; label: string; sub: string; Icon: typeof Fish; tint?: string; badge?: number }[] =
                 g0.title === "Community"
-                  ? [{ href: SOCIETY_PATH, label: "The Society", sub: "Members club, badges and awards", Icon: Crown, tint: "text-amber-300" }]
+                  ? [
+                      { href: SOCIETY_PATH, label: "The Society", sub: "Members club, badges and awards", Icon: Crown, tint: "text-amber-300" },
+                      ...(CLUB_DIRECTORY_PUBLIC || me?.is_admin
+                        ? [{ href: CLUBS_NEAR_ME_PATH, label: "Clubs near me", sub: "Your clubs and local fish clubs", Icon: Users }]
+                        : []),
+                    ]
                   : g0.title === "Buy & sell" && user && hasShop
                     ? [{
                         href: myShops.href,

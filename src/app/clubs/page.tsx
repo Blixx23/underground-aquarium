@@ -29,7 +29,8 @@ export const metadata: Metadata = {
   ...(CLUB_DIRECTORY_PUBLIC ? {} : { robots: { index: false, follow: false } }),
 };
 
-export default async function ClubsHome() {
+export default async function ClubsHome({ searchParams }: { searchParams: Promise<{ near?: string }> }) {
+  const { near } = await searchParams;
   const view = await canViewDirectory();
   if (!view.ok) notFound();
   const [states, clubs, mine] = await Promise.all([
@@ -103,7 +104,7 @@ export default async function ClubsHome() {
         )}
 
         <div className="mt-6">
-          <ClubFinder clubs={clubs} stateNames={STATE_NAMES} approx={approx} />
+          <ClubFinder clubs={clubs} stateNames={STATE_NAMES} approx={approx} autoLocate={near === "1"} />
         </div>
 
         <h2 className="mt-10 text-sm font-semibold uppercase tracking-wide text-ocean-400">Browse by state</h2>

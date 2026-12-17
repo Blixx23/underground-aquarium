@@ -31,8 +31,11 @@ export default function ClubFinder({
   clubs,
   stateNames,
   approx,
+  autoLocate = false,
 }: {
   clubs: FinderClub[];
+  /** Opened from the menu's "Clubs near me": start Near me right away. */
+  autoLocate?: boolean;
   stateNames: Record<string, string>;
   approx: { lat: number; lng: number; city: string | null } | null;
 }) {
@@ -134,6 +137,15 @@ export default function ClubFinder({
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
     );
   }
+
+  const asked = useRef(false);
+  useEffect(() => {
+    if (autoLocate && !asked.current) {
+      asked.current = true;
+      findMe();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoLocate]);
 
   // What to list: a town someone typed, else their location, else name matches.
   const center = townLookup ?? (words.length ? null : spot);

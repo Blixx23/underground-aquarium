@@ -6,10 +6,10 @@ import { clubPoint } from "@/lib/clubs/where";
 
 /**
  * The club directory: our list of US aquarium clubs, each with an "Unclaimed" page an officer
- * can claim. Part of the hidden club build: until this switch is on, only admins can see it,
- * it's noindex and it's out of the sitemap. Flip to true when Chris says we're public.
+ * can claim. Part of the hidden club build: see the switch in ./flags.
  */
-export const CLUB_DIRECTORY_PUBLIC = false;
+import { CLUB_DIRECTORY_PUBLIC } from "@/lib/clubs/flags";
+export { CLUB_DIRECTORY_PUBLIC };
 
 export const CLUBS_BASE = "/clubs";
 export const clubsStatePath = (code: string) => `${CLUBS_BASE}/${code.toLowerCase()}`;
