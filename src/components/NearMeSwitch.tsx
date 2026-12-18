@@ -33,7 +33,7 @@ export default function NearMeSwitch({ current }: { current: "stores" | "clubs" 
     <Link
       href={href}
       aria-current={current === key ? "page" : undefined}
-      className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-medium transition-colors sm:flex-none ${
+      className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-medium transition-colors ${
         current === key ? "bg-emerald-600 text-white" : "text-ocean-300 hover:text-white"
       }`}
     >
@@ -41,7 +41,8 @@ export default function NearMeSwitch({ current }: { current: "stores" | "clubs" 
     </Link>
   );
   return (
-    <div className="mb-5 flex w-full gap-1 rounded-xl border border-ocean-800/60 bg-ocean-900/40 p-1 sm:inline-flex sm:w-auto">
+    // Two equal columns, so both halves match even though the labels differ in length.
+    <div className="mb-5 grid w-full grid-cols-2 gap-1 rounded-xl border border-ocean-800/60 bg-ocean-900/40 p-1 sm:w-fit">
       {tab("stores", "/stores?near=1", "Fish Stores", MapPin)}
       {tab("clubs", CLUBS_NEAR_ME_PATH, "Clubs", Users)}
     </div>
