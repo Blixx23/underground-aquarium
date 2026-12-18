@@ -33,6 +33,7 @@ const ICONS: Record<SiteGroupKey, LucideIcon> = {
   species: Fish,
   breeding: Egg,
   stores: Store,
+  clubs: Users,
   forums: MessagesSquare,
   events: CalendarDays,
   glossary: BookOpen,

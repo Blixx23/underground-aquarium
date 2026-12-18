@@ -63,6 +63,8 @@ type NavItem = {
   label: string;
   href?: string;
   society?: boolean;
+  /** A short dropdown (one column, under the item) instead of the wide More panel. */
+  compact?: boolean;
   children?: NavChild[];
 };
 
@@ -94,11 +96,15 @@ const GROUP_TINT: Record<string, string> = {
   Community: "text-violet-300",
   Learn: "text-amber-300",
   Tools: "text-sky-300",
+  "Near you": "text-emerald-300",
 };
 const MORE_ICONS: Record<string, typeof Fish> = {
   "/events": CalendarDays,
   "/trophies": Trophy,
   "/stores": MapPin,
+  "/stores?near=1": Store,
+  "/clubs?near=1": Users,
+  [SOCIETY_PATH]: Crown,
   "/species": Fish,
   "/courses": GraduationCap,
   "/glossary": BookOpen,
@@ -158,6 +164,14 @@ export default function Navbar() {
     if (base === "/marketplace") {
       return ["/marketplace", "/listings", "/listing", "/post"].some(
         (p) => pathname === p || pathname.startsWith(p + "/")
+      );
+    }
+    if (base === "/clubs") {
+      // The directory and any local club's page (the Society's own pages are under More).
+      return (
+        pathname === "/clubs" ||
+        pathname.startsWith("/clubs/") ||
+        (pathname.startsWith("/c/") && !pathname.startsWith(`/c/${SOCIETY_SLUG}`))
       );
     }
     if (base === SOCIETY_PATH) {
@@ -275,6 +289,32 @@ export default function Navbar() {
     };
   }, [supabase, user]);
 
+  // While the club build is hidden, only admins see it in the menu. Then: one "Near Me" for
+  // shops and clubs in place of Shops Near Me and The Society (the Society moves under More).
+  const clubsOn = CLUB_DIRECTORY_PUBLIC || !!me?.is_admin;
+  const navItems: NavItem[] = clubsOn
+    ? nav.flatMap((item): NavItem[] => {
+        if (item.href === "/stores?near=1") {
+          return [
+            {
+              label: "Near Me",
+              compact: true,
+              children: [
+                { label: "Fish Stores", href: "/stores?near=1", group: "Near you" },
+                { label: "Clubs", href: CLUBS_NEAR_ME_PATH, group: "Near you" },
+              ],
+            },
+          ];
+        }
+        // One lookup item covers clubs now, so The Society's spot goes away (it moves under More).
+        if (item.society) return [];
+        if (item.label === "More" && item.children) {
+          return [{ ...item, children: [{ label: "The Society", href: SOCIETY_PATH, group: "Community" }, ...item.children] }];
+        }
+        return [item];
+      })
+    : nav;
+
   const displayName =
     me?.full_name?.trim() ||
     me?.username ||
@@ -342,7 +382,7 @@ export default function Navbar() {
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-1">
-          {nav.map((item) =>
+          {navItems.map((item) =>
             item.children ? (
               <div
                 key={item.label}
@@ -365,10 +405,15 @@ export default function Navbar() {
                   )}
                 </button>
                 {dropdown === item.label && (
-                  <div className="absolute top-full right-0 pt-2">
-                    <div className="w-[36rem] rounded-xl border border-ocean-700/50 bg-ocean-900/95 p-4 shadow-2xl shadow-ocean-950/80 backdrop-blur-xl">
+                  <div className={cn("absolute top-full pt-2", item.compact ? "left-0" : "right-0")}>
+                    <div
+                      className={cn(
+                        "rounded-xl border border-ocean-700/50 bg-ocean-900/95 shadow-2xl shadow-ocean-950/80 backdrop-blur-xl",
+                        item.compact ? "w-56 p-2" : "w-[36rem] p-4"
+                      )}
+                    >
                       {/* Three columns of places; Help sits on its own row underneath so it never lands in a stray gap. */}
-                      <div className="grid grid-cols-3 gap-4">
+                      <div className={cn("grid gap-4", item.compact ? "grid-cols-1" : "grid-cols-3")}>
                         {[...new Set(item.children.map((c) => c.group ?? ""))]
                           .filter((g) => g !== "Help")
                           .map((g) => (

@@ -82,6 +82,7 @@ const KINDS: Record<string, KindMeta> = {
   auction_sold: { icon: "trophy", tone: "emerald", category: "other", label: "lots you sold", mutable: true },
   club_post: { icon: "society", tone: "emerald", category: "other", label: "club posts", mutable: true },
   club_post_comment: { icon: "comment", tone: "sky", category: "other", label: "comments on your club posts", mutable: true },
+  club_joined: { icon: "society", tone: "emerald", category: "other", label: "clubs you asked about joining", mutable: true },
 };
 
 export function kindOf(type: string | null | undefined): KindMeta {

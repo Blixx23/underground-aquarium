@@ -22,6 +22,7 @@ import CheckinPanel, { type CheckinHistory } from "./CheckinPanel";
 import AuctionsPanel, { type HqAuction } from "./AuctionsPanel";
 import FeedPanel from "./FeedPanel";
 import SetupChecklist, { type SetupStep } from "./SetupChecklist";
+import PromotePanel from "./PromotePanel";
 import MembershipTypesEditor from "./MembershipTypesEditor";
 import { loadMembershipTypes } from "@/lib/clubs/membershipTypes";
 import { clubAcceptedTerms, refreshCardsReady, stripeDetailsSubmitted } from "@/lib/auctions/payments";
@@ -479,6 +480,14 @@ export default async function ClubAdminPage({
       subtitle: "Your club's own programs, shown on your page",
       accent: "amber",
       slot: <BoardsEditor clubId={club.id} boards={boards} members={boardMembers} />,
+    });
+
+    sections.push({
+      key: "promote",
+      title: "Promote",
+      subtitle: "Posters with QR codes for sign-ups and check-in",
+      accent: "emerald",
+      slot: <PromotePanel clubName={club.name} clubSlug={slug} />,
     });
   }
 

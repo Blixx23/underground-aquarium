@@ -62,13 +62,16 @@ You can also look up columns: select column_name from information_schema.columns
   sort_by 'score'/'manual', position). club_board_entries (board_id, club_id, user_id or typed name, score number,
   score_text, note, position). Officers type these in; we don't score anything. The Society's awards are separate.
 - club_checkin_sessions: a meeting's check-in (club_id, event_id, started_by, secret = server only, rough anchor_lat/lng,
-  opened_at, closes_at, closed_at). club_checkins (session_id, club_id, user_id, near true/false/null, created_at) =
-  attendance. 10 members with week-old accounts at one meeting sets clubs.verified_at with verified_via 'checkins';
+  opened_at, closes_at, closed_at). club_checkins (session_id, club_id, user_id, near (old, unused), via = 'screen' for the
+  live code or 'poster' for the printed check-in poster, created_at) = attendance. 10 members with week-old accounts
+  checking in by 'screen' at one meeting sets clubs.verified_at with verified_via 'checkins' (posters don't count);
   clubs with payouts_enabled also show Verified. Members' locations are never stored.
 - known_clubs: our list of 340 US aquarium clubs (slug, name, city, region = state code, country, focus, listed =
   false if it may have closed, hidden, claimed_club_id/claimed_by/claimed_at). Pages at /clubs/<state>/<slug>
   ("Unclaimed" with a Claim button). Claiming makes a real club page. Directory is admin-only until
-  CLUB_DIRECTORY_PUBLIC in src/lib/clubs/directory.ts is turned on.
+  CLUB_DIRECTORY_PUBLIC in src/lib/clubs/flags.ts is turned on. known_club_watchers (known_club_id, user_id, created_at):
+  people who tapped "Notify me when they join" on an unclaimed club; they get a club_joined notification when it's
+  claimed, then the rows are deleted. A high count is a good reason to reach out to that club.
 - auctions: a club's online auction (club_id, slug, title, status 'draft'/'live'/'ended'/'cancelled', starts_at, ends_at,
   bid_increment_cents, extend_seconds, cards_enabled, platform_fee_bps = our fee saved per auction). auction_lots (public:
   lot_number, title, species_id, seller_id, starting/current_bid_cents, bid_count, ends_at, status 'open'/'sold'/'unsold'/

@@ -60,7 +60,12 @@ export async function maybeVerifyFromCheckins(clubId: string, sessionId: string)
   const { data: club } = await supabaseAdmin.from("clubs").select("verified_at").eq("id", clubId).maybeSingle();
   if (!club || club.verified_at) return false;
 
-  const { data: rows } = await supabaseAdmin.from("club_checkins").select("user_id").eq("session_id", sessionId);
+  // Only the live screen code counts: a photo of the printed poster works from anywhere.
+  const { data: rows } = await supabaseAdmin
+    .from("club_checkins")
+    .select("user_id")
+    .eq("session_id", sessionId)
+    .eq("via", "screen");
   const ids = Array.from(new Set((rows ?? []).map((r) => r.user_id as string)));
   if (ids.length < VERIFY_AT) return false;
 

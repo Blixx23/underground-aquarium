@@ -97,5 +97,31 @@ export async function POST(req: Request) {
     );
   }
 
+  await tellWatchers(known.id as string, known.name as string, club.slug as string, user.id);
   return NextResponse.json({ ok: true, slug: club.slug });
+}
+
+/** Everyone who tapped "Notify me when they join" hears the club is here, then the list is cleared. */
+async function tellWatchers(knownClubId: string, clubName: string, slug: string, claimerId: string) {
+  try {
+    const { data: rows } = await supabaseAdmin
+      .from("known_club_watchers")
+      .select("user_id")
+      .eq("known_club_id", knownClubId);
+    const ids = (rows ?? []).map((r) => r.user_id as string).filter((id) => id && id !== claimerId);
+    const notes = ids.map((uid) => ({
+      user_id: uid,
+      type: "club_joined",
+      title: `${clubName} is on Underground Aquarium`,
+      body: "You asked to hear when they joined. Open their page to join the club.",
+      link: `/c/${slug}`,
+    }));
+    for (let i = 0; i < notes.length; i += 500) {
+      await supabaseAdmin.from("notifications").insert(notes.slice(i, i + 500));
+    }
+    await supabaseAdmin.from("known_club_watchers").delete().eq("known_club_id", knownClubId);
+  } catch (e) {
+    // Never undo a claim over a notification.
+    console.error("[club claim watchers]", e);
+  }
 }

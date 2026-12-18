@@ -35,7 +35,7 @@ export const NOTIFICATION_GROUPS: NotificationGroup[] = [
   { key: "shop_weekly", label: "Your shop: weekly report", sub: "Monday morning: how many people saw your shop, calls, directions and a tip", types: ["shop_weekly"] },
   { key: "society", label: "Society", sub: "Membership applications, dues and Society notices", types: ["club_application", "club_dues", "club_approved", "club_honorary", "club_invite"] },
   { key: "auctions", label: "Club auctions", sub: "Outbid alerts, lots you won, and lots you sold", types: ["auction_outbid", "auction_won", "auction_sold"] },
-  { key: "my_clubs", label: "Your clubs", sub: "New posts in clubs you belong to, and comments on your club posts", types: ["club_post", "club_post_comment"] },
+  { key: "my_clubs", label: "Your clubs", sub: "New posts in clubs you belong to, comments on your club posts, and clubs you asked about joining", types: ["club_post", "club_post_comment", "club_joined"] },
   { key: "events", label: "Events", sub: "Events you're part of, and a reminder the day before", types: ["event", "event_reminder"] },
   { key: "water_reminder", label: "Water test reminders", sub: "Only if you turn them on in Water Check", types: ["water_reminder"] },
   { key: "comeback", label: "While you were away", sub: "After two weeks away: what's new near you, once", types: ["comeback"] },

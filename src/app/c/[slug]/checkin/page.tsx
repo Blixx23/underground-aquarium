@@ -15,11 +15,13 @@ export default async function CheckinPage({
 }) {
   const { slug } = await params;
   const { s, c } = await searchParams;
-  const here = `/c/${slug}/checkin?s=${encodeURIComponent(s ?? "")}&c=${encodeURIComponent(c ?? "")}`;
+  // No code in the link means it came from the printed poster.
+  const poster = !s && !c;
+  const here = poster ? `/c/${slug}/checkin` : `/c/${slug}/checkin?s=${encodeURIComponent(s ?? "")}&c=${encodeURIComponent(c ?? "")}`;
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(here)}`);
-  return <CheckinClient sessionId={s ?? ""} code={c ?? ""} />;
+  return <CheckinClient sessionId={s ?? ""} code={c ?? ""} clubSlug={poster ? slug : null} />;
 }

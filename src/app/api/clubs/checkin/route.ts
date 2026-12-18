@@ -19,6 +19,8 @@ import {
  *   status  { sessionId }                      officer screen: current code, who's checked in
  *   close   { sessionId }                      officer ends check-in
  *   checkin { sessionId, code, lat?, lng? }    member scans the QR code
+ *   checkin_poster { clubSlug }                member scans the printed poster (Promote tab): works while
+ *                                              check-in is open, but doesn't count toward Verified
  */
 
 type Body = {
@@ -29,6 +31,7 @@ type Body = {
   code?: string;
   lat?: number | null;
   lng?: number | null;
+  clubSlug?: string;
 };
 
 const err = (message: string, status = 400) => NextResponse.json({ error: message }, { status });
@@ -59,7 +62,23 @@ export async function POST(req: Request) {
   };
   let session: Session | null = null;
   let clubId = b.clubId ?? null;
-  if (action !== "start") {
+  if (action === "checkin_poster") {
+    // The poster never changes, so it finds whatever check-in the club has open right now.
+    const { data: c } = await supabaseAdmin.from("clubs").select("id").eq("slug", b.clubSlug ?? "").maybeSingle();
+    if (!c) return err("Club not found.", 404);
+    const { data } = await supabaseAdmin
+      .from("club_checkin_sessions")
+      .select("id, club_id, secret, anchor_lat, anchor_lng, closes_at, closed_at")
+      .eq("club_id", c.id)
+      .is("closed_at", null)
+      .gt("closes_at", new Date().toISOString())
+      .order("opened_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (!data) return err("Check-in isn't open right now. An officer opens it at the start of the meeting.", 404);
+    session = data as Session;
+    clubId = c.id as string;
+  } else if (action !== "start") {
     const { data } = await supabaseAdmin
       .from("club_checkin_sessions")
       .select("id, club_id, secret, anchor_lat, anchor_lng, closes_at, closed_at")
@@ -167,6 +186,20 @@ export async function POST(req: Request) {
       if (error) return err(error.message, 500);
       const justVerified = await maybeVerifyFromCheckins(club.id, session!.id);
       return NextResponse.json({ ok: true, clubName: club.name, clubSlug: club.slug, justVerified });
+    }
+
+    case "checkin_poster": {
+      if (!viewer.isMember) {
+        return err(`You need to be a member of ${club.name} to check in. Ask an officer to add you.`, 403);
+      }
+      const { error } = await supabaseAdmin
+        .from("club_checkins")
+        .upsert(
+          { session_id: session!.id, club_id: club.id, user_id: user.id, via: "poster" },
+          { onConflict: "session_id,user_id", ignoreDuplicates: true }
+        );
+      if (error) return err(error.message, 500);
+      return NextResponse.json({ ok: true, clubName: club.name, clubSlug: club.slug, justVerified: false });
     }
 
     default:

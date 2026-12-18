@@ -1,6 +1,8 @@
 import { fillTokens, TOKEN_COLUMNS, type TokenRow } from "@/lib/data/tokens";
 import "server-only";
 import { supabasePublic } from "@/lib/supabase/public";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { stateName } from "@/lib/stores/places";
 import { getHelpSections } from "@/lib/help/content";
 import { searchHelpFull, makeSnippet } from "@/lib/help/search";
 import { queryTerms } from "@/lib/search/terms";
@@ -227,6 +229,30 @@ const loadStores = () =>
         .range(a, b)
     )
   );
+
+type ClubRow = { slug: string; name: string; city: string | null; region: string | null; focus: string | null; claimed_club_id: string | null };
+
+// The club directory (known_clubs is server-only, so this uses the admin client), plus each
+// claimed club's own page address.
+const loadClubs = () =>
+  cached("clubs", 30 * MIN, async () => {
+    const rows = await allRows<ClubRow>((a, b) =>
+      supabaseAdmin
+        .from("known_clubs")
+        .select("slug, name, city, region, focus, claimed_club_id")
+        .eq("country", "US")
+        .eq("listed", true)
+        .eq("hidden", false)
+        .order("name")
+        .range(a, b)
+    );
+    const claimedIds = rows.map((r) => r.claimed_club_id).filter((id): id is string => !!id);
+    const { data } = claimedIds.length
+      ? await supabaseAdmin.from("clubs").select("id, slug").in("id", claimedIds)
+      : { data: [] as { id: string; slug: string }[] };
+    const slugs = new Map((data ?? []).map((c) => [c.id as string, c.slug as string]));
+    return rows.map((r) => ({ ...r, page: r.claimed_club_id ? slugs.get(r.claimed_club_id) ?? null : null }));
+  });
 
 type ListingRow = {
   slug: string;
@@ -472,6 +498,20 @@ async function storesGroup(terms: string[], n: number): Promise<SiteHit[]> {
   );
 }
 
+async function clubsGroup(terms: string[], n: number): Promise<SiteHit[]> {
+  const rows = await loadClubs();
+  return rank(
+    rows,
+    (c) =>
+      score(terms, c.name, [c.city ?? "", c.region ?? "", c.region ? stateName(c.region) : "", c.focus ?? "", "club society aquarium fish"]),
+    n
+  ).map(({ r: c }) => ({
+    title: c.name,
+    href: c.page ? `/c/${c.page}` : `/clubs/${(c.region ?? "").toLowerCase()}/${c.slug}`,
+    subtitle: [[c.city, c.region].filter(Boolean).join(", "), c.focus].filter(Boolean).join(" · ") || undefined,
+  }));
+}
+
 async function listingsGroup(terms: string[], n: number): Promise<SiteHit[]> {
   const now = new Date().toISOString();
   const rows = (await loadListings()).filter((l) => l.expires_at > now);
@@ -544,7 +584,16 @@ function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
  * Search everything, or just one kind of result (`only`) with room for more
  * of it: the filter chips on the /search page.
  */
-export async function siteSearch(rawQ: string, perGroup = 5, only?: SiteGroupKey | null): Promise<SiteSearchResult> {
+/**
+ * `clubs`: include the club directory. Off for everyone until the club build is public,
+ * except admins (the caller decides; see src/lib/clubs/flags.ts).
+ */
+export async function siteSearch(
+  rawQ: string,
+  perGroup = 5,
+  only?: SiteGroupKey | null,
+  { clubs = false }: { clubs?: boolean } = {}
+): Promise<SiteSearchResult> {
   const typed = rawQ.trim().slice(0, 100);
   if (typed.length < 2) return { groups: [], correctedTo: null };
   const n = Math.min(Math.max(perGroup, 1), only ? 40 : 20);
@@ -574,6 +623,7 @@ export async function siteSearch(rawQ: string, perGroup = 5, only?: SiteGroupKey
     species: hasTerms && want("species") ? speciesGroup(terms, n) : none(),
     listings: hasTerms && want("listings") ? listingsGroup(terms, n) : none(),
     stores: hasTerms && want("stores") ? storesGroup(terms, n) : none(),
+    clubs: clubs && hasTerms && want("clubs") ? clubsGroup(terms, n) : none(),
     forums: q.length >= 3 && want("forums") ? forumsGroup(q, n) : none(),
     breeding: hasTerms && want("breeding") ? breedingGroup(terms, n) : none(),
     events: hasTerms && want("events") ? eventsGroup(terms, n) : none(),
@@ -589,6 +639,7 @@ export async function siteSearch(rawQ: string, perGroup = 5, only?: SiteGroupKey
     ? {
         forums: { label: "Search inside the forums", href: `/forums/search?q=${enc}` },
         stores: { label: "Open the store directory", href: `/stores?q=${enc}` },
+        clubs: { label: "Find clubs near you", href: "/clubs?near=1" },
         help: { label: "More in the Help Center", href: "/help" },
       }
     : Object.fromEntries(

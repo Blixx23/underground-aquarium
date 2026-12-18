@@ -8,7 +8,16 @@ import { BadgeCheck, CheckCircle2, Loader2 } from "lucide-react";
  * The member's side of meeting check-in: one tap. The code on the screen changes every
  * 30 seconds, so a photo of it sent to someone at home stops working within about 2 minutes.
  */
-export default function CheckinClient({ sessionId, code }: { sessionId: string; code: string }) {
+export default function CheckinClient({
+  sessionId,
+  code,
+  clubSlug = null,
+}: {
+  sessionId: string;
+  code: string;
+  /** Set when the link came from the printed poster, which has no code in it. */
+  clubSlug?: string | null;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ clubName: string; clubSlug: string; justVerified: boolean } | null>(null);
@@ -20,7 +29,7 @@ export default function CheckinClient({ sessionId, code }: { sessionId: string; 
       const res = await fetch("/api/clubs/checkin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "checkin", sessionId, code }),
+        body: JSON.stringify(clubSlug ? { action: "checkin_poster", clubSlug } : { action: "checkin", sessionId, code }),
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || "Couldn't check you in. Try scanning again.");
@@ -59,12 +68,12 @@ export default function CheckinClient({ sessionId, code }: { sessionId: string; 
             <button
               type="button"
               onClick={checkIn}
-              disabled={busy || !sessionId || !code}
+              disabled={busy || (!clubSlug && (!sessionId || !code))}
               className="mt-6 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 font-medium text-white hover:bg-emerald-500 disabled:opacity-50"
             >
               {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <CheckCircle2 className="h-5 w-5" />} Check in
             </button>
-            {(!sessionId || !code) && (
+            {!clubSlug && (!sessionId || !code) && (
               <p className="mt-4 text-sm text-coral-400">This link is missing its code. Scan the code on the screen again.</p>
             )}
             {error && <p className="mt-4 text-sm text-coral-400">{error}</p>}

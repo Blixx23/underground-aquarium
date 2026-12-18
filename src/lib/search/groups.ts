@@ -7,6 +7,7 @@ export type SiteGroupKey =
   | "species"
   | "breeding"
   | "stores"
+  | "clubs"
   | "forums"
   | "events"
   | "glossary"
@@ -19,6 +20,7 @@ export const GROUP_LABELS: Record<SiteGroupKey, string> = {
   species: "Fish species & care",
   breeding: "Breeding guides",
   stores: "Fish stores",
+  clubs: "Clubs",
   forums: "Forums",
   events: "Events",
   glossary: "Glossary",
@@ -28,7 +30,7 @@ export const GROUP_LABELS: Record<SiteGroupKey, string> = {
 // People first (searching a name almost always means a member), then real
 // answers: fish, care, stores, ads, the community. "How the site works" help
 // articles always come last.
-export const ORDER: SiteGroupKey[] = ["people", "species", "glossary", "stores", "listings", "forums", "breeding", "events", "courses", "help"];
+export const ORDER: SiteGroupKey[] = ["people", "species", "glossary", "stores", "clubs", "listings", "forums", "breeding", "events", "courses", "help"];
 
 export function isGroupKey(v: unknown): v is SiteGroupKey {
   return typeof v === "string" && (ORDER as string[]).includes(v);

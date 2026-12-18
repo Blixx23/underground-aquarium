@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
+import { Megaphone,
   Settings,
   CreditCard,
   Trophy,
@@ -18,7 +18,7 @@ import {
 type Tone = "amber" | "emerald" | "ocean" | "coral";
 
 export type AdminSection = {
-  key: "settings" | "dues" | "awards" | "boards" | "checkin" | "auctions" | "feed" | "requests" | "link-badge" | "danger";
+  key: "settings" | "dues" | "awards" | "boards" | "checkin" | "auctions" | "feed" | "promote" | "requests" | "link-badge" | "danger";
   title: string;
   subtitle?: string;
   badge?: { text: string; tone: Tone };
@@ -31,6 +31,7 @@ const ICONS = {
   dues: CreditCard,
   awards: Trophy,
   boards: ListOrdered,
+  promote: Megaphone,
   checkin: QrCode,
   auctions: Gavel,
   feed: MessageSquare,

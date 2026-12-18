@@ -6,6 +6,7 @@ import { Trophy, Megaphone } from "lucide-react";
 import { supabasePublic } from "@/lib/supabase/public";
 import StoreDirectory from "./StoreDirectory";
 import SuggestStore from "./SuggestStore";
+import NearMeSwitch from "@/components/NearMeSwitch";
 import OsmCredit from "@/components/stores/OsmCredit";
 import { shareMeta } from "@/lib/seo/share";
 
@@ -171,6 +172,7 @@ export default async function StoresPage({
     <main className="min-h-screen px-6 pb-20 pt-24">
       <div className="mx-auto max-w-6xl">
         <div className="mb-6 max-w-2xl">
+          <NearMeSwitch current="stores" />
           <h1 className="font-display text-3xl text-white sm:text-4xl">
             Find a fish store
           </h1>

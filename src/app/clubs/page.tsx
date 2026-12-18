@@ -14,6 +14,7 @@ import {
   stateCounts,
 } from "@/lib/clubs/directory";
 import ClubFinder from "./ClubFinder";
+import NearMeSwitch from "@/components/NearMeSwitch";
 
 const ROLE_LABEL: Record<string, string> = {
   owner: "Owner",
@@ -64,6 +65,7 @@ export default async function ClubsHome({ searchParams }: { searchParams: Promis
             Test version. Only admins can see the club directory right now.
           </div>
         )}
+        <NearMeSwitch current="clubs" />
         <h1 className="font-display text-3xl text-white sm:text-4xl">Aquarium clubs near you</h1>
         <p className="mt-2 max-w-2xl text-ocean-300">
           {total}{" "}local aquarium clubs and fish societies across the US. Clubs hold meetings, auctions and swaps,
