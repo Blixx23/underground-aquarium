@@ -18,6 +18,7 @@ import { loadMembershipTypes } from "@/lib/clubs/membershipTypes";
 import { formatPaidThrough, renewalState } from "@/lib/society/renewal";
 import { loadBoards, type Board } from "@/lib/clubs/boards";
 import type { ClubFeatures, ClubViewer } from "@/lib/clubs/site";
+import { CLUB_CARD } from "@/lib/clubs/ui";
 
 /**
  * The club's own website on Underground Aquarium (hidden test build).
@@ -45,7 +46,7 @@ export type ClubSiteClub = {
 
 type Tab = "home" | "events" | "auctions" | "boards" | "about" | "members";
 
-const CARD = "rounded-2xl border border-ocean-800/60 bg-ocean-900/40";
+const CARD = CLUB_CARD;
 const money = (cents: number) => `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`;
 
 type Person = { id: string; username: string | null; full_name: string | null; avatar_url: string | null };
@@ -299,12 +300,12 @@ export default async function ClubSite({
               // eslint-disable-next-line @next/next/no-img-element
               <img src={club.logo_url} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover sm:h-16 sm:w-16 sm:rounded-2xl" />
             ) : (
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ocean-800 font-display text-xl text-ocean-200 sm:h-16 sm:w-16 sm:rounded-2xl sm:text-2xl">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ocean-800 font-serif font-semibold text-xl text-ocean-200 sm:h-16 sm:w-16 sm:rounded-2xl sm:text-2xl">
                 {club.name.slice(0, 1)}
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <h1 className="break-words font-display text-xl leading-tight text-white sm:text-3xl">{club.name}</h1>
+              <h1 className="break-words font-serif font-semibold text-xl leading-tight text-white sm:text-3xl">{club.name}</h1>
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-ocean-400 sm:text-sm">
                 {where && (
                   <span className="inline-flex items-center gap-1">
@@ -504,19 +505,19 @@ export default async function ClubSite({
               </Link>
             )}
             <section className={`${CARD} p-5`}>
-              <h2 className="mb-2 font-display text-lg text-white">Who we are</h2>
+              <h2 className="mb-2 font-serif font-semibold text-lg text-white">Who we are</h2>
               <p className="whitespace-pre-line text-ocean-200">
                 {club.description || "This club hasn't written its About section yet."}
               </p>
             </section>
             {club.meeting_info && (
               <section className={`${CARD} p-5`}>
-                <h2 className="mb-2 font-display text-lg text-white">Meetings</h2>
+                <h2 className="mb-2 font-serif font-semibold text-lg text-white">Meetings</h2>
                 <p className="whitespace-pre-line text-ocean-200">{club.meeting_info}</p>
               </section>
             )}
             <section id="dues" className={`${CARD} scroll-mt-36 p-5`}>
-              <h2 className="mb-2 font-display text-lg text-white">Dues</h2>
+              <h2 className="mb-2 font-serif font-semibold text-lg text-white">Dues</h2>
               {duesJustPaid && (
                 <p className="mb-3 rounded-lg bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300">
                   Thanks! Your dues are paid. A receipt is on its way to your email.
@@ -588,7 +589,7 @@ export default async function ClubSite({
             </section>
             {officers.length > 0 && (
               <section className={`${CARD} p-5`}>
-                <h2 className="mb-3 font-display text-lg text-white">Officers</h2>
+                <h2 className="mb-3 font-serif font-semibold text-lg text-white">Officers</h2>
                 <ul className="space-y-3">
                   {officers.map((o) => {
                     const p = memberPeople.get(o.user_id as string);
@@ -610,7 +611,7 @@ export default async function ClubSite({
             )}
             <ClubBoards boards={boards} />
             <section className={`${CARD} p-5`}>
-              <h2 className="mb-2 font-display text-lg text-white">New here?</h2>
+              <h2 className="mb-2 font-serif font-semibold text-lg text-white">New here?</h2>
               <p className="text-ocean-200">
                 Come to a meeting. You don&apos;t need to be a member to visit, and nobody expects you to know
                 everything. Bring questions, and bring a bag if there&apos;s a swap or auction.
@@ -627,7 +628,7 @@ export default async function ClubSite({
         )}
         {tab === "members" && canSeeMembers && (
           <section className={`${CARD} mt-5 p-5`}>
-            <h2 className="mb-1 flex items-center gap-2 font-display text-lg text-white">
+            <h2 className="mb-1 flex items-center gap-2 font-serif font-semibold text-lg text-white">
               <Lock className="h-4 w-4 text-ocean-400" /> Members
             </h2>
             <p className="mb-4 text-xs text-ocean-400">Only club members can see this list.</p>

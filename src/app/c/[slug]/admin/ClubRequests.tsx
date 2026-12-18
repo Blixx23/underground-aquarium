@@ -102,7 +102,7 @@ export default function ClubRequests({ requests }: { requests: Request[] }) {
                   <button
                     onClick={() => approve(r.id)}
                     disabled={busy}
-                    className="inline-flex items-center gap-1 rounded-full bg-emerald-700/80 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-600 transition-colors disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-xl bg-emerald-700/80 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-600 transition-colors disabled:opacity-50"
                   >
                     {busy ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -114,7 +114,7 @@ export default function ClubRequests({ requests }: { requests: Request[] }) {
                   <button
                     onClick={() => decline(r.id, label)}
                     disabled={busy}
-                    className="inline-flex items-center gap-1 rounded-full border border-ocean-700/60 px-3 py-1 text-xs text-ocean-300 hover:text-coral-300 transition-colors disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-xl border border-ocean-700/60 px-3 py-1 text-xs text-ocean-300 hover:text-coral-300 transition-colors disabled:opacity-50"
                   >
                     <X className="w-3.5 h-3.5" /> Decline
                   </button>

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import EventCoverUpload from "@/app/events/EventCoverUpload";
+import { CLUB_INPUT } from "@/lib/clubs/ui";
 
 export type ClubEvent = {
   id: string;
@@ -80,8 +81,7 @@ function toLocalInput(iso: string | null) {
   )}:${pad(d.getMinutes())}`;
 }
 
-const inputClass =
-  "w-full rounded-lg bg-ocean-900/60 border border-ocean-800/60 px-3 py-2 text-sm text-white placeholder-ocean-600 focus:outline-none focus:border-ocean-500 transition-colors";
+const inputClass = CLUB_INPUT;
 
 export default function ClubEvents({
   clubId,
@@ -394,7 +394,7 @@ export default function ClubEvents({
       {isOfficer && mode === null && (
         <button
           onClick={openNew}
-          className="mb-5 inline-flex items-center gap-1.5 rounded-full bg-ocean-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-ocean-600"
+          className="mb-5 inline-flex items-center gap-1.5 rounded-xl bg-ocean-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-ocean-600"
         >
           <Plus className="h-4 w-4" /> Add event
         </button>
@@ -414,7 +414,7 @@ export default function ClubEvents({
               <button
                 type="button"
                 onClick={() => setKind("meeting")}
-                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                className={`rounded-xl px-4 py-1.5 text-sm font-medium transition-colors ${
                   kind === "meeting"
                     ? "bg-ocean-600 text-white"
                     : "text-ocean-300 hover:text-white"
@@ -425,7 +425,7 @@ export default function ClubEvents({
               <button
                 type="button"
                 onClick={() => setKind("event")}
-                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                className={`rounded-xl px-4 py-1.5 text-sm font-medium transition-colors ${
                   kind === "event"
                     ? "bg-ocean-600 text-white"
                     : "text-ocean-300 hover:text-white"
@@ -557,7 +557,7 @@ export default function ClubEvents({
             <button
               onClick={save}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-full bg-ocean-700 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-ocean-600 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-ocean-700 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-ocean-600 disabled:opacity-60"
             >
               {busy && <Loader2 className="h-4 w-4 animate-spin" />}
               {mode === "new" ? "Add" : "Save changes"}
@@ -565,7 +565,7 @@ export default function ClubEvents({
             <button
               onClick={() => setMode(null)}
               disabled={busy}
-              className="rounded-full bg-ocean-800 px-4 py-2 text-sm text-ocean-200 transition-colors hover:bg-ocean-700 disabled:opacity-60"
+              className="rounded-xl bg-ocean-800 px-4 py-2 text-sm text-ocean-200 transition-colors hover:bg-ocean-700 disabled:opacity-60"
             >
               Cancel
             </button>

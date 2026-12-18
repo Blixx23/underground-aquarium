@@ -184,8 +184,8 @@ export default function JoinClubForm({
         onClick={() => setOpen(true)}
         className={
           society
-            ? "inline-flex items-center gap-2 rounded-full bg-amber-400 px-6 py-3 text-sm font-semibold text-ocean-950 transition-all duration-300 hover:bg-amber-300 hover:shadow-lg hover:shadow-amber-500/25"
-            : "inline-flex items-center gap-2 rounded-full bg-ocean-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-ocean-600 transition-colors"
+            ? "inline-flex items-center gap-2 rounded-xl bg-amber-400 px-6 py-3 text-sm font-semibold text-ocean-950 transition-all duration-300 hover:bg-amber-300 hover:shadow-lg hover:shadow-amber-500/25"
+            : "inline-flex items-center gap-2 rounded-xl bg-ocean-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-ocean-600 transition-colors"
         }
       >
         <UserPlus className="w-4 h-4" />
@@ -337,7 +337,7 @@ export default function JoinClubForm({
         <button
           onClick={submit}
           disabled={submitting}
-          className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
+          className={`inline-flex items-center gap-2 rounded-xl px-5 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
             society
               ? "bg-amber-400 text-ocean-950 hover:bg-amber-300"
               : "bg-ocean-700 text-white hover:bg-ocean-600"

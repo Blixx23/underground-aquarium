@@ -132,7 +132,7 @@ export default async function AwardsReviewPage({
 
         <div className="flex items-center gap-3 mb-2">
           <ClipboardCheck className="w-7 h-7 text-emerald-300" />
-          <h1 className="font-display text-3xl text-white leading-tight">
+          <h1 className="font-serif font-semibold text-3xl text-white leading-tight">
             Review submissions
           </h1>
         </div>

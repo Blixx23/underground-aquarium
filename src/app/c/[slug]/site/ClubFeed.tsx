@@ -22,6 +22,7 @@ import { prepareImage } from "@/lib/images/prepareImage";
 import { timeAgo } from "@/lib/feed";
 import Avatar from "@/components/profile/Avatar";
 import ReportButton from "@/components/ReportButton";
+import { CLUB_CARD } from "@/lib/clubs/ui";
 
 export type FeedComment = {
   id: string;
@@ -51,7 +52,7 @@ export type FeedPost = {
   comments: FeedComment[];
 };
 
-const CARD = "rounded-2xl border border-ocean-800/60 bg-ocean-900/40";
+const CARD = CLUB_CARD;
 const MAX_PHOTOS = 6;
 const MAX_CHARS = 5000;
 

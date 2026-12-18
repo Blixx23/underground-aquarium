@@ -79,7 +79,7 @@ export default async function AwardsHubPage({
       </Link>
       <div className="flex items-center gap-3 mb-2">
         <Trophy className="w-7 h-7 text-amber-300" />
-        <h1 className="font-display text-3xl text-white leading-tight">
+        <h1 className="font-serif font-semibold text-3xl text-white leading-tight">
           Awards &amp; standings
         </h1>
       </div>
@@ -99,7 +99,7 @@ export default async function AwardsHubPage({
             </p>
             <Link
               href={`/c/${slug}`}
-              className="inline-flex items-center gap-2 rounded-full bg-ocean-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-ocean-600 transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-ocean-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-ocean-600 transition-colors"
             >
               Go to {club.name}
             </Link>
@@ -144,14 +144,14 @@ export default async function AwardsHubPage({
         <div className="flex flex-wrap gap-3 mb-10">
           <Link
             href={`/c/${slug}/awards/submit`}
-            className="inline-flex items-center gap-2 rounded-full bg-ocean-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-ocean-600 transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl bg-ocean-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-ocean-600 transition-colors"
           >
             <Send className="w-4 h-4" /> Submit an entry
           </Link>
         </div>
 
         {/* Leaderboard */}
-        <h2 className="font-display text-xl text-white mb-3">Leaderboard</h2>
+        <h2 className="font-serif font-semibold text-xl text-white mb-3">Leaderboard</h2>
         {standings.length === 0 ? (
           <div className="rounded-2xl border border-ocean-800/60 bg-ocean-900/40 px-6 py-8 text-center text-ocean-400 mb-10">
             No approved entries yet — be the first on the board!
@@ -212,7 +212,7 @@ export default async function AwardsHubPage({
         )}
 
         {/* Your entries */}
-        <h2 className="font-display text-xl text-white mb-3">Your entries</h2>
+        <h2 className="font-serif font-semibold text-xl text-white mb-3">Your entries</h2>
         {own.length === 0 ? (
           <div className="rounded-2xl border border-ocean-800/60 bg-ocean-900/40 px-6 py-8 text-center text-ocean-400">
             You haven&apos;t submitted anything yet.{" "}

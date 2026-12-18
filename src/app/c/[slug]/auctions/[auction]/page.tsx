@@ -87,7 +87,7 @@ export default async function AuctionPage({ params, searchParams }: P) {
               <p className="text-xs uppercase tracking-wide text-ocean-400">
                 {phase === "draft" ? "Draft (only officers can see this)" : phase === "soon" ? "Opens soon" : phase === "open" ? "Bidding is open" : phase === "cancelled" ? "Cancelled" : "Ended"}
               </p>
-              <h1 className="mt-1 font-display text-2xl leading-tight text-white sm:text-3xl">{auction.title}</h1>
+              <h1 className="mt-1 font-serif font-semibold text-2xl leading-tight text-white sm:text-3xl">{auction.title}</h1>
             </div>
             {viewer.isOfficer && (
               <Link

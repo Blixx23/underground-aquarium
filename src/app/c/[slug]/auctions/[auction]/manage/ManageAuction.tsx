@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Play, XCircle } from "lucide-react";
 import { money, type Auction } from "@/lib/auctions/shared";
+import { CLUB_INPUT } from "@/lib/clubs/ui";
 
 export type ManageLot = {
   id: string;
@@ -20,8 +21,7 @@ export type ManageLot = {
 export type SellerTotal = { seller: string; sold: number; total: number };
 
 const CARD = "rounded-2xl border border-ocean-800/60 bg-ocean-900/40 p-4 sm:p-5";
-const INPUT =
-  "w-full min-h-[44px] rounded-xl border border-ocean-700/60 bg-ocean-950/60 px-3 text-white placeholder:text-ocean-500 focus:border-emerald-500/60 focus:outline-none";
+const INPUT = CLUB_INPUT;
 
 /** ISO time to the value a datetime-local box wants, in this browser's time zone. */
 function toLocal(iso: string) {
@@ -122,7 +122,7 @@ export default function ManageAuction({
 
       {editable && (
         <section className={`${CARD} space-y-3`}>
-          <h2 className="font-display text-lg text-white">Details</h2>
+          <h2 className="font-serif font-semibold text-lg text-white">Details</h2>
           <input className={INPUT} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} maxLength={120} placeholder="Auction name" />
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-xs text-ocean-400">
@@ -171,7 +171,7 @@ export default function ManageAuction({
       )}
 
       <section className={CARD}>
-        <h2 className="mb-3 font-display text-lg text-white">Lots ({live.length})</h2>
+        <h2 className="mb-3 font-serif font-semibold text-lg text-white">Lots ({live.length})</h2>
         {live.length === 0 ? (
           <p className="text-sm text-ocean-400">No lots yet.</p>
         ) : (
@@ -205,7 +205,7 @@ export default function ManageAuction({
 
       {results.length > 0 && (
         <section className={CARD}>
-          <h2 className="font-display text-lg text-white">Winners and payment</h2>
+          <h2 className="font-serif font-semibold text-lg text-white">Winners and payment</h2>
           <p className="mb-3 text-sm text-ocean-400">
             Winners pay by card on the auction page within 48 hours, straight to your club&apos;s Stripe. Lots mark
             themselves paid. Unpaid wins cancel themselves after 48 hours, or void one sooner if the winner backs out.
@@ -261,7 +261,7 @@ export default function ManageAuction({
 
       {sellerTotals.length > 0 && (
         <section className={CARD}>
-          <h2 className="font-display text-lg text-white">Sales by seller</h2>
+          <h2 className="font-serif font-semibold text-lg text-white">Sales by seller</h2>
           <p className="mb-3 text-sm text-ocean-400">
             Sold lots, not counting cancelled wins, before the 8% fee and your club&apos;s split. Settle up with sellers the
             way your club always does.

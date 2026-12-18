@@ -35,7 +35,7 @@ export default async function FamilyInvitePage({ params }: { params: Promise<{ s
     <main className="min-h-screen px-4 pb-28 pt-28">
       <div className="mx-auto max-w-md rounded-2xl border border-ocean-800/60 bg-ocean-900/40 p-6 text-center">
         <Users className="mx-auto h-12 w-12 text-emerald-300" />
-        <h1 className="mt-3 font-display text-2xl text-white">Join {club?.name ?? "the club"}?</h1>
+        <h1 className="mt-3 font-serif font-semibold text-2xl text-white">Join {club?.name ?? "the club"}?</h1>
         <p className="mt-2 text-ocean-300">
           {from} added you to their family plan. If you say yes, you join the club as part of their household. Their
           membership covers you, so there&apos;s nothing to pay.

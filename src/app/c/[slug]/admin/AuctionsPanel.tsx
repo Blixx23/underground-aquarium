@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, CreditCard, Gavel, Loader2, Plus } from "lucide-react";
 import { CLUB_AUCTION_TERMS_PATH } from "@/lib/auctions/shared";
+import { CLUB_INPUT } from "@/lib/clubs/ui";
 
 /** Club HQ: start an auction, and jump to the club's auctions. */
 
 export type HqAuction = { id: string; slug: string; title: string; status: string; startsAt: string };
 
-const INPUT =
-  "w-full min-h-[44px] rounded-xl border border-ocean-700/60 bg-ocean-950/60 px-3 text-white placeholder:text-ocean-500 focus:border-emerald-500/60 focus:outline-none";
+const INPUT = CLUB_INPUT;
 
 export default function AuctionsPanel({
   clubId,

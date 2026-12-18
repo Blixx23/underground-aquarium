@@ -87,7 +87,7 @@ export default async function PointListPage({
 
         <div className="flex items-center gap-3 mb-2">
           <ListChecks className="w-7 h-7 text-amber-300" />
-          <h1 className="font-display text-3xl text-white leading-tight">
+          <h1 className="font-serif font-semibold text-3xl text-white leading-tight">
             Point list
           </h1>
         </div>

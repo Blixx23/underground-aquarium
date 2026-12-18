@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { ImagePlus, Loader2, Plus, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { prepareImage } from "@/lib/images/prepareImage";
+import { CLUB_INPUT } from "@/lib/clubs/ui";
 
 /** A member lists something in the auction. Photos go to their own folder, like feed photos. */
 
-const INPUT =
-  "w-full min-h-[44px] rounded-xl border border-ocean-700/60 bg-ocean-950/60 px-3 text-white placeholder:text-ocean-500 focus:border-emerald-500/60 focus:outline-none";
+const INPUT = CLUB_INPUT;
 
 type Sp = { id: string; common_name: string; scientific_name: string | null };
 
@@ -118,7 +118,7 @@ export default function AddLot({ auctionId }: { auctionId: string }) {
   return (
     <form onSubmit={save} className="space-y-3 rounded-2xl border border-ocean-800/60 bg-ocean-900/40 p-4 sm:p-5">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-lg text-white">Add a lot</h2>
+        <h2 className="font-serif font-semibold text-lg text-white">Add a lot</h2>
         <button type="button" onClick={() => setOpen(false)} className="p-1 text-ocean-400 hover:text-white" aria-label="Close">
           <X className="h-5 w-5" />
         </button>

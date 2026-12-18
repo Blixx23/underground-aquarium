@@ -4,11 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, UserPlus, Users, X } from "lucide-react";
 import type { FamilyInvite, FamilyPerson } from "@/lib/clubs/family";
+import { CLUB_INPUT } from "@/lib/clubs/ui";
 
 /** The main member's family plan: who's on it, and adding people. Or, for someone on it, leaving. */
 
-const INPUT =
-  "min-h-[44px] w-full rounded-xl border border-ocean-700/60 bg-ocean-950/60 px-3 text-sm text-white placeholder:text-ocean-500 focus:border-emerald-500/60 focus:outline-none";
+const INPUT = CLUB_INPUT;
 
 async function call(payload: Record<string, unknown>) {
   const res = await fetch("/api/clubs/family", {

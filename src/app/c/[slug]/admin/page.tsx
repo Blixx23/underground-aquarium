@@ -67,7 +67,7 @@ export default async function ClubAdminPage({
       <main className="min-h-screen pt-28 pb-20 px-6">
         <div className="max-w-md mx-auto text-center py-20">
           <ShieldAlert className="w-10 h-10 text-ocean-600 mx-auto mb-4" />
-          <h1 className="font-display text-2xl text-white mb-2">
+          <h1 className="font-serif font-semibold text-2xl text-white mb-2">
             Officers only
           </h1>
           <p className="text-ocean-400 mb-6">
@@ -508,7 +508,7 @@ export default async function ClubAdminPage({
         <div className="flex flex-wrap gap-3">
           <Link
             href={`/c/${slug}/awards/review`}
-            className="inline-flex items-center gap-2 rounded-full bg-ocean-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-ocean-600 transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl bg-ocean-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-ocean-600 transition-colors"
           >
             <ClipboardCheck className="w-4 h-4" /> Review submissions
             {pendingAwards && pendingAwards > 0 ? (
@@ -519,7 +519,7 @@ export default async function ClubAdminPage({
           </Link>
           <Link
             href={`/c/${slug}/awards/list`}
-            className="inline-flex items-center gap-2 rounded-full border border-ocean-700/60 px-4 py-1.5 text-sm font-medium text-ocean-200 hover:bg-ocean-800/60 transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl border border-ocean-700/60 px-4 py-1.5 text-sm font-medium text-ocean-200 hover:bg-ocean-800/60 transition-colors"
           >
             <ListChecks className="w-4 h-4" /> Point list
           </Link>
@@ -566,7 +566,7 @@ export default async function ClubAdminPage({
             <ArrowLeft className="h-4 w-4 shrink-0" /> <span className="truncate">Back to {club.name}</span>
           </Link>
         </div>
-        <h1 className="font-display text-2xl text-white sm:text-3xl">{isSociety ? "Club admin" : "Club HQ"}</h1>
+        <h1 className="font-serif font-semibold text-2xl text-white sm:text-3xl">{isSociety ? "Club admin" : "Club HQ"}</h1>
       </div>
 
       {/* Club HQ menu: jump straight to a section. Stays at the top while you scroll. */}
@@ -579,7 +579,7 @@ export default async function ClubAdminPage({
             <a
               key={m.key}
               href={`#hq-${m.key}`}
-              className="inline-flex min-h-[36px] shrink-0 items-center rounded-full border border-ocean-700/60 px-3.5 text-sm text-ocean-200 transition-colors hover:bg-ocean-800/60 hover:text-white"
+              className="inline-flex min-h-[36px] shrink-0 items-center rounded-xl border border-ocean-700/60 px-3.5 text-sm text-ocean-200 transition-colors hover:bg-ocean-800/60 hover:text-white"
             >
               {m.title}
             </a>

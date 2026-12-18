@@ -89,7 +89,7 @@ export default function TitleLadderEditor({
     <div className="rounded-2xl border border-ocean-800/60 bg-ocean-900/40 p-5">
       <div className="mb-1 flex items-center gap-2">
         <Trophy className="h-5 w-5 text-amber-300" />
-        <h2 className="font-display text-lg text-white">Member titles</h2>
+        <h2 className="font-serif font-semibold text-lg text-white">Member titles</h2>
       </div>
       <p className="mb-4 text-sm text-ocean-400">
         Titles members earn as their total points grow. A member is given the
@@ -147,7 +147,7 @@ export default function TitleLadderEditor({
         <button
           type="button"
           onClick={addRow}
-          className="inline-flex items-center gap-2 rounded-full border border-ocean-700/60 px-4 py-1.5 text-sm text-ocean-200 transition-colors hover:bg-ocean-800/60"
+          className="inline-flex items-center gap-2 rounded-xl border border-ocean-700/60 px-4 py-1.5 text-sm text-ocean-200 transition-colors hover:bg-ocean-800/60"
         >
           <Plus className="h-4 w-4" /> Add tier
         </button>
@@ -155,7 +155,7 @@ export default function TitleLadderEditor({
           type="button"
           onClick={save}
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-full bg-ocean-700 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-ocean-600 disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-xl bg-ocean-700 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-ocean-600 disabled:opacity-60"
         >
           {saving ? (
             <Loader2 className="h-4 w-4 animate-spin" />

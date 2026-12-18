@@ -122,10 +122,10 @@ export default async function KnownClubPage({ params }: P) {
         <section className={`${CARD} overflow-hidden`}>
           <div className="h-24 bg-gradient-to-br from-ocean-700 via-ocean-800 to-emerald-900/70 sm:h-32" />
           <div className="px-5 pb-5 sm:px-6">
-            <div className="-mt-10 flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-ocean-950 bg-ocean-800 font-display text-3xl text-ocean-100 sm:-mt-12 sm:h-24 sm:w-24 sm:text-4xl">
+            <div className="-mt-10 flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-ocean-950 bg-ocean-800 font-serif font-semibold text-3xl text-ocean-100 sm:-mt-12 sm:h-24 sm:w-24 sm:text-4xl">
               {club.name.slice(0, 1)}
             </div>
-            <h1 className="mt-3 font-display text-2xl leading-tight text-white sm:text-3xl">{club.name}</h1>
+            <h1 className="mt-3 font-serif font-semibold text-2xl leading-tight text-white sm:text-3xl">{club.name}</h1>
             <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ocean-300">
               <span className="inline-flex items-center gap-1">
                 <MapPin className="h-4 w-4" /> {where}
@@ -159,7 +159,7 @@ export default async function KnownClubPage({ params }: P) {
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           {nearbyClubs.length > 0 && (
             <section className={`${CARD} p-5`}>
-              <h2 className="flex items-center gap-2 font-display text-lg text-white">
+              <h2 className="flex items-center gap-2 font-serif font-semibold text-lg text-white">
                 <Users className="h-4 w-4 text-ocean-300" /> Other clubs nearby
               </h2>
               <ul className="mt-3 space-y-2">
@@ -179,7 +179,7 @@ export default async function KnownClubPage({ params }: P) {
           )}
           {stores.length > 0 && (
             <section className={`${CARD} p-5`}>
-              <h2 className="flex items-center gap-2 font-display text-lg text-white">
+              <h2 className="flex items-center gap-2 font-serif font-semibold text-lg text-white">
                 <Store className="h-4 w-4 text-ocean-300" /> Fish stores nearby
               </h2>
               <ul className="mt-3 space-y-2">
@@ -196,7 +196,7 @@ export default async function KnownClubPage({ params }: P) {
           )}
           {events.length > 0 && (
             <section className={`${CARD} p-5 sm:col-span-2`}>
-              <h2 className="flex items-center gap-2 font-display text-lg text-white">
+              <h2 className="flex items-center gap-2 font-serif font-semibold text-lg text-white">
                 <CalendarDays className="h-4 w-4 text-ocean-300" /> Coming up in {name}
               </h2>
               <ul className="mt-3 space-y-2">
@@ -217,7 +217,7 @@ export default async function KnownClubPage({ params }: P) {
         </div>
 
         <section className="mt-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 sm:p-6">
-          <h2 className="font-display text-xl text-white">Run this club? Claim this page, free.</h2>
+          <h2 className="font-serif font-semibold text-xl text-white">Run this club? Claim this page, free.</h2>
           {watchers > 0 && (
             <p className="mt-1 text-sm text-emerald-200">
               {watchers} {watchers === 1 ? "person is" : "people are"} waiting to follow you here.

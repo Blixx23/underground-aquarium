@@ -61,7 +61,7 @@ export default function MemberSelfEdit({
   return (
     <div className="mt-4 rounded-2xl border border-ocean-800/60 bg-ocean-900/40 p-5">
       <div className="flex items-center justify-between gap-3 mb-3">
-        <h2 className="font-display text-lg text-white">Your details</h2>
+        <h2 className="font-serif font-semibold text-lg text-white">Your details</h2>
         {!editing && (
           <button
             onClick={() => {
@@ -107,7 +107,7 @@ export default function MemberSelfEdit({
             <button
               onClick={save}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-full bg-ocean-700 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-ocean-600 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-ocean-700 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-ocean-600 disabled:opacity-60"
             >
               {busy && <Loader2 className="w-4 h-4 animate-spin" />}
               Save
@@ -115,7 +115,7 @@ export default function MemberSelfEdit({
             <button
               onClick={cancel}
               disabled={busy}
-              className="rounded-full bg-ocean-800 px-4 py-2 text-sm text-ocean-200 transition-colors hover:bg-ocean-700 disabled:opacity-60"
+              className="rounded-xl bg-ocean-800 px-4 py-2 text-sm text-ocean-200 transition-colors hover:bg-ocean-700 disabled:opacity-60"
             >
               Cancel
             </button>

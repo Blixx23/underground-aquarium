@@ -77,7 +77,7 @@ export default async function ManageAuctionPage({ params }: { params: Promise<{ 
         <Link href={`/c/${club.slug}/auctions/${auction.slug}`} className="inline-flex min-h-[44px] items-center gap-1.5 text-sm text-ocean-400 hover:text-ocean-200">
           <ArrowLeft className="h-4 w-4" /> Back to the auction
         </Link>
-        <h1 className="font-display text-2xl text-white sm:text-3xl">Manage: {auction.title}</h1>
+        <h1 className="font-serif font-semibold text-2xl text-white sm:text-3xl">Manage: {auction.title}</h1>
         <p className="mt-1 text-sm text-ocean-400">
           {manageLots.filter((l) => l.status !== "withdrawn").length} lots · {manageLots.filter((l) => l.status === "sold").length} sold ·{" "}
           {money(soldTotal)} in sales

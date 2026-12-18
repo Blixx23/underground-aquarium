@@ -62,7 +62,7 @@ export default async function ClubEventsPage({ params }: Params) {
         </Link>
         <div className="mb-8 flex items-center gap-3">
           <CalendarDays className="h-7 w-7 text-ocean-300" />
-          <h1 className="font-display text-3xl leading-tight text-white">
+          <h1 className="font-serif font-semibold text-3xl leading-tight text-white">
             {club.name} — Events
           </h1>
         </div>

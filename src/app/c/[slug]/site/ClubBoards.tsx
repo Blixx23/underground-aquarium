@@ -2,10 +2,11 @@ import Link from "next/link";
 import { Trophy } from "lucide-react";
 import Avatar from "@/components/profile/Avatar";
 import { formatScore, type Board } from "@/lib/clubs/boards";
+import { CLUB_CARD } from "@/lib/clubs/ui";
 
 /** The club's own leaderboards, shown as highlight cards on the club page. */
 
-const CARD = "rounded-2xl border border-ocean-800/60 bg-ocean-900/40";
+const CARD = CLUB_CARD;
 const MEDAL = ["text-amber-300", "text-ocean-200", "text-amber-600"];
 
 export default function ClubBoards({ boards }: { boards: Board[] }) {
@@ -15,7 +16,7 @@ export default function ClubBoards({ boards }: { boards: Board[] }) {
     <div className={`grid gap-5 ${shown.length > 1 ? "sm:grid-cols-2" : ""}`}>
       {shown.map((b) => (
         <section key={b.id} className={`${CARD} p-5`}>
-          <h2 className="flex items-center gap-2 font-display text-lg text-white">
+          <h2 className="flex items-center gap-2 font-serif font-semibold text-lg text-white">
             <Trophy className="h-4 w-4 text-amber-300" /> {b.title}
           </h2>
           {b.description && <p className="mt-1 text-sm text-ocean-400">{b.description}</p>}

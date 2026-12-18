@@ -259,7 +259,7 @@ export default function ClubSettings({ club, hideDues = false }: { club: Club; h
         <button
           onClick={save}
           disabled={saving || uploading}
-          className="inline-flex items-center gap-2 rounded-full bg-ocean-700 px-5 py-2 text-sm font-medium text-white hover:bg-ocean-600 transition-colors disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-xl bg-ocean-700 px-5 py-2 text-sm font-medium text-white hover:bg-ocean-600 transition-colors disabled:opacity-60"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
           {saving ? "Saving…" : "Save changes"}

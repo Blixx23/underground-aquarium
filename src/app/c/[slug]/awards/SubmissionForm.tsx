@@ -164,13 +164,13 @@ export default function SubmissionForm({
         <div className="mt-4 flex items-center justify-center gap-2">
           <button
             onClick={() => setSubmitted(false)}
-            className="inline-flex items-center gap-2 rounded-full bg-ocean-700 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-ocean-600"
+            className="inline-flex items-center gap-2 rounded-xl bg-ocean-700 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-ocean-600"
           >
             Submit another
           </button>
           <Link
             href={`/c/${slug}`}
-            className="inline-flex items-center rounded-full border border-ocean-700/60 px-4 py-1.5 text-sm text-ocean-200 transition-colors hover:bg-ocean-800/60"
+            className="inline-flex items-center rounded-xl border border-ocean-700/60 px-4 py-1.5 text-sm text-ocean-200 transition-colors hover:bg-ocean-800/60"
           >
             Back to club
           </Link>
@@ -192,7 +192,7 @@ export default function SubmissionForm({
       <div className="mb-5 inline-flex rounded-full border border-ocean-800/60 bg-ocean-900/60 p-1">
         <button
           onClick={() => switchProgram("bap")}
-          className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-1.5 text-sm font-medium transition-colors ${
             program === "bap" ? "bg-ocean-700 text-white" : "text-ocean-300 hover:text-white"
           }`}
         >
@@ -200,7 +200,7 @@ export default function SubmissionForm({
         </button>
         <button
           onClick={() => switchProgram("hap")}
-          className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-1.5 text-sm font-medium transition-colors ${
             program === "hap" ? "bg-ocean-700 text-white" : "text-ocean-300 hover:text-white"
           }`}
         >
@@ -311,7 +311,7 @@ export default function SubmissionForm({
               <button
                 type="button"
                 onClick={() => removeFile(i)}
-                className="absolute right-0.5 top-0.5 rounded-full bg-ocean-950/80 p-0.5 text-ocean-200 hover:text-white"
+                className="absolute right-0.5 top-0.5 rounded-xl bg-ocean-950/80 p-0.5 text-ocean-200 hover:text-white"
                 aria-label="Remove photo"
               >
                 <X className="h-3.5 w-3.5" />
@@ -353,7 +353,7 @@ export default function SubmissionForm({
       <button
         onClick={submit}
         disabled={saving}
-        className="mt-5 inline-flex items-center gap-2 rounded-full bg-ocean-700 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-ocean-600 disabled:opacity-60"
+        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-ocean-700 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-ocean-600 disabled:opacity-60"
       >
         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
         Submit for review

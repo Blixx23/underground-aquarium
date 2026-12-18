@@ -788,7 +788,7 @@ export default function MemberManager({
                         type="button"
                         onClick={() => inviteMember(p)}
                         disabled={inviting !== null}
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ocean-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-ocean-600 disabled:opacity-60"
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-ocean-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-ocean-600 disabled:opacity-60"
                       >
                         {inviting === p.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
                         Invite
@@ -864,7 +864,7 @@ export default function MemberManager({
           <button
             onClick={addMember}
             disabled={adding}
-            className="inline-flex items-center gap-2 rounded-full bg-ocean-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-ocean-600 transition-colors disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-ocean-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-ocean-600 transition-colors disabled:opacity-60"
           >
             {adding ? (
               <Loader2 className="w-4 h-4 animate-spin" />

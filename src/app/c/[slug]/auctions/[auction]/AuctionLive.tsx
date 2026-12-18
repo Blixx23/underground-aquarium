@@ -143,7 +143,7 @@ export default function AuctionLive(p: Props) {
               key={c.key}
               type="button"
               onClick={() => setFilter(c.key)}
-              className={`min-h-[36px] shrink-0 rounded-full border px-3.5 text-sm transition-colors ${
+              className={`min-h-[36px] shrink-0 rounded-xl border px-3.5 text-sm transition-colors ${
                 filter === c.key ? "border-emerald-500/60 bg-emerald-500/10 text-white" : "border-ocean-700/60 text-ocean-300 hover:text-white"
               }`}
             >
@@ -317,7 +317,7 @@ function LotCard({
             <p className="text-xs text-ocean-400">
               {lot.status === "sold" ? "Sold for" : lot.bid_count ? `${lot.bid_count} ${lot.bid_count === 1 ? "bid" : "bids"}` : "Starting bid"}
             </p>
-            <p className="font-display text-2xl text-white">
+            <p className="font-serif font-semibold text-2xl text-white">
               {money(lot.bid_count ? lot.current_bid_cents : lot.starting_bid_cents)}
             </p>
           </div>

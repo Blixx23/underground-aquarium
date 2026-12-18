@@ -170,7 +170,7 @@ export default function ReviewQueue({ items: initialItems }: { items: ReviewItem
                   <button
                     onClick={() => reject(it.id)}
                     disabled={busy}
-                    className="inline-flex items-center gap-2 rounded-full bg-coral-500 px-4 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+                    className="inline-flex items-center gap-2 rounded-xl bg-coral-500 px-4 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
                   >
                     {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
                     Confirm reject
@@ -181,7 +181,7 @@ export default function ReviewQueue({ items: initialItems }: { items: ReviewItem
                       setNote("");
                     }}
                     disabled={busy}
-                    className="rounded-full border border-ocean-700/60 px-4 py-1.5 text-sm text-ocean-200 transition-colors hover:bg-ocean-800/60 disabled:opacity-60"
+                    className="rounded-xl border border-ocean-700/60 px-4 py-1.5 text-sm text-ocean-200 transition-colors hover:bg-ocean-800/60 disabled:opacity-60"
                   >
                     Cancel
                   </button>
@@ -204,7 +204,7 @@ export default function ReviewQueue({ items: initialItems }: { items: ReviewItem
                 <button
                   onClick={() => approve(it.id)}
                   disabled={busy}
-                  className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-emerald-500 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-emerald-500 disabled:opacity-60"
                 >
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                   Approve
@@ -216,7 +216,7 @@ export default function ReviewQueue({ items: initialItems }: { items: ReviewItem
                     setError(null);
                   }}
                   disabled={busy}
-                  className="inline-flex items-center gap-2 rounded-full border border-ocean-700/60 px-4 py-1.5 text-sm text-ocean-300 transition-colors hover:bg-ocean-800/60 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-xl border border-ocean-700/60 px-4 py-1.5 text-sm text-ocean-300 transition-colors hover:bg-ocean-800/60 disabled:opacity-60"
                 >
                   <X className="h-4 w-4" /> Reject
                 </button>

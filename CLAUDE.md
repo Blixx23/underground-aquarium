@@ -13,6 +13,9 @@ This is undergroundaquarium.com, a live aquarium hobby community with real membe
 - Tailwind ocean theme: `ocean-*` backgrounds and text, `emerald` for actions, `amber` for Society/gold accents,
   `coral-300/400/500` for warnings (there is no `coral-600`). Cards are `rounded-2xl border border-ocean-800/60`.
 - Plain, friendly wording on the site. No em dashes in user-facing text.
+- Club screens (`/c/...`, `/clubs/...`, Club HQ, auctions, posters) use the shared classes in `src/lib/clubs/ui.ts`
+  (CLUB_CARD, CLUB_INPUT, CLUB_BTN, CLUB_BTN_SECONDARY) and `font-serif font-semibold` for headings, not
+  `font-display`. Buttons are `rounded-xl`, never pill-shaped.
 - Comments explain why, briefly.
 
 ## Connecting new features (do this every time)

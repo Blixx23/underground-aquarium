@@ -164,7 +164,7 @@ export default function PointListEditor({
       <div className="mb-5 inline-flex rounded-full border border-ocean-800/60 bg-ocean-900/60 p-1">
         <button
           onClick={() => setProgram("bap")}
-          className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-1.5 text-sm font-medium transition-colors ${
             program === "bap" ? "bg-ocean-700 text-white" : "text-ocean-300 hover:text-white"
           }`}
         >
@@ -172,7 +172,7 @@ export default function PointListEditor({
         </button>
         <button
           onClick={() => setProgram("hap")}
-          className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-1.5 text-sm font-medium transition-colors ${
             program === "hap" ? "bg-ocean-700 text-white" : "text-ocean-300 hover:text-white"
           }`}
         >
@@ -222,7 +222,7 @@ export default function PointListEditor({
             <button
               onClick={addEntry}
               disabled={adding}
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-ocean-700 px-4 py-2 text-sm font-medium text-white hover:bg-ocean-600 transition-colors disabled:opacity-60"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-ocean-700 px-4 py-2 text-sm font-medium text-white hover:bg-ocean-600 transition-colors disabled:opacity-60"
             >
               {adding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
               Add
@@ -280,7 +280,7 @@ export default function PointListEditor({
                         <button
                           onClick={() => savePoints(s.id)}
                           disabled={busy}
-                          className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-500 transition-colors disabled:opacity-60"
+                          className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-500 transition-colors disabled:opacity-60"
                         >
                           {busy ? (
                             <Loader2 className="w-3 h-3 animate-spin" />

@@ -203,7 +203,7 @@ export default async function SocietyJoinPage({
           <p className={`${SOC_EYEBROW} mb-2`}>
             {isMember ? "Your membership" : "Membership"}
           </p>
-          <h1 className="font-display text-3xl text-white sm:text-4xl">{club.name}</h1>
+          <h1 className="font-serif font-semibold text-3xl text-white sm:text-4xl">{club.name}</h1>
           {!isMember && club.description && (
             <p className="mx-auto mt-3 max-w-lg text-amber-100/65">{club.description}</p>
           )}
@@ -396,7 +396,7 @@ export default async function SocietyJoinPage({
                 {tiers.map((t) => (
                   <div key={t.label} className={`${SOC_CARD} p-5 text-center`}>
                     <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-amber-400/80">{t.label}</p>
-                    <p className="mt-2 font-display text-3xl text-white">{t.price}</p>
+                    <p className="mt-2 font-serif font-semibold text-3xl text-white">{t.price}</p>
                     <p className="text-sm text-amber-100/55">{t.note}</p>
                   </div>
                 ))}

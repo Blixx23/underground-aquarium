@@ -48,7 +48,7 @@ export default async function ClubsInStatePage({ params }: { params: Promise<{ s
         <Link href={CLUBS_BASE} className="inline-flex min-h-[44px] items-center gap-1.5 text-sm text-ocean-400 hover:text-ocean-200">
           <ArrowLeft className="h-4 w-4" /> All states
         </Link>
-        <h1 className="font-display text-3xl text-white sm:text-4xl">Aquarium clubs in {name}</h1>
+        <h1 className="font-serif font-semibold text-3xl text-white sm:text-4xl">Aquarium clubs in {name}</h1>
         <p className="mt-2 text-ocean-300">
           {clubs.length > 0
             ? `${clubs.length} local ${clubs.length === 1 ? "club" : "clubs"} we know of. Tap one to see more.`

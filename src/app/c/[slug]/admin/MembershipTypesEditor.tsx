@@ -4,11 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Loader2, Plus } from "lucide-react";
 import type { MembershipType } from "@/lib/clubs/membershipTypes";
+import { CLUB_INPUT } from "@/lib/clubs/ui";
 
 /** Club HQ: the club's own memberships, each with a price and yearly or lifetime. */
 
-const INPUT =
-  "w-full min-h-[40px] rounded-lg border border-ocean-700/60 bg-ocean-950/60 px-2.5 text-sm text-white placeholder:text-ocean-500 focus:border-emerald-500/60 focus:outline-none";
+const INPUT = CLUB_INPUT;
 
 async function call(payload: Record<string, unknown>) {
   const res = await fetch("/api/clubs/membership-types", {

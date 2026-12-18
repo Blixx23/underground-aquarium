@@ -47,7 +47,7 @@ export default function CheckinClient({
         {done ? (
           <>
             <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-300" />
-            <h1 className="mt-3 font-display text-2xl text-white">You&apos;re checked in</h1>
+            <h1 className="mt-3 font-serif font-semibold text-2xl text-white">You&apos;re checked in</h1>
             <p className="mt-1 text-ocean-300">Thanks for coming to {done.clubName}.</p>
             {done.justVerified && (
               <p className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-3 py-1.5 text-sm text-emerald-300">
@@ -63,7 +63,7 @@ export default function CheckinClient({
           </>
         ) : (
           <>
-            <h1 className="font-display text-2xl text-white">Check in to the meeting</h1>
+            <h1 className="font-serif font-semibold text-2xl text-white">Check in to the meeting</h1>
             <p className="mt-2 text-sm text-ocean-300">Tap below and you&apos;re on today&apos;s attendance list.</p>
             <button
               type="button"

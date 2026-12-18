@@ -66,7 +66,7 @@ export default async function ClubsHome({ searchParams }: { searchParams: Promis
           </div>
         )}
         <NearMeSwitch current="clubs" />
-        <h1 className="font-display text-3xl text-white sm:text-4xl">Aquarium clubs near you</h1>
+        <h1 className="font-serif font-semibold text-3xl text-white sm:text-4xl">Aquarium clubs near you</h1>
         <p className="mt-2 max-w-2xl text-ocean-300">
           {total}{" "}local aquarium clubs and fish societies across the US. Clubs hold meetings, auctions and swaps,
           and they&apos;re the best way to meet fishkeepers near you.

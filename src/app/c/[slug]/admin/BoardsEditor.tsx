@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, ChevronDown, Loader2, Plus, Trash2, UserCheck } from "lucide-react";
 import type { Board, BoardEntry } from "@/lib/clubs/boards";
+import { CLUB_INPUT } from "@/lib/clubs/ui";
 
 /**
  * Club HQ: the club's own leaderboards. Officers make boards for whatever program they
@@ -12,10 +13,9 @@ import type { Board, BoardEntry } from "@/lib/clubs/boards";
 
 export type BoardMember = { userId: string; name: string };
 
-const INPUT =
-  "w-full rounded-lg border border-ocean-700/60 bg-ocean-950/60 px-2.5 py-1.5 text-sm text-white placeholder:text-ocean-500 focus:border-emerald-500/60 focus:outline-none";
-const BTN = "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors disabled:opacity-40";
-const ICON_BTN = "rounded-lg p-1.5 text-ocean-400 hover:bg-ocean-800 hover:text-white disabled:opacity-30";
+const INPUT = CLUB_INPUT;
+const BTN = "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm transition-colors disabled:opacity-40";
+const ICON_BTN = "rounded-xl p-2 text-ocean-400 hover:bg-ocean-800 hover:text-white disabled:opacity-30";
 
 const SHOW_ON_LABEL: Record<Board["showOn"], string> = {
   home: "Home tab",

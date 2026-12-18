@@ -182,7 +182,7 @@ export default function CheckinPanel({
               </button>
             </div>
             <p className="text-sm text-ocean-200">
-              <span className="font-display text-2xl text-white">{count}</span> checked in
+              <span className="font-serif font-semibold text-2xl text-white">{count}</span> checked in
               {!verified && count < verifyAt ? ` · ${verifyAt - count} more for Verified` : ""}
             </p>
             <ul className="max-h-72 space-y-1.5 overflow-y-auto text-sm">

@@ -69,7 +69,7 @@ export default async function AwardsSubmitPage({
 
         <div className="flex items-center gap-3 mb-2">
           <Send className="w-7 h-7 text-emerald-300" />
-          <h1 className="font-display text-3xl text-white leading-tight">
+          <h1 className="font-serif font-semibold text-3xl text-white leading-tight">
             Submit an entry
           </h1>
         </div>
@@ -94,7 +94,7 @@ export default async function AwardsSubmitPage({
             </p>
             <Link
               href={`/c/${slug}`}
-              className="inline-flex items-center gap-2 rounded-full bg-ocean-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-ocean-600 transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-ocean-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-ocean-600 transition-colors"
             >
               Go to {club.name}
             </Link>

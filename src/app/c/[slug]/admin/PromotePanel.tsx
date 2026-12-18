@@ -21,7 +21,7 @@ const GREEN = "#10b981";
 
 type Kind = "join" | "checkin";
 
-function fontStack(name: "--font-display" | "--font-serif" | "--font-body") {
+function fontStack(name: "--font-serif" | "--font-body") {
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   return v || (name === "--font-body" ? "Helvetica, Arial, sans-serif" : "Georgia, serif");
 }
@@ -57,11 +57,10 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, font: (px: number)
 }
 
 async function drawPoster(kind: Kind, clubName: string, url: string, shortUrl: string): Promise<string> {
-  const display = fontStack("--font-display");
   const serif = fontStack("--font-serif");
   const body = fontStack("--font-body");
   try {
-    await Promise.all([document.fonts.load(`700 64px ${display}`), document.fonts.load(`700 64px ${serif}`), document.fonts.ready]);
+    await Promise.all([document.fonts.load(`600 64px ${serif}`), document.fonts.ready]);
   } catch {
     /* fall back to the stack's next font */
   }
@@ -92,14 +91,13 @@ async function drawPoster(kind: Kind, clubName: string, url: string, shortUrl: s
   ctx.fillText(kind === "join" ? "AQUARIUM CLUB" : "MEETING CHECK-IN", W / 2, 120);
   ctx.fillStyle = "#ffffff";
   const name = clubName.toUpperCase();
-  const namePx = fitText(ctx, name, (px) => `700 ${px}px ${display}`, 84, W - 160);
+  const namePx = fitText(ctx, name, (px) => `600 ${px}px ${serif}`, 84, W - 160);
   ctx.fillText(name, W / 2, 120 + 40 + namePx);
 
   // Headline.
   ctx.fillStyle = INK;
-  // The headline is in the plain serif: the brand font joins letters ("TH", "HE"),
-  // which reads like a typo to someone glancing at a poster.
-  ctx.font = `700 100px ${serif}`;
+  // Every heading on the poster is the same plain serif as the club pages.
+  ctx.font = `600 100px ${serif}`;
   ctx.fillText(kind === "join" ? "Join the club" : "Check in here", W / 2, bandH + 150);
   ctx.fillStyle = "#4b6478";
   ctx.font = `400 36px ${body}`;
@@ -159,7 +157,7 @@ async function drawPoster(kind: Kind, clubName: string, url: string, shortUrl: s
   ctx.fillStyle = "#e6edf2";
   ctx.fillRect(120, footY - 70, W - 240, 2);
   const fSize = 56;
-  ctx.font = `600 30px ${display}`;
+  ctx.font = `600 32px ${serif}`;
   const label = "UNDERGROUND AQUARIUM";
   const labelW = ctx.measureText(label).width;
   const startX = (W - (fSize + 20 + labelW)) / 2;
