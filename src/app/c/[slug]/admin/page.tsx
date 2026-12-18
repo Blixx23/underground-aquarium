@@ -579,7 +579,7 @@ export default async function ClubAdminPage({
       </nav>
 
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
-        <SetupChecklist steps={setupSteps} />
+        <SetupChecklist steps={setupSteps} clubId={club.id} />
 
         {/* Members — first and open */}
         <section id="hq-members" className="mb-10 scroll-mt-36">

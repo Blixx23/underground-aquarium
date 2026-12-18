@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
-import { BadgeCheck, Expand, Loader2, MapPin, QrCode, Square } from "lucide-react";
+import { BadgeCheck, Expand, Loader2, QrCode, Square } from "lucide-react";
 
 /**
  * Club HQ: meeting check-in. The officer shows a QR code that changes every 30 seconds;
@@ -32,17 +32,6 @@ async function call(payload: Record<string, unknown>) {
   return j;
 }
 
-function where(): Promise<{ lat: number; lng: number } | null> {
-  return new Promise((resolve) => {
-    if (!navigator.geolocation) return resolve(null);
-    navigator.geolocation.getCurrentPosition(
-      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
-      () => resolve(null),
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
-    );
-  });
-}
-
 export default function CheckinPanel({
   clubId,
   clubSlug,
@@ -62,7 +51,6 @@ export default function CheckinPanel({
   const [sessionId, setSessionId] = useState<string | null>(openSessionId);
   const [status, setStatus] = useState<Status | null>(null);
   const [qr, setQr] = useState<string | null>(null);
-  const [useLocation, setUseLocation] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
@@ -108,8 +96,7 @@ export default function CheckinPanel({
     setBusy(true);
     setError(null);
     try {
-      const spot = useLocation ? await where() : null;
-      const j = (await call({ action: "start", clubId, lat: spot?.lat ?? null, lng: spot?.lng ?? null })) as {
+      const j = (await call({ action: "start", clubId })) as {
         sessionId: string;
       };
       setSessionId(j.sessionId);
@@ -162,10 +149,6 @@ export default function CheckinPanel({
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <QrCode className="h-4 w-4" />} Start check-in
           </button>
-          <label className="inline-flex items-center gap-2 text-sm text-ocean-300">
-            <input type="checkbox" checked={useLocation} onChange={(e) => setUseLocation(e.target.checked)} className="accent-emerald-500" />
-            <MapPin className="h-3.5 w-3.5" /> Use my rough location to see who&apos;s really here
-          </label>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -207,7 +190,6 @@ export default function CheckinPanel({
                 <li key={`${c.name}-${i}`} className="flex items-center justify-between gap-2 rounded-lg bg-ocean-950/50 px-3 py-1.5">
                   <span className="truncate text-ocean-100">{c.name}</span>
                   <span className="shrink-0 text-xs text-ocean-400">
-                    {c.near === true ? "Here" : c.near === false ? "Not nearby" : "No location"} ·{" "}
                     {new Date(c.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
                   </span>
                 </li>
