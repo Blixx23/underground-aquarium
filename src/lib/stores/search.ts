@@ -84,14 +84,16 @@ export function isClose(word: string, token: string): boolean {
  * Lower is better. Null when some word can't be found at all.
  * A hit in the shop's name beats a hit in its city or state, and an
  * exact hit beats a forgiven typo.
+ * wordStart only counts hits at the start of a word, so "sac" finds
+ * Sacramento and not the middle of "Massachusetts".
  */
-export function score(words: string[], tokens: Token[], allowClose: boolean): number | null {
+export function score(words: string[], tokens: Token[], allowClose: boolean, wordStart = false): number | null {
   let total = 0;
   for (const w of words) {
     let best: number | null = null;
     for (const t of tokens) {
       let s: number | null = null;
-      if (t.norm.includes(w)) s = t.field === "name" ? 0 : 1;
+      if (wordStart ? t.norm.startsWith(w) : t.norm.includes(w)) s = t.field === "name" ? 0 : 1;
       else if (allowClose && isClose(w, t.norm)) s = t.field === "name" ? 2 : 3;
       if (s != null && (best == null || s < best)) best = s;
       if (best === 0) break;

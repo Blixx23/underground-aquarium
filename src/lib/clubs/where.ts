@@ -69,11 +69,11 @@ function lookup(name: string, state: string): { lat: number; lng: number } | nul
 
 export function clubPoint(city: string | null, state: string | null): { lat: number; lng: number } | null {
   if (!city || !state) return null;
-  // Try the bracketed town first ("Millbrook (Montgomery area)" → Montgomery is the
-  // better known spot), then each part of "Reno / Carson City".
+  // The town itself first ("Gold River (Sacramento)" is Gold River, not downtown Sacramento),
+  // each part of "Reno / Carson City", then the bracketed bigger city if the town isn't known.
   const inner = city.match(/\(([^)]+)\)/)?.[1];
   const outer = city.replace(/\([^)]*\)/g, " ");
-  const tries = [...(inner ? [inner] : []), ...outer.split("/"), outer];
+  const tries = [...outer.split("/"), outer, ...(inner ? [inner] : [])];
   for (const t of tries) {
     const hit = lookup(clean(t), state);
     if (hit) return hit;

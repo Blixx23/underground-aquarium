@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { MAX_CLAIMS_PER_USER, canViewDirectory } from "@/lib/clubs/directory";
+import { CLUB_DIRECTORY_TAG, MAX_CLAIMS_PER_USER, canViewDirectory } from "@/lib/clubs/directory";
+import { limit } from "@/lib/rateLimit";
 
 /**
  * Claim a club from our known-clubs list. Makes the club's real page (starting as a
@@ -26,6 +28,8 @@ export async function POST(req: Request) {
   if (!user) return err("Sign in first.", 401);
   const view = await canViewDirectory();
   if (!view.ok) return err("Not found.", 404);
+  const slow = await limit("clubClaim", req, user.id);
+  if (slow) return slow;
 
   const role = (b.role ?? "").trim().slice(0, 60);
   if (!role) return err("Tell us your role in the club.");
@@ -97,6 +101,7 @@ export async function POST(req: Request) {
     );
   }
 
+  revalidateTag(CLUB_DIRECTORY_TAG, { expire: 0 });
   await tellWatchers(known.id as string, known.name as string, club.slug as string, user.id);
   return NextResponse.json({ ok: true, slug: club.slug });
 }

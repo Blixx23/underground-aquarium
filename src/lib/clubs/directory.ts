@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { STATE_NAMES, stateName } from "@/lib/stores/places";
@@ -82,16 +83,9 @@ const COLS = "id, slug, name, city, region, focus, listed, claimed_club_id";
 
 /** Public clubs in each state, for the directory home. */
 export async function stateCounts(): Promise<{ code: string; name: string; count: number }[]> {
-  const { data } = await supabaseAdmin
-    .from("known_clubs")
-    .select("region")
-    .eq("country", "US")
-    .eq("listed", true)
-    .eq("hidden", false);
   const counts = new Map<string, number>();
-  for (const r of data ?? []) {
-    const code = (r.region as string | null) ?? "";
-    if (STATE_NAMES[code]) counts.set(code, (counts.get(code) ?? 0) + 1);
+  for (const c of await finderClubs()) {
+    if (STATE_NAMES[c.region]) counts.set(c.region, (counts.get(c.region) ?? 0) + 1);
   }
   return [...counts.entries()]
     .map(([code, count]) => ({ code, name: stateName(code), count }))
@@ -99,17 +93,7 @@ export async function stateCounts(): Promise<{ code: string; name: string; count
 }
 
 export async function clubsInState(code: string): Promise<KnownClub[]> {
-  const { data } = await supabaseAdmin
-    .from("known_clubs")
-    .select(COLS)
-    .eq("country", "US")
-    .eq("region", code)
-    .eq("listed", true)
-    .eq("hidden", false)
-    .order("name");
-  const rows = (data ?? []) as Row[];
-  const slugs = await claimedSlugs(rows);
-  return rows.map((r) => shape(r, slugs));
+  return (await finderClubs()).filter((c) => c.region === code);
 }
 
 export async function knownClub(code: string, slug: string): Promise<KnownClub | null> {
@@ -128,23 +112,43 @@ export async function knownClub(code: string, slug: string): Promise<KnownClub |
 
 export type FinderClub = KnownClub & { lat: number | null; lng: number | null; href: string };
 
+/** Cleared when a club is claimed, so its badge and link change right away. */
+export const CLUB_DIRECTORY_TAG = "club-directory";
+
+// One saved copy of the list for every directory page, instead of reading the database on each
+// visit. Public club info only: nothing about the visitor goes in here.
+const loadFinderClubs = unstable_cache(
+  async (): Promise<FinderClub[]> => {
+    const { data, error } = await supabaseAdmin
+      .from("known_clubs")
+      .select(COLS)
+      .eq("country", "US")
+      .eq("listed", true)
+      .eq("hidden", false)
+      .order("name");
+    // Throwing keeps a failed read from being saved as an empty directory.
+    if (error) throw new Error(error.message);
+    const rows = (data ?? []) as Row[];
+    const slugs = await claimedSlugs(rows);
+    return rows.map((r) => {
+      const p = clubPoint(r.city, r.region);
+      const k = shape(r, slugs);
+      const href = k.claimedSlug ? `/c/${k.claimedSlug}` : knownClubPath(k.region, k.slug);
+      return { ...k, lat: p?.lat ?? null, lng: p?.lng ?? null, href };
+    });
+  },
+  ["club-directory"],
+  { revalidate: 600, tags: [CLUB_DIRECTORY_TAG] }
+);
+
 /** Every public club with a rough map point, for the finder on the directory home. */
 export async function finderClubs(): Promise<FinderClub[]> {
-  const { data } = await supabaseAdmin
-    .from("known_clubs")
-    .select(COLS)
-    .eq("country", "US")
-    .eq("listed", true)
-    .eq("hidden", false)
-    .order("name");
-  const rows = (data ?? []) as Row[];
-  const slugs = await claimedSlugs(rows);
-  return rows.map((r) => {
-    const p = clubPoint(r.city, r.region);
-    const k = shape(r, slugs);
-    const href = k.claimedSlug ? `/c/${k.claimedSlug}` : knownClubPath(k.region, k.slug);
-    return { ...k, lat: p?.lat ?? null, lng: p?.lng ?? null, href };
-  });
+  try {
+    return await loadFinderClubs();
+  } catch (e) {
+    console.error("[club directory]", e);
+    return [];
+  }
 }
 
 export type MyClub = { slug: string; name: string; city: string | null; state: string | null; role: string | null; status: string | null; href: string };

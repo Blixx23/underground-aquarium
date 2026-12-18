@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { canViewDirectory } from "@/lib/clubs/directory";
+import { limit } from "@/lib/rateLimit";
 
 /**
  * "Notify me when they join" on an unclaimed club's page.
@@ -23,6 +24,8 @@ export async function POST(req: Request) {
   // Same gate as the directory itself while the club build is hidden.
   const view = await canViewDirectory();
   if (!view.ok) return NextResponse.json({ error: "Not found." }, { status: 404 });
+  const slow = await limit("clubWatch", req, user.id);
+  if (slow) return slow;
 
   const { data: known } = await supabaseAdmin
     .from("known_clubs")

@@ -4,10 +4,9 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, CalendarDays, Flag, MapPin, MessageSquare, Store, Trophy, Users } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getNearbyStores } from "@/lib/stores/nearby";
-import { milesBetween } from "@/lib/stores/places";
 import { milesLabel } from "@/lib/stores/miles";
 import { clubPoint } from "@/lib/clubs/where";
-import StoreMap, { type MapPoint } from "@/components/stores/StoreMap";
+import StoreMap from "@/components/stores/StoreMap";
 import NotifyClub from "./NotifyClub";
 import { fitDescription, pageTitle } from "@/lib/seo/meta";
 import { stateName } from "@/lib/stores/places";
@@ -16,7 +15,6 @@ import {
   canViewDirectory,
   clubsStatePath,
   knownClub,
-  finderClubs,
   knownClubPath,
   validState,
 } from "@/lib/clubs/directory";
@@ -61,51 +59,16 @@ export default async function KnownClubPage({ params }: P) {
     { icon: Users, text: "Members, dues and meeting check-ins in one place" },
   ];
 
-  // Everything around this club, so a visitor never hits a dead end.
+  // Nearby shops only. This is the club's own page, so it never shows other clubs or their events.
   const spot = clubPoint(club.city, code);
-  const [watch, mine, allClubs, stores, eventRows] = await Promise.all([
+  const [watch, mine, stores] = await Promise.all([
     supabaseAdmin.from("known_club_watchers").select("user_id", { count: "exact", head: true }).eq("known_club_id", club.id),
     view.userId
       ? supabaseAdmin.from("known_club_watchers").select("user_id").eq("known_club_id", club.id).eq("user_id", view.userId).maybeSingle()
       : Promise.resolve({ data: null }),
-    finderClubs(),
     spot ? getNearbyStores(spot.lat, spot.lng, "00000000-0000-0000-0000-000000000000", { maxMiles: 25, limit: 4 }) : Promise.resolve([]),
-    supabaseAdmin
-      .from("events")
-      .select("slug, title, starts_at, city, state")
-      .eq("status", "published")
-      .eq("show_in_directory", true)
-      .eq("state", code)
-      .gte("starts_at", new Date().toISOString())
-      .order("starts_at", { ascending: true })
-      .limit(3),
   ]);
   const watchers = watch.count ?? 0;
-  const nearbyClubs = spot
-    ? allClubs
-        .filter((c) => c.id !== club.id && c.lat != null && c.lng != null)
-        .map((c) => ({ c, d: milesBetween(spot.lat, spot.lng, c.lat!, c.lng!) }))
-        .filter((x) => x.d <= 75)
-        .sort((a, b) => a.d - b.d)
-        .slice(0, 4)
-    : allClubs
-        .filter((c) => c.id !== club.id && c.region === code)
-        .slice(0, 4)
-        .map((c) => ({ c, d: null as number | null }));
-  const events = (eventRows.data ?? []) as { slug: string; title: string; starts_at: string; city: string | null; state: string | null }[];
-  const points: MapPoint[] = [
-    ...(spot ? [{ slug: club.slug, name: club.name, lat: spot.lat, lng: spot.lng, main: true, href: here, sub: where }] : []),
-    ...nearbyClubs
-      .filter((x) => x.c.lat != null && x.c.lng != null)
-      .map((x) => ({
-        slug: x.c.slug,
-        name: x.c.name,
-        lat: x.c.lat!,
-        lng: x.c.lng!,
-        href: x.c.href,
-        sub: x.d != null ? milesLabel(x.d) : null,
-      })),
-  ];
   const CARD = "rounded-2xl border border-ocean-800/60 bg-ocean-900/40";
 
   return (
@@ -150,71 +113,37 @@ export default async function KnownClubPage({ params }: P) {
           </div>
         </section>
 
-        {points.length > 1 && (
+        {spot && (
           <section className={`${CARD} mt-5 overflow-hidden`}>
-            <StoreMap points={points} height={240} />
+            <StoreMap
+              points={[{ slug: club.slug, name: club.name, lat: spot.lat, lng: spot.lng, main: true, href: here, sub: where }]}
+              center={{ ...spot, zoom: 11 }}
+              height={240}
+            />
+            {/* We only know the town, so never let the pin pass for a meeting address. */}
+            <p className="px-5 py-3 text-xs text-ocean-400">
+              The pin shows the general area ({where}), not the exact meeting spot.
+            </p>
           </section>
         )}
 
-        <div className="mt-5 grid gap-5 sm:grid-cols-2">
-          {nearbyClubs.length > 0 && (
-            <section className={`${CARD} p-5`}>
-              <h2 className="flex items-center gap-2 font-serif font-semibold text-lg text-white">
-                <Users className="h-4 w-4 text-ocean-300" /> Other clubs nearby
-              </h2>
-              <ul className="mt-3 space-y-2">
-                {nearbyClubs.map(({ c, d }) => (
-                  <li key={c.id}>
-                    <Link href={c.href} className="flex items-baseline justify-between gap-3 text-sm hover:text-white">
-                      <span className="min-w-0 truncate text-ocean-100">{c.name}</span>
-                      <span className="shrink-0 text-xs text-ocean-400">{d != null ? `about ${milesLabel(d)}` : c.city ?? ""}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <Link href="/clubs?near=1" className="mt-3 inline-block text-sm text-emerald-300 hover:underline">
-                Find more clubs
-              </Link>
-            </section>
-          )}
-          {stores.length > 0 && (
-            <section className={`${CARD} p-5`}>
-              <h2 className="flex items-center gap-2 font-serif font-semibold text-lg text-white">
-                <Store className="h-4 w-4 text-ocean-300" /> Fish stores nearby
-              </h2>
-              <ul className="mt-3 space-y-2">
-                {stores.map(({ s, d }) => (
-                  <li key={s.id}>
-                    <Link href={`/stores/${s.slug}`} className="flex items-baseline justify-between gap-3 text-sm hover:text-white">
-                      <span className="min-w-0 truncate text-ocean-100">{s.name}</span>
-                      <span className="shrink-0 text-xs text-ocean-400">about {milesLabel(d)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {events.length > 0 && (
-            <section className={`${CARD} p-5 sm:col-span-2`}>
-              <h2 className="flex items-center gap-2 font-serif font-semibold text-lg text-white">
-                <CalendarDays className="h-4 w-4 text-ocean-300" /> Coming up in {name}
-              </h2>
-              <ul className="mt-3 space-y-2">
-                {events.map((e) => (
-                  <li key={e.slug}>
-                    <Link href={`/events/${e.slug}`} className="flex items-baseline justify-between gap-3 text-sm hover:text-white">
-                      <span className="min-w-0 truncate text-ocean-100">{e.title}</span>
-                      <span className="shrink-0 text-xs text-ocean-400">
-                        {new Date(e.starts_at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}
-                        {e.city ? ` · ${e.city}` : ""}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
+        {stores.length > 0 && (
+          <section className={`${CARD} mt-5 p-5`}>
+            <h2 className="flex items-center gap-2 font-serif font-semibold text-lg text-white">
+              <Store className="h-4 w-4 text-ocean-300" /> Fish stores nearby
+            </h2>
+            <ul className="mt-3 space-y-2">
+              {stores.map(({ s, d }) => (
+                <li key={s.id}>
+                  <Link href={`/stores/${s.slug}`} className="flex items-baseline justify-between gap-3 text-sm hover:text-white">
+                    <span className="min-w-0 truncate text-ocean-100">{s.name}</span>
+                    <span className="shrink-0 text-xs text-ocean-400">{d < 0.3 ? milesLabel(d) : `about ${milesLabel(d)}`}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className="mt-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 sm:p-6">
           <h2 className="font-serif font-semibold text-xl text-white">Run this club? Claim this page, free.</h2>

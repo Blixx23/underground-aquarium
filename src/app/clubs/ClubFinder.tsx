@@ -61,14 +61,17 @@ export default function ClubFinder({
 
   const matches = useMemo(() => {
     if (!words.length) return [];
-    const run = (close: boolean) =>
+    const run = (close: boolean, wordStart: boolean) =>
       clubs
-        .map((c) => ({ c, s: score(words, tokens.get(c.id) ?? [], close) }))
+        .map((c) => ({ c, s: score(words, tokens.get(c.id) ?? [], close, wordStart) }))
         .filter((x): x is { c: FinderClub; s: number } => x.s !== null)
-        .sort((a, b) => b.s - a.s || a.c.name.localeCompare(b.c.name))
+        .sort((a, b) => a.s - b.s || a.c.name.localeCompare(b.c.name))
         .map((x) => x.c);
-    const exact = run(false);
-    return exact.length ? exact : run(true);
+    // Words that start with what was typed, then letters anywhere in a word, then typos.
+    const starts = run(false, true);
+    if (starts.length) return starts;
+    const inside = run(false, false);
+    return inside.length ? inside : run(true, false);
   }, [clubs, tokens, words]);
 
   // No club matches what was typed: maybe it's a town ("carmichael"). Look it up and
