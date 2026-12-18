@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, ChevronDown, Loader2, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, Loader2, Plus, Trash2, UserCheck } from "lucide-react";
 import type { Board, BoardEntry } from "@/lib/clubs/boards";
 
 /**
@@ -210,7 +210,8 @@ function BoardCard({
           </div>
 
           <div className="space-y-2">
-            <div className="hidden grid-cols-[1.4fr_0.7fr_1fr_1.4fr_auto] gap-2 px-1 text-xs text-ocean-500 sm:grid">
+            {/* Same columns as the rows, with labels lined up with the text inside each box. */}
+            <div className="hidden grid-cols-[1.4fr_0.7fr_1fr_1.4fr_auto] gap-2 text-xs text-ocean-500 sm:grid [&>span]:pl-2.5">
               <span>Member or name</span>
               <span>{form.scoreLabel || "Number"}</span>
               <span>Text score</span>
@@ -266,6 +267,7 @@ function EntryRow({
       }
     : blank;
   const [f, setF] = useState(start);
+  const listId = `members-${useId()}`;
   const [busy, setBusy] = useState<string | null>(null);
   const changed = JSON.stringify(f) !== JSON.stringify(start);
 
@@ -292,26 +294,35 @@ function EntryRow({
 
   return (
     <div className="grid gap-2 rounded-lg border-b border-ocean-800/40 pb-3 last:border-0 sm:grid-cols-[1.4fr_0.7fr_1fr_1.4fr_auto] sm:items-center sm:border-0 sm:pb-0">
-      <div className="flex flex-col gap-1 sm:flex-row">
-        <select
-          className={INPUT}
-          value={f.userId}
-          onChange={(e) => setF({ ...f, userId: e.target.value })}
-          aria-label="Member"
-        >
-          <option value="">Type a name</option>
-          {members.map((m) => (
-            <option key={m.userId} value={m.userId}>
-              {m.name}
-            </option>
-          ))}
-        </select>
-        {!f.userId && (
-          <input className={INPUT} maxLength={80} placeholder="Name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+      {/* One box: type any name, or pick a member from the suggestions to link their profile. */}
+      <div className="relative">
+        <input
+          className={`${INPUT} ${f.userId ? "pr-8" : ""}`}
+          list={listId}
+          maxLength={80}
+          placeholder="Member or name"
+          aria-label="Member or name"
+          value={f.userId ? members.find((m) => m.userId === f.userId)?.name ?? f.name : f.name}
+          onChange={(e) => {
+            const typed = e.target.value;
+            const match = members.find((m) => m.name.toLowerCase() === typed.trim().toLowerCase());
+            setF({ ...f, userId: match?.userId ?? "", name: match ? "" : typed });
+          }}
+        />
+        {f.userId && (
+          <UserCheck
+            className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-300"
+            aria-label="Linked to their profile"
+          />
         )}
+        <datalist id={listId}>
+          {members.map((m) => (
+            <option key={m.userId} value={m.name} />
+          ))}
+        </datalist>
       </div>
-      <input className={INPUT} inputMode="decimal" placeholder="Number, like 142" value={f.score} onChange={(e) => setF({ ...f, score: e.target.value })} aria-label="Number" />
-      <input className={INPUT} maxLength={60} placeholder="Master Breeder" value={f.scoreText} onChange={(e) => setF({ ...f, scoreText: e.target.value })} aria-label="Text score" />
+      <input className={INPUT} inputMode="decimal" placeholder="142" value={f.score} onChange={(e) => setF({ ...f, score: e.target.value })} aria-label="Number" />
+      <input className={INPUT} maxLength={60} placeholder="Optional" value={f.scoreText} onChange={(e) => setF({ ...f, scoreText: e.target.value })} aria-label="Text score" />
       <input className={INPUT} maxLength={200} placeholder="Note (optional)" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} aria-label="Note" />
       <div className="flex items-center justify-end gap-0.5 sm:w-24">
         {entry ? (
