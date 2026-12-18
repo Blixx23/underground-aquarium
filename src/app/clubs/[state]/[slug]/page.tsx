@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, CalendarDays, Flag, MapPin, MessageSquare, Store, Trophy, Users } from "lucide-react";
+import { ArrowLeft, CalendarDays, Flag, MapPin, MessageSquare, Store, Ticket, Trophy, Users } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getNearbyStores } from "@/lib/stores/nearby";
 import { milesLabel } from "@/lib/stores/miles";
 import { clubPoint } from "@/lib/clubs/where";
+import { checkedLabel, clubFacts } from "@/lib/clubs/facts";
 import StoreMap from "@/components/stores/StoreMap";
 import NotifyClub from "./NotifyClub";
 import { fitDescription, pageTitle } from "@/lib/seo/meta";
 import { stateName } from "@/lib/stores/places";
 import {
   CLUB_DIRECTORY_PUBLIC,
+  CLUBS_BASE,
   canViewDirectory,
   clubsStatePath,
   knownClub,
@@ -19,6 +21,8 @@ import {
   validState,
 } from "@/lib/clubs/directory";
 import ClaimClub from "./ClaimClub";
+
+const site = "https://www.undergroundaquarium.com";
 
 type P = { params: Promise<{ state: string; slug: string }> };
 
@@ -28,13 +32,16 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const club = code ? await knownClub(code, slug) : null;
   if (!code || !club) return { title: "Aquarium club" };
   const where = [club.city, stateName(code)].filter(Boolean).join(", ");
+  const facts = clubFacts(club.slug);
   return {
     title: pageTitle(`${club.name}, ${stateName(code)}`),
     description: fitDescription(
-      `${club.name} is an aquarium club in ${where}${club.focus ? ` (${club.focus.toLowerCase()})` : ""}. Find meetings, auctions and fishkeepers near you on Underground Aquarium.`
+      facts?.meets
+        ? `${club.name}, ${where}. Meets: ${facts.meets} ${facts.cost ?? ""} ${facts.visitors ?? ""}`
+        : `${club.name} is an aquarium club in ${where}${club.focus ? ` (${club.focus.toLowerCase()})` : ""}. Find fishkeepers near you on Underground Aquarium.`
     ),
     alternates: { canonical: knownClubPath(code, club.slug) },
-    ...(CLUB_DIRECTORY_PUBLIC && club.listed ? {} : { robots: { index: false, follow: false } }),
+    ...(CLUB_DIRECTORY_PUBLIC && club.listed && facts ? {} : { robots: { index: false, follow: CLUB_DIRECTORY_PUBLIC } }),
   };
 }
 
@@ -52,6 +59,55 @@ export default async function KnownClubPage({ params }: P) {
   const name = stateName(code);
   const where = [club.city, name].filter(Boolean).join(", ");
   const here = knownClubPath(code, club.slug);
+  const facts = clubFacts(club.slug);
+  const rows = facts
+    ? [
+        { icon: CalendarDays, label: "When", text: facts.meets },
+        { icon: MapPin, label: "Where", text: facts.where },
+        { icon: Ticket, label: "Cost", text: facts.cost },
+        { icon: Users, label: "Visitors", text: facts.visitors },
+      ].filter((r) => r.text)
+    : [];
+  // Tells search engines what this page is. Only confirmed details go in, and never an event
+  // date: "usually the first Saturday" isn't a promise.
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Aquarium clubs", item: `${site}${CLUBS_BASE}` },
+        { "@type": "ListItem", position: 2, name, item: `${site}${clubsStatePath(code)}` },
+        { "@type": "ListItem", position: 3, name: club.name, item: `${site}${here}` },
+      ],
+    },
+    ...(facts
+      ? [
+          {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: club.name,
+            description: facts.about,
+            areaServed: where,
+            ...(facts.venue
+              ? {
+                  location: {
+                    "@type": "Place",
+                    name: facts.venue.name,
+                    address: {
+                      "@type": "PostalAddress",
+                      ...(facts.venue.street ? { streetAddress: facts.venue.street } : {}),
+                      addressLocality: facts.venue.city,
+                      addressRegion: code,
+                      ...(facts.venue.zip ? { postalCode: facts.venue.zip } : {}),
+                      addressCountry: "US",
+                    },
+                  },
+                }
+              : {}),
+          },
+        ]
+      : []),
+  ];
   const perks = [
     { icon: MessageSquare, text: "A club feed for news, photos and meeting recaps" },
     { icon: CalendarDays, text: "Events with RSVPs and repeating monthly meetings" },
@@ -73,6 +129,10 @@ export default async function KnownClubPage({ params }: P) {
 
   return (
     <main className="min-h-screen px-4 pb-28 pt-24 sm:px-6 sm:pb-20 sm:pt-28">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <div className="mx-auto max-w-3xl">
         <Link
           href={clubsStatePath(code)}
@@ -112,6 +172,28 @@ export default async function KnownClubPage({ params }: P) {
             </div>
           </div>
         </section>
+
+        {facts && (
+          <section className={`${CARD} mt-5 p-5 sm:p-6`}>
+            <h2 className="font-serif font-semibold text-xl text-white">Visiting the club</h2>
+            <p className="mt-2 text-ocean-200">{facts.about}</p>
+            <dl className="mt-4 space-y-3">
+              {rows.map((r) => (
+                <div key={r.label} className="flex items-start gap-3">
+                  <r.icon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+                  <div>
+                    <dt className="text-xs uppercase tracking-wide text-ocean-400">{r.label}</dt>
+                    <dd className="text-ocean-100">{r.text}</dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-4 text-xs text-ocean-400">
+              Checked against the club&apos;s own pages in {checkedLabel(facts)}. Plans change, so check with the club
+              before you go.
+            </p>
+          </section>
+        )}
 
         {spot && (
           <section className={`${CARD} mt-5 overflow-hidden`}>

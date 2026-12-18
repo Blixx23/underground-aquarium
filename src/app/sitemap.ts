@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { supabasePublic } from "@/lib/supabase/public";
 import { SOCIETY_PATH } from "@/lib/config";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { STATE_MIN_FACTS, clubFacts } from "@/lib/clubs/facts";
 import { CLUB_DIRECTORY_PUBLIC, CLUBS_BASE, clubsStatePath, knownClubPath } from "@/lib/clubs/directory";
 import { CLUB_PAGES_PUBLIC } from "@/lib/clubs/site";
 import { cityPath, getPlaceStores, groupCities, milesBetween } from "@/lib/stores/places";
@@ -349,14 +350,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .eq("listed", true)
       .eq("hidden", false)
       .is("claimed_club_id", null);
-    const states = new Set<string>();
+    // Only pages with checked details, the same rule the pages use for noindex.
+    const states = new Map<string, number>();
     out.push(entry(CLUBS_BASE, 0.7, "weekly"));
     for (const k of known ?? []) {
-      if (!k.region) continue;
-      states.add(k.region as string);
+      if (!k.region || !clubFacts(k.slug as string)) continue;
+      states.set(k.region as string, (states.get(k.region as string) ?? 0) + 1);
       out.push(entry(knownClubPath(k.region as string, k.slug as string), 0.5, "monthly"));
     }
-    for (const st of states) out.push(entry(clubsStatePath(st), 0.6, "weekly"));
+    for (const [st, n] of states) if (n >= STATE_MIN_FACTS) out.push(entry(clubsStatePath(st), 0.6, "weekly"));
   }
 
   // ---- Feed posts with something to say ------------------------------

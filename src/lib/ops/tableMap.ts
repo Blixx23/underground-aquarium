@@ -69,7 +69,8 @@ You can also look up columns: select column_name from information_schema.columns
 - known_clubs: our list of 340 US aquarium clubs (slug, name, city, region = state code, country, focus, listed =
   false if it may have closed, hidden, claimed_club_id/claimed_by/claimed_at). Pages at /clubs/<state>/<slug>
   ("Unclaimed" with a Claim button). Claiming makes a real club page. Directory is admin-only until
-  CLUB_DIRECTORY_PUBLIC in src/lib/clubs/flags.ts is turned on. known_club_watchers (known_club_id, user_id, created_at):
+  CLUB_DIRECTORY_PUBLIC in src/lib/clubs/flags.ts is turned on. Checked meeting details are in src/lib/clubs/facts.ts,
+  not the table; they expire a year after their checked date. known_club_watchers (known_club_id, user_id, created_at):
   people who tapped "Notify me when they join" on an unclaimed club; they get a club_joined notification when it's
   claimed, then the rows are deleted. A high count is a good reason to reach out to that club.
 - auctions: a club's online auction (club_id, slug, title, status 'draft'/'live'/'ended'/'cancelled', starts_at, ends_at,
