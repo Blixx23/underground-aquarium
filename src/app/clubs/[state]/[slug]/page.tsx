@@ -9,6 +9,7 @@ import { clubPoint } from "@/lib/clubs/where";
 import { checkedLabel, clubFacts } from "@/lib/clubs/facts";
 import StoreMap from "@/components/stores/StoreMap";
 import NotifyClub from "./NotifyClub";
+import { shareMeta } from "@/lib/seo/share";
 import { fitDescription, pageTitle } from "@/lib/seo/meta";
 import { stateName } from "@/lib/stores/places";
 import {
@@ -41,6 +42,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
         : `${club.name} is an aquarium club in ${where}${club.focus ? ` (${club.focus.toLowerCase()})` : ""}. Find fishkeepers near you on Underground Aquarium.`
     ),
     alternates: { canonical: knownClubPath(code, club.slug) },
+    ...(CLUB_DIRECTORY_PUBLIC ? shareMeta({ path: knownClubPath(code, club.slug), alt: `${club.name}, an aquarium club in ${where}` }) : {}),
     ...(CLUB_DIRECTORY_PUBLIC && club.listed && facts ? {} : { robots: { index: false, follow: CLUB_DIRECTORY_PUBLIC } }),
   };
 }

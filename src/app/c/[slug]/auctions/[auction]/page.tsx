@@ -4,7 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, CalendarClock, MapPin, Settings } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { canSeeClubSite, getClubViewer, readFeatures } from "@/lib/clubs/site";
+import { CLUB_PAGES_PUBLIC, canSeeClubSite, getClubViewer, readFeatures } from "@/lib/clubs/site";
+import { shareMeta } from "@/lib/seo/share";
 import { auctionPhase, loadAuction, loadLots, money, myLeads } from "@/lib/auctions/core";
 import AuctionLive from "./AuctionLive";
 import AddLot from "./AddLot";
@@ -14,7 +15,22 @@ import { confirmAuctionCheckout } from "@/lib/auctions/payments";
 
 type P = { params: Promise<{ slug: string; auction: string }>; searchParams: Promise<{ paid?: string }> };
 
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+/** Stays out of search either way; once clubs are public, a shared auction link gets its own title and picture. */
+export async function generateMetadata({ params }: P): Promise<Metadata> {
+  const robots = { index: false, follow: false };
+  if (!CLUB_PAGES_PUBLIC) return { robots };
+  const { slug, auction: auctionSlug } = await params;
+  const { data: club } = await supabaseAdmin.from("clubs").select("id, name, features").eq("slug", slug).maybeSingle();
+  const f = readFeatures(club?.features);
+  const a = club && f.beta && !f.test ? await loadAuction(club.id, auctionSlug) : null;
+  if (!club || !a || a.status === "draft" || a.status === "cancelled") return { robots };
+  return {
+    title: a.title,
+    description: `${a.title}, an online auction hosted by ${club.name}. See the lots and bid on Underground Aquarium.`,
+    robots,
+    ...shareMeta({ path: `/c/${slug}/auctions/${auctionSlug}`, alt: `${a.title}, hosted by ${club.name}` }),
+  };
+}
 
 export default async function AuctionPage({ params, searchParams }: P) {
   const { slug, auction: auctionSlug } = await params;

@@ -442,6 +442,7 @@ export default async function ClubSite({
               isOfficer={viewer.isOfficer && viewer.isMember}
               userId={viewer.userId}
               initialEvents={events}
+              isTest={!!club.features.test}
             />
           </div>
         )}

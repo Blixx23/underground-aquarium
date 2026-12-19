@@ -8,6 +8,12 @@ import { LEVEL_LABEL, normaliseLevel } from "@/lib/courses/levels";
 import { sizeBySlug } from "@/lib/tankBuilder/sizes";
 import { computeEquipment } from "@/lib/tankBuilder/engine";
 import { getHelpArticle } from "@/lib/help/content";
+import { loadGuide } from "@/lib/breeding/guides";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { CLUB_DIRECTORY_PUBLIC, clubsInState, finderClubs, knownClub } from "@/lib/clubs/directory";
+import { clubFacts } from "@/lib/clubs/facts";
+import { CLUB_PAGES_PUBLIC, readFeatures } from "@/lib/clubs/site";
+import { loadAuction, loadLots } from "@/lib/auctions/core";
 
 /**
  * What goes on the share card for a page. Every card is built from our own
@@ -127,6 +133,36 @@ const STATIC: Record<string, ShareCard> = {
     title: "Where to Sell Aquarium Fish",
     sub: "Every real option for selling fish, shrimp and plants locally.",
     chips: ["Free", "Local", "Live fish welcome"],
+  },
+  "/breeding": {
+    kicker: "BREEDING GUIDES",
+    title: "How to Breed Aquarium Fish",
+    sub: "Step-by-step guides for fish, shrimp, snails and plants, beginner to expert.",
+    chips: ["200+ species", "Spawning", "Raising fry"],
+  },
+  "/breeding/crossbreeding": {
+    kicker: "BREEDING GUIDE",
+    title: "Which Aquarium Fish Can Crossbreed?",
+    sub: "Fish and shrimp that hybridize, and whether the young are fertile.",
+    chips: ["Livebearers", "Cichlids", "Shrimp"],
+  },
+  "/fish-swaps": {
+    kicker: "SWAPS & AUCTIONS",
+    title: "Fish Swaps Near You",
+    sub: "Aquarium swap meets, frag swaps, club auctions and shows.",
+    chips: ["Swap meets", "Frag swaps", "Auctions"],
+  },
+  "/guides": {
+    kicker: "FREE GUIDES",
+    title: "Fishkeeping Guides in Plain English",
+    sub: "Fish health, freshwater, plants, saltwater, equipment and breeding.",
+    chips: ["Free", "Plain English"],
+  },
+  "/ich-in-fish": {
+    kicker: "FISH HEALTH GUIDE",
+    title: "Ich in Fish: White Spot Disease",
+    sub: "How to spot it, why the spots come back, and how to treat it safely.",
+    chips: ["Signs", "Treatment", "Prevention"],
   },
   "/about": {
     kicker: "ABOUT US",
@@ -358,6 +394,103 @@ function helpCard(slug: string): ShareCard | null {
   return { kicker: "HELP CENTER", title: a.title, sub: a.summary };
 }
 
+async function breedingCard(slug: string): Promise<ShareCard | null> {
+  const g = await loadGuide(slug);
+  if (!g) return null;
+  return {
+    kicker: /propagat/i.test(g.seoTitle) ? "PROPAGATION GUIDE" : "BREEDING GUIDE",
+    // The guide's own title, without the part after the colon.
+    title: g.seoTitle.split(":")[0].trim(),
+    sub: g.scientific,
+    chips: [g.classLetter ? `Class ${g.classLetter}` : null, g.category, "Step by step"].filter((x): x is string => !!x),
+  };
+}
+
+// Club cards follow the same switches as the pages: nothing while a section is hidden, and
+// never for a test club, so a card can't give away a page people can't open yet.
+
+async function clubsHomeCard(): Promise<ShareCard | null> {
+  if (!CLUB_DIRECTORY_PUBLIC) return null;
+  const clubs = await finderClubs();
+  if (!clubs.length) return null;
+  return {
+    kicker: "CLUB FINDER",
+    title: "Find an Aquarium Club Near You",
+    sub: "Meetings, auctions and fishkeepers in your area.",
+    chips: [plural(clubs.length, "club"), plural(new Set(clubs.map((c) => c.region)).size, "state"), "Free"],
+  };
+}
+
+async function clubsStateCard(state: string): Promise<ShareCard | null> {
+  const code = state.toUpperCase();
+  if (!CLUB_DIRECTORY_PUBLIC || !STATE_NAMES[code]) return null;
+  const clubs = await clubsInState(code);
+  if (!clubs.length) return null;
+  return {
+    kicker: "CLUB FINDER",
+    title: `Aquarium Clubs in ${stateName(code)}`,
+    sub: "Local clubs, where they are and when they meet.",
+    chips: [plural(clubs.length, "club"), "Freshwater", "Saltwater", "Ponds"],
+  };
+}
+
+async function knownClubCard(state: string, slug: string): Promise<ShareCard | null> {
+  const code = state.toUpperCase();
+  if (!CLUB_DIRECTORY_PUBLIC || !STATE_NAMES[code]) return null;
+  const c = await knownClub(code, slug);
+  if (!c) return null;
+  // First sentence only: "Usually the first Saturday of the month, from 3 pm."
+  const meets = clubFacts(c.slug)?.meets?.split(/(?<=\.)\s/)[0];
+  const town = c.city?.replace(/\s*\(.*\)$/, "");
+  return {
+    kicker: "AQUARIUM CLUB",
+    title: c.name,
+    sub: meets ?? "See where they are and get told when they join.",
+    chips: [town ? `${town}, ${code}` : stateName(code), c.focus].filter((x): x is string => !!x),
+  };
+}
+
+type ClubCardRow = { id: string; name: string; city: string | null; state: string | null; logo_url: string | null; features: unknown };
+
+async function publicClub(slug: string): Promise<ClubCardRow | null> {
+  if (!CLUB_PAGES_PUBLIC) return null;
+  const { data } = await supabaseAdmin.from("clubs").select("id, name, city, state, logo_url, features").eq("slug", slug).maybeSingle();
+  const c = data as ClubCardRow | null;
+  const f = readFeatures(c?.features);
+  return c && f.beta && !f.test ? c : null;
+}
+
+async function clubCard(slug: string): Promise<ShareCard | null> {
+  const c = await publicClub(slug);
+  if (!c) return null;
+  const place = [c.city, c.state].filter(Boolean).join(", ");
+  return {
+    kicker: "AQUARIUM CLUB",
+    title: c.name,
+    sub: "News, meetings and auctions, all in one place.",
+    chips: place ? [place] : [],
+    photo: c.logo_url,
+  };
+}
+
+async function auctionCard(clubSlug: string, slug: string): Promise<ShareCard | null> {
+  const c = await publicClub(clubSlug);
+  if (!c) return null;
+  const a = await loadAuction(c.id, slug);
+  if (!a || a.status === "draft" || a.status === "cancelled") return null;
+  const lots = await loadLots(a.id);
+  // No dates or "live now": shared pictures get saved for days and would go stale.
+  return {
+    kicker: "CLUB AUCTION",
+    title: a.title,
+    sub: `Hosted by ${c.name}`,
+    chips: [lots.length ? plural(lots.length, "lot") : null, "Bid online", a.pickup_area ? `Pickup: ${a.pickup_area}` : null].filter(
+      (x): x is string => !!x && x.length <= 40
+    ),
+    photo: lots.find((l) => l.photos.length)?.photos[0] ?? c.logo_url,
+  };
+}
+
 /** The card for a page path, or null when there isn't one (the route then 404s). */
 export async function shareCardFor(path: string): Promise<ShareCard | null> {
   const clean = path.split("?")[0].replace(/\/+$/, "") || "/";
@@ -376,6 +509,12 @@ export async function shareCardFor(path: string): Promise<ShareCard | null> {
     if (p[0] === "glossary" && p.length === 2) return await glossaryCard(p[1]);
     if (p[0] === "tank-builder" && p.length === 2) return tankSizeCard(p[1]);
     if (p[0] === "help" && p.length === 2) return helpCard(p[1]);
+    if (p[0] === "breeding" && p.length === 2) return await breedingCard(p[1]);
+    if (p[0] === "clubs" && p.length === 1) return await clubsHomeCard();
+    if (p[0] === "clubs" && p.length === 2) return await clubsStateCard(p[1]);
+    if (p[0] === "clubs" && p.length === 3) return await knownClubCard(p[1], p[2]);
+    if (p[0] === "c" && p.length === 2) return await clubCard(p[1]);
+    if (p[0] === "c" && p.length === 4 && p[2] === "auctions") return await auctionCard(p[1], p[3]);
   } catch {
     return null;
   }

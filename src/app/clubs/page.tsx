@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ChevronRight, MapPin, Users } from "lucide-react";
 import { pageTitle } from "@/lib/seo/meta";
+import { shareMeta } from "@/lib/seo/share";
 import { STATE_NAMES } from "@/lib/stores/places";
 import {
   CLUB_DIRECTORY_PUBLIC,
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
   description:
     "Find a local aquarium club or fish society in your state. Meetings, auctions, swaps and friendly fishkeepers near you.",
   alternates: { canonical: "/clubs" },
-  ...(CLUB_DIRECTORY_PUBLIC ? {} : { robots: { index: false, follow: false } }),
+  ...(CLUB_DIRECTORY_PUBLIC ? shareMeta({ path: "/clubs", alt: "Find an aquarium club near you" }) : { robots: { index: false, follow: false } }),
 };
 
 export default async function ClubsHome({ searchParams }: { searchParams: Promise<{ near?: string }> }) {

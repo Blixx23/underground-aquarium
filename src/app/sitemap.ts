@@ -120,7 +120,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .range(a, b)
     ),
     all<{ slug: string; starts_at: string | null; ends_at: string | null }>((a, b) =>
-      supabasePublic.from("events").select("slug, starts_at, ends_at").eq("status", "published").range(a, b)
+      supabasePublic.from("events").select("slug, starts_at, ends_at").eq("status", "published").eq("show_in_directory", true).range(a, b)
     ),
     all<{ state_code: string; slug: string }>((a, b) =>
       supabasePublic.from("market_regions").select("state_code, slug").range(a, b)

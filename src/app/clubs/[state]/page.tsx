@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, BadgeCheck, ChevronRight } from "lucide-react";
 import { fitDescription, pageTitle } from "@/lib/seo/meta";
 import { stateName } from "@/lib/stores/places";
+import { shareMeta } from "@/lib/seo/share";
 import { STATE_MIN_FACTS, clubFacts } from "@/lib/clubs/facts";
 import {
   CLUBS_BASE,
@@ -32,6 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
         .join(", ")}. Find meetings, auctions and swaps near you.`
     ),
     alternates: { canonical: clubsStatePath(code) },
+    ...(CLUB_DIRECTORY_PUBLIC ? shareMeta({ path: clubsStatePath(code), alt: `Aquarium clubs in ${name}` }) : {}),
     ...(CLUB_DIRECTORY_PUBLIC && clubs.filter((c) => clubFacts(c.slug)).length >= STATE_MIN_FACTS ? {} : { robots: { index: false, follow: CLUB_DIRECTORY_PUBLIC } }),
   };
 }

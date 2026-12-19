@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { readFeatures } from "@/lib/clubs/site";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, CalendarDays } from "lucide-react";
@@ -8,13 +10,21 @@ export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ slug: string }> };
 
+/** Test clubs never go in search. */
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { slug } = await params;
+  const supabase = await createClient();
+  const { data } = await supabase.from("clubs").select("features").eq("slug", slug).maybeSingle();
+  return readFeatures(data?.features).test ? { robots: { index: false, follow: false } } : {};
+}
+
 export default async function ClubEventsPage({ params }: Params) {
   const { slug } = await params;
   const supabase = await createClient();
 
   const { data: club } = await supabase
     .from("clubs")
-    .select("id, name, slug")
+    .select("id, name, slug, features")
     .eq("slug", slug)
     .maybeSingle();
   if (!club) notFound();
@@ -72,6 +82,7 @@ export default async function ClubEventsPage({ params }: Params) {
           isOfficer={isOfficer}
           userId={user?.id ?? null}
           initialEvents={upcoming}
+          isTest={!!readFeatures(club.features).test}
         />
       </div>
     </main>

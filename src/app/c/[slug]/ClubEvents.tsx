@@ -88,11 +88,14 @@ export default function ClubEvents({
   isOfficer,
   userId,
   initialEvents,
+  isTest = false,
 }: {
   clubId: string;
   isOfficer: boolean;
   userId: string | null;
   initialEvents: ClubEvent[];
+  /** A pretend club for testing: its events never go on the public Events page. */
+  isTest?: boolean;
 }) {
   const [supabase] = useState(() => createClient());
   const router = useRouter();
@@ -174,7 +177,7 @@ export default function ClubEvents({
       venue_name: isOnline ? null : venue.trim() || null,
       city: isOnline ? null : city.trim() || null,
       state: isOnline ? null : stateVal.trim() || null,
-      show_in_directory: listPublic,
+      show_in_directory: listPublic && !isTest,
       event_type: kind,
       cover_image: kind === "event" ? coverImage : null,
     };
@@ -543,15 +546,17 @@ export default function ClubEvents({
                 <EventCoverUpload value={coverImage} onChange={setCoverImage} />
               </div>
             )}
-            <label className="flex items-center gap-2 text-sm text-ocean-200">
-              <input
-                type="checkbox"
-                checked={listPublic}
-                onChange={(e) => setListPublic(e.target.checked)}
-                className="h-4 w-4 rounded border-ocean-700 bg-ocean-900 accent-ocean-500"
-              />
-              Also list this on the public Events tab
-            </label>
+            {!isTest && (
+              <label className="flex items-center gap-2 text-sm text-ocean-200">
+                <input
+                  type="checkbox"
+                  checked={listPublic}
+                  onChange={(e) => setListPublic(e.target.checked)}
+                  className="h-4 w-4 rounded border-ocean-700 bg-ocean-900 accent-ocean-500"
+                />
+                Also list this on the public Events tab
+              </label>
+            )}
           </div>
           <div className="mt-4 flex items-center gap-2">
             <button

@@ -137,13 +137,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
         <div
           style={{
             position: "absolute",
-            left: CX - 560,
-            top: CY - 460,
-            width: 1120,
-            height: 920,
-            display: "flex",
-            background:
-              "radial-gradient(ellipse at center, rgba(20,184,166,0.42) 0%, rgba(14,116,144,0.20) 32%, rgba(2,11,24,0) 68%)",
+            // The whole card, not a box around the glow: a box left a hard line across the picture.
+          left: 0,
+          top: 0,
+          width: W,
+          height: H,
+          display: "flex",
+          background: `radial-gradient(circle at ${CX}px ${CY}px, rgba(20,184,166,0.42) 0%, rgba(14,116,144,0.20) 22%, rgba(2,11,24,0) 48%)`,
           }}
         />
         {/* A faint cool wash top left, for depth */}

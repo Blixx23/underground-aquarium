@@ -77,13 +77,13 @@ export function Backdrop({ cx, cy }: { cx: number; cy: number }) {
       <div
         style={{
           position: "absolute",
-          left: cx - 560,
-          top: cy - 460,
-          width: 1120,
-          height: 920,
+          // The whole card, not a box around the glow: a box left a hard line across the picture.
+          left: 0,
+          top: 0,
+          width: OG_W,
+          height: OG_H,
           display: "flex",
-          background:
-            "radial-gradient(ellipse at center, rgba(20,184,166,0.42) 0%, rgba(14,116,144,0.20) 32%, rgba(2,11,24,0) 68%)",
+          background: `radial-gradient(circle at ${cx}px ${cy}px, rgba(20,184,166,0.42) 0%, rgba(14,116,144,0.20) 22%, rgba(2,11,24,0) 48%)`,
         }}
       />
       <div

@@ -15,6 +15,7 @@ import JoinClubForm from "./JoinClubForm";
 import MemberSelfEdit from "./MemberSelfEdit";
 import ClubSite, { type ClubSiteClub } from "./site/ClubSite";
 import { CLUB_PAGES_PUBLIC, canSeeClubSite, getClubViewer, readFeatures } from "@/lib/clubs/site";
+import { shareMeta } from "@/lib/seo/share";
 import { confirmClubDuesCheckout } from "@/lib/clubs/dues";
 import {
   RENEWAL_WINDOW_DAYS,
@@ -30,6 +31,7 @@ const SOCIETY_META: Metadata = {
   title: "Join the Society",
   description:
     "Apply to join the Underground Aquarium Society: judged breeder awards, a permanent species registry, signed certificates and Society trophies.",
+  ...shareMeta({ path: "/society", alt: "The Underground Aquarium Society" }),
 };
 
 // Other clubs only get a page while they're in the hidden test build, so keep those out
@@ -47,6 +49,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       ? {
           description: `${data?.name} is an aquarium club${where ? ` in ${where}` : ""}. News, meetings, auctions and members on Underground Aquarium.`,
           alternates: { canonical: `/c/${slug}` },
+          ...shareMeta({ path: `/c/${slug}`, alt: `${data?.name} on Underground Aquarium` }),
         }
       : { robots: { index: false, follow: false } }),
   };
