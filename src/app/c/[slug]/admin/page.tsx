@@ -23,6 +23,7 @@ import AuctionsPanel, { type HqAuction } from "./AuctionsPanel";
 import FeedPanel from "./FeedPanel";
 import SetupChecklist, { type SetupStep } from "./SetupChecklist";
 import PromotePanel from "./PromotePanel";
+import type { ClubEvent } from "../ClubEvents";
 import MembershipTypesEditor from "./MembershipTypesEditor";
 import { loadMembershipTypes } from "@/lib/clubs/membershipTypes";
 import { clubAcceptedTerms, refreshCardsReady, stripeDetailsSubmitted } from "@/lib/auctions/payments";
@@ -394,10 +395,10 @@ export default async function ClubAdminPage({
       ),
     });
 
-    // Meeting check-in: attendance, and the no-money road to Verified.
+    // Meetings: the calendar, attendance, and the no-money road to Verified.
     const { data: sess } = await supabaseAdmin
       .from("club_checkin_sessions")
-      .select("id, opened_at, closes_at, closed_at")
+      .select("id, event_id, opened_at, closes_at, closed_at")
       .eq("club_id", club.id)
       .order("opened_at", { ascending: false })
       .limit(12);
@@ -408,22 +409,47 @@ export default async function ClubAdminPage({
     const { data: checks } = past.length
       ? await supabaseAdmin.from("club_checkins").select("session_id").in("session_id", past.map((x) => x.id as string))
       : { data: [] as { session_id: string }[] };
+    const { data: meetingRows } = await supabaseAdmin
+      .from("events")
+      .select(
+        "id, slug, title, description, starts_at, venue_name, city, state, is_online, online_url, show_in_directory, event_type, cover_image, series_id"
+      )
+      .eq("host_club_id", club.id)
+      .eq("status", "published")
+      .gte("starts_at", new Date(Date.now() - 12 * 3600_000).toISOString())
+      .order("starts_at", { ascending: true })
+      .limit(20);
+    const meetings = (meetingRows ?? []) as ClubEvent[];
+    const sessEvents = (sess ?? []).map((x) => x.event_id as string | null).filter((x): x is string => !!x);
+    const { data: titled } = sessEvents.length
+      ? await supabaseAdmin.from("events").select("id, title").in("id", sessEvents)
+      : { data: [] as { id: string; title: string }[] };
+    const titleOf = new Map((titled ?? []).map((e) => [e.id as string, e.title as string]));
     const history: CheckinHistory[] = past.map((x) => ({
       id: x.id as string,
       openedAt: x.opened_at as string,
+      title: titleOf.get((x.event_id as string | null) ?? "") ?? null,
       count: (checks ?? []).filter((c) => c.session_id === x.id).length,
     }));
     const { data: vrow } = await supabaseAdmin.from("clubs").select("verified_at").eq("id", club.id).maybeSingle();
     sections.push({
       key: "checkin",
-      title: "Meeting check-in",
-      subtitle: openSession ? "Check-in is open now" : "Attendance, and how your club gets Verified",
+      title: "Meetings",
+      subtitle: openSession
+        ? "Check-in is open now"
+        : meetings[0]
+          ? `Next: ${meetings[0].title}`
+          : "Schedule meetings and check members in",
       accent: "emerald",
       slot: (
         <CheckinPanel
           clubId={club.id}
           clubSlug={slug}
+          userId={user.id}
+          meetings={meetings}
+          isTest={!!feats.test}
           openSessionId={(openSession?.id as string | undefined) ?? null}
+          openTitle={titleOf.get((openSession?.event_id as string | null | undefined) ?? "") ?? null}
           history={history}
           verified={!!vrow?.verified_at || !!club.payouts_enabled}
           verifyAt={VERIFY_AT}
@@ -547,7 +573,7 @@ export default async function ClubAdminPage({
     setupSteps = [
       { key: "about", label: "Say who you are", hint: "A few lines about your club, plus your logo.", href: "#hq-settings", done: !!club.description && !!club.logo_url },
       { key: "meet", label: "Add when and where you meet", hint: "Shows on your About tab for new folks.", href: "#hq-settings", done: !!club.meeting_info },
-      { key: "event", label: "Put your next meeting on the calendar", hint: "Members can RSVP. Set it to repeat monthly.", href: `${page}?tab=events`, done: (eventCount ?? 0) > 0 },
+      { key: "event", label: "Put your next meeting on the calendar", hint: "Members can RSVP. Set it to repeat monthly.", href: "#hq-checkin", done: (eventCount ?? 0) > 0 },
       { key: "post", label: "Write a welcome post", hint: "Your Home tab feed. Pin it so it stays on top.", href: page, done: (postCount ?? 0) > 0 },
       { key: "members", label: "Invite your members", hint: "Add people who already have an account, or by email.", href: "#hq-members", done: (memberCount ?? 0) > 1 },
       { key: "stripe", label: "Connect Stripe for dues and auctions", hint: "Needed to take dues or run online auctions by card.", href: "#hq-auctions", done: !!cardRow?.cards_ready },

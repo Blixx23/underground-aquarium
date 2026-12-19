@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getClubViewer, readFeatures } from "@/lib/clubs/site";
+import { checkinAllowed } from "@/lib/clubs/meetings";
 import {
   NEAR_KM,
   codeFor,
@@ -104,17 +105,50 @@ export async function POST(req: Request) {
     case "start": {
       if (!viewer.isOfficer) return err("Only officers can start check-in.", 403);
       const now = new Date().toISOString();
+      // Which scheduled meeting this is for (none for an unscheduled get-together).
+      let eventId: string | null = null;
+      if (b.eventId) {
+        const { data: ev } = await supabaseAdmin
+          .from("events")
+          .select("id, starts_at")
+          .eq("id", b.eventId)
+          .eq("host_club_id", club.id)
+          .eq("status", "published")
+          .maybeSingle();
+        if (!ev) return err("That meeting isn't on your calendar anymore.", 404);
+        if (!checkinAllowed(ev.starts_at as string)) return err("Check-in opens the day of the meeting.");
+        eventId = ev.id as string;
+      }
       // One open check-in per club at a time.
       await supabaseAdmin
         .from("club_checkin_sessions")
         .update({ closed_at: now })
         .eq("club_id", club.id)
         .is("closed_at", null);
+      // Ended it too early? Starting the same meeting again carries on with the same list.
+      if (eventId) {
+        const { data: before } = await supabaseAdmin
+          .from("club_checkin_sessions")
+          .select("id")
+          .eq("club_id", club.id)
+          .eq("event_id", eventId)
+          .order("opened_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (before) {
+          const { error: e } = await supabaseAdmin
+            .from("club_checkin_sessions")
+            .update({ closed_at: null, closes_at: new Date(Date.now() + 3 * 3600_000).toISOString() })
+            .eq("id", before.id);
+          if (e) return err(e.message, 500);
+          return NextResponse.json({ ok: true, sessionId: before.id });
+        }
+      }
       const { data, error } = await supabaseAdmin
         .from("club_checkin_sessions")
         .insert({
           club_id: club.id,
-          event_id: b.eventId || null,
+          event_id: eventId,
           started_by: user.id,
           anchor_lat: rough(b.lat),
           anchor_lng: rough(b.lng),

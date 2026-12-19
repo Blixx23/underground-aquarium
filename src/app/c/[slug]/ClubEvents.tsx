@@ -11,11 +11,13 @@ import {
   Loader2,
   Globe,
   Lock,
+  QrCode,
   CalendarClock,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import EventCoverUpload from "@/app/events/EventCoverUpload";
 import { CLUB_INPUT } from "@/lib/clubs/ui";
+import { checkinAllowed } from "@/lib/clubs/meetings";
 
 export type ClubEvent = {
   id: string;
@@ -89,6 +91,9 @@ export default function ClubEvents({
   userId,
   initialEvents,
   isTest = false,
+  addLabel = "Add event",
+  onCheckIn,
+  checkInBusy = false,
 }: {
   clubId: string;
   isOfficer: boolean;
@@ -96,6 +101,10 @@ export default function ClubEvents({
   initialEvents: ClubEvent[];
   /** A pretend club for testing: its events never go on the public Events page. */
   isTest?: boolean;
+  addLabel?: string;
+  /** Club HQ: adds a Start check-in button to each meeting. */
+  onCheckIn?: (event: ClubEvent) => void;
+  checkInBusy?: boolean;
 }) {
   const [supabase] = useState(() => createClient());
   const router = useRouter();
@@ -306,7 +315,7 @@ export default function ClubEvents({
             />
           </Link>
         )}
-        <div className="flex items-start gap-3 p-4">
+        <div className="flex flex-wrap items-start gap-3 p-4 sm:flex-nowrap">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-emerald-300">
               {formatWhen(e.starts_at)}
@@ -341,6 +350,17 @@ export default function ClubEvents({
               </p>
             )}
           </div>
+
+          {onCheckIn && !confirming && checkinAllowed(e.starts_at) && (
+            <button
+              type="button"
+              onClick={() => onCheckIn(e)}
+              disabled={checkInBusy}
+              className="order-last inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 sm:order-none sm:min-h-[40px] sm:w-auto px-3 text-sm font-medium text-white transition-colors hover:bg-emerald-500 disabled:opacity-50"
+            >
+              <QrCode className="h-4 w-4" /> Start check-in
+            </button>
+          )}
 
           {isOfficer &&
             (confirming ? (
@@ -399,7 +419,7 @@ export default function ClubEvents({
           onClick={openNew}
           className="mb-5 inline-flex items-center gap-1.5 rounded-xl bg-ocean-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-ocean-600"
         >
-          <Plus className="h-4 w-4" /> Add event
+          <Plus className="h-4 w-4" /> {addLabel}
         </button>
       )}
 
@@ -413,7 +433,7 @@ export default function ClubEvents({
         <div className="mb-6 rounded-2xl border border-ocean-800/60 bg-ocean-900/40 p-4">
           {/* Meeting / Event selector */}
           <div className="mb-3">
-            <div className="inline-flex rounded-full border border-ocean-800/60 bg-ocean-950/60 p-1">
+            <div className="inline-flex rounded-xl border border-ocean-800/60 bg-ocean-950/60 p-1">
               <button
                 type="button"
                 onClick={() => setKind("meeting")}

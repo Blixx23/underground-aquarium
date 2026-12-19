@@ -87,12 +87,17 @@ async function drawPoster(kind: Kind, clubName: string, url: string, shortUrl: s
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#7dd3c0";
-  ctx.font = `600 30px ${body}`;
-  ctx.fillText(kind === "join" ? "AQUARIUM CLUB" : "MEETING CHECK-IN", W / 2, 120);
-  ctx.fillStyle = "#ffffff";
   const name = clubName.toUpperCase();
   const namePx = fitText(ctx, name, (px) => `600 ${px}px ${serif}`, 84, W - 160);
-  ctx.fillText(name, W / 2, 120 + 40 + namePx);
+  // Center the two lines in the band, whatever size the name ends up.
+  const capK = 22;
+  const capN = namePx * 0.66;
+  const top = (bandH - (capK + 44 + capN)) / 2;
+  ctx.font = `600 30px ${body}`;
+  ctx.fillText(kind === "join" ? "AQUARIUM CLUB" : "MEETING CHECK-IN", W / 2, top + capK);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `600 ${namePx}px ${serif}`;
+  ctx.fillText(name, W / 2, top + capK + 44 + capN);
 
   // Headline.
   ctx.fillStyle = INK;
@@ -108,9 +113,9 @@ async function drawPoster(kind: Kind, clubName: string, url: string, shortUrl: s
   );
 
   // QR code, high error correction so the fish in the middle doesn't stop it scanning.
-  const qrSize = 760;
+  const qrSize = 680;
   const qrX = (W - qrSize) / 2;
-  const qrY = bandH + 270;
+  const qrY = bandH + 295;
   const qrUrl = await QRCode.toDataURL(url, {
     errorCorrectionLevel: "H",
     margin: 0,
@@ -142,20 +147,20 @@ async function drawPoster(kind: Kind, clubName: string, url: string, shortUrl: s
   ctx.restore();
 
   // Address under the code, for anyone whose camera won't scan.
-  const belowY = qrY + qrSize + 120;
+  const belowY = qrY + qrSize + 108;
   ctx.fillStyle = INK;
   fitText(ctx, shortUrl, (px) => `600 ${px}px ${body}`, 40, W - 200);
   ctx.fillText(shortUrl, W / 2, belowY);
   if (kind === "checkin") {
     ctx.fillStyle = "#4b6478";
     ctx.font = `400 30px ${body}`;
-    ctx.fillText("Works while check-in is open at the meeting. Members only.", W / 2, belowY + 56);
+    ctx.fillText("Works while check-in is open at the meeting. Members only.", W / 2, belowY + 50);
   }
 
   // Footer: small fish and the site's name.
-  const footY = H - 90;
+  const footY = H - 62;
   ctx.fillStyle = "#e6edf2";
-  ctx.fillRect(120, footY - 70, W - 240, 2);
+  ctx.fillRect(120, footY - 74, W - 240, 2);
   const fSize = 56;
   ctx.font = `600 32px ${serif}`;
   const label = "UNDERGROUND AQUARIUM";
@@ -214,12 +219,13 @@ function Poster({ kind, clubName, clubSlug }: { kind: Kind; clubName: string; cl
   }
 
   return (
-    <div className="rounded-2xl border border-ocean-800/60 bg-ocean-900/40 p-4">
-      <h3 className="font-medium text-white">{kind === "join" ? "Sign-up poster" : "Check-in poster"}</h3>
-      <p className="mt-0.5 text-sm text-ocean-400">
+    // The text grows to fill, so both posters line up even when one description is longer.
+    <div className="flex h-full flex-col rounded-2xl border border-ocean-800/60 bg-ocean-900/40 p-4">
+      <h3 className="font-serif font-semibold text-white">{kind === "join" ? "Sign-up poster" : "Check-in poster"}</h3>
+      <p className="mt-0.5 flex-1 text-sm text-ocean-400">
         {kind === "join"
           ? "For your meeting table, the local fish store or a swap. Scans open your club page with the Join button."
-          : "Tape it by the door. Members scan it while check-in is open. The live code on your screen still counts toward Verified; this one doesn't."}
+          : "Tape it by the door at every meeting. It checks members in to whichever meeting you have open. Only the live code on your screen counts toward Verified."}
       </p>
       <div className="mt-3 overflow-hidden rounded-xl bg-white">
         {png ? (

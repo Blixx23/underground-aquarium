@@ -100,7 +100,33 @@ export default async function ClubSite({
     .order("starts_at", { ascending: true })
     .limit(20);
   const events = (eventRows ?? []) as (ClubEvent & { timezone: string | null })[];
-  const next = events[0] ?? null;
+  // What's next: a meeting drops off about 4 hours after it starts. If something else comes
+  // first, the next meeting still shows under it.
+  const ahead = events.filter((e) => Date.parse(e.starts_at) > Date.now() - 4 * 3600_000);
+  const nextMeeting = ahead.find((e) => e.event_type !== "event");
+  const nextUp = [...new Set([ahead[0], nextMeeting])].filter((e): e is (typeof events)[number] => !!e);
+
+  // Is check-in open right now? Members see it on Home; they still scan the code at the meeting.
+  let openCheckin: { title: string | null; mine: boolean } | null = null;
+  if (viewer.isMember && rawTab === undefined) {
+    const { data: s } = await supabaseAdmin
+      .from("club_checkin_sessions")
+      .select("id, event_id")
+      .eq("club_id", club.id)
+      .is("closed_at", null)
+      .gt("closes_at", new Date().toISOString())
+      .order("opened_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (s) {
+      const { count } = await supabaseAdmin
+        .from("club_checkins")
+        .select("id", { count: "exact", head: true })
+        .eq("session_id", s.id)
+        .eq("user_id", viewer.userId as string);
+      openCheckin = { title: events.find((e) => e.id === s.event_id)?.title ?? null, mine: (count ?? 0) > 0 };
+    }
+  }
 
   // Officers and members (names only, never emails).
   const { data: memberRows } = await supabaseAdmin
@@ -402,22 +428,42 @@ export default async function ClubSite({
 
         {tab === "home" && (
           <div className="mt-5 space-y-5">
-            {next && (
-              <section className={`${CARD} flex items-center gap-4 p-4`}>
+            {openCheckin && (
+              <p className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+                {openCheckin.mine
+                  ? `You're checked in to ${openCheckin.title ?? "today's meeting"}.`
+                  : `Check-in is open for ${openCheckin.title ?? "today's meeting"}. Scan the code at the meeting.`}
+              </p>
+            )}
+            {nextUp.map((e) => (
+              <section key={e.id} className={`${CARD} flex items-center gap-4 p-4`}>
                 <CalendarDays className="h-8 w-8 shrink-0 text-emerald-300" />
                 <div className="min-w-0">
-                  <p className="text-xs uppercase tracking-wide text-ocean-400">Next up</p>
-                  <p className="truncate font-medium text-white">{next.title}</p>
+                  <p className="text-xs uppercase tracking-wide text-ocean-400">
+                    {e.event_type === "event" ? "Next event" : "Next meeting"}
+                  </p>
+                  <p className="font-medium text-white">{e.title}</p>
                   <p className="text-sm text-ocean-300">
-                    {eventWhen(next.starts_at, next.timezone)}
-                    {next.venue_name ? ` · ${next.venue_name}` : next.city ? ` · ${next.city}` : ""}
+                    {eventWhen(e.starts_at, e.timezone)}
+                    {e.is_online ? " · Online" : e.venue_name ? ` · ${e.venue_name}` : e.city ? ` · ${e.city}` : ""}
                   </p>
                 </div>
                 <Link
-                  href={`/events/${next.slug}`}
+                  href={`/events/${e.slug}`}
                   className="ml-auto inline-flex min-h-[40px] shrink-0 items-center rounded-xl bg-emerald-600 px-3 text-sm font-medium text-white hover:bg-emerald-500"
                 >
                   RSVP
+                </Link>
+              </section>
+            ))}
+            {!nextMeeting && viewer.isOfficer && (
+              <section className={`${CARD} flex flex-wrap items-center gap-3 p-4`}>
+                <p className="text-sm text-ocean-300">No meeting scheduled. Add one and it shows here for everyone.</p>
+                <Link
+                  href={`${base}/admin#hq-checkin`}
+                  className="ml-auto inline-flex min-h-[40px] shrink-0 items-center rounded-xl bg-emerald-600 px-3 text-sm font-medium text-white hover:bg-emerald-500"
+                >
+                  Schedule a meeting
                 </Link>
               </section>
             )}
