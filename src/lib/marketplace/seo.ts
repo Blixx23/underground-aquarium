@@ -50,11 +50,16 @@ function itemCondition(c: string | null): string | undefined {
   return "https://schema.org/UsedCondition";
 }
 
-/** Product + Offer, so Google can show price and availability. Not for Wanted ads. */
+/**
+ * Product + Offer, so Google can show price and availability. Not for Wanted
+ * ads, and not for ads with no set price ("Make an offer"): Google rejects a
+ * Product with no offer, and there is no honest price to give it.
+ */
 export function listingProductJsonLd(l: SeoListing, regionName?: string | null) {
   if (l.is_wanted) return null;
   const url = `${SITE}/listing/${l.slug}`;
   const price = l.is_free ? 0 : l.price_cents != null ? l.price_cents / 100 : null;
+  if (price == null) return null;
   const images = (l.images ?? []).filter(Boolean);
   return {
     "@context": "https://schema.org",
@@ -64,29 +69,25 @@ export function listingProductJsonLd(l: SeoListing, regionName?: string | null) 
     ...(images.length ? { image: images } : {}),
     category: categoryLabel(l.category),
     url,
-    ...(price != null
-      ? {
-          offers: {
-            "@type": "Offer",
-            url,
-            price: price.toFixed(2),
-            priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
-            ...(itemCondition(l.condition) ? { itemCondition: itemCondition(l.condition) } : {}),
-            // No real end date while ads don't expire, so leave it out rather than say 2099.
-            ...(LISTINGS_EXPIRE && l.expires_at ? { priceValidUntil: l.expires_at.slice(0, 10) } : {}),
-            availableAtOrFrom: {
-              "@type": "Place",
-              address: {
-                "@type": "PostalAddress",
-                ...(l.city ? { addressLocality: l.city } : {}),
-                addressRegion: l.state_code.toUpperCase(),
-                addressCountry: "US",
-              },
-            },
-          },
-        }
-      : {}),
+    offers: {
+      "@type": "Offer",
+      url,
+      price: price.toFixed(2),
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+      ...(itemCondition(l.condition) ? { itemCondition: itemCondition(l.condition) } : {}),
+      // No real end date while ads don't expire, so leave it out rather than say 2099.
+      ...(LISTINGS_EXPIRE && l.expires_at ? { priceValidUntil: l.expires_at.slice(0, 10) } : {}),
+      availableAtOrFrom: {
+        "@type": "Place",
+        address: {
+          "@type": "PostalAddress",
+          ...(l.city ? { addressLocality: l.city } : {}),
+          addressRegion: l.state_code.toUpperCase(),
+          addressCountry: "US",
+        },
+      },
+    },
   };
 }
 
