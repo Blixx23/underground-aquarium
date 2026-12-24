@@ -267,7 +267,8 @@ export default function SubmitSpeciesPhoto({
             <p className="mb-2 font-medium text-white">Only high quality photos are used. We&apos;re looking for:</p>
             <ul className="list-disc space-y-1 pl-5">
               <li>Your own fish, in your own tank. No photos from the internet, a store or someone else.</li>
-              <li>Sharp and well lit, with the fish in focus and filling a good part of the frame.</li>
+              <li>This species as the main subject: up close and filling a good part of the frame, not in the background of a photo of something else.</li>
+              <li>Sharp and well lit, with the animal in focus.</li>
               <li>The original from your camera or phone, at least {MIN_LONG_EDGE} pixels on the long side.</li>
               <li>No watermarks, text, borders, collages, heavy filters or screenshots.</li>
               <li>The right species. Every photo is checked by hand before it goes live.</li>

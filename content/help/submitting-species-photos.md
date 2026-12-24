@@ -28,7 +28,8 @@ To close the form without sending, tap the **X** in its top corner.
 Only high quality photos are used. The form lists exactly what we look for:
 
 - **Your own fish, in your own tank.** No photos from the internet, a store or someone else.
-- **Sharp and well lit**, with the fish in focus and filling a good part of the frame.
+- **This species as the main subject.** Up close and filling a good part of the frame, not in the background of a photo of something else.
+- **Sharp and well lit**, with the animal in focus.
 - **The original from your camera or phone**, at least 1600 pixels on the long side.
 - **No watermarks, text, borders, collages, heavy filters or screenshots.**
 - **The right species.** Every photo is checked by hand before it goes live.

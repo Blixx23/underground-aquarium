@@ -26,8 +26,8 @@ The moment a member sends a photo, the AI looks at it and every admin gets a not
 
 It looks twice. First it names the animal without being told which page the photo was sent for. Then it compares the photo with the species page. The box on each card shows:
 - **Green:** looks like the right species and the photo is usable.
-- **Amber:** look closer. It isn't sure, the photo is poor, or it may not be the member's own (a watermark, for example).
-- **Red:** probably a different animal, or nothing it can make out. **Use it** asks you to tap again, and **Reject** fills in a reason you can edit.
+- **Amber:** look closer. It isn't sure, another animal shares the photo, the photo is poor, or it may not be the member's own (a watermark, for example).
+- **Red:** probably a different animal, the right animal but not the main subject of the photo (a tiny fish next to a big snail, for example), or nothing it can make out. **Use it** asks you to tap again, and **Reject** fills in a reason you can edit.
 
 It never approves or rejects anything on its own, and it can be wrong, mostly with species that look alike. **Check again** runs it again. If a check didn't run when the photo came in, it runs within the hour or when you open this page.
 
@@ -71,6 +71,7 @@ The cover is the main photo on the species page and on its card in the [Fish Spe
    - "It isn't sharp enough."
    - "It's too dark or washed out."
    - "The fish is too small in the frame."
+   - "The fish isn't the main subject of the photo."
    - "It doesn't look like this species."
    - "It needs to be your own photo of your own fish."
    - "It has a watermark, text or a filter on it."

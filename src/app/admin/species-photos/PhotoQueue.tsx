@@ -34,6 +34,7 @@ const REASONS = [
   "It isn't sharp enough.",
   "It's too dark or washed out.",
   "The fish is too small in the frame.",
+  "The fish isn't the main subject of the photo.",
   "It doesn't look like this species.",
   "It needs to be your own photo of your own fish.",
   "It has a watermark, text or a filter on it.",
