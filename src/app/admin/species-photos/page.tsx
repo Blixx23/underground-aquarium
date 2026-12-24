@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import type { PhotoReview } from "@/lib/species/photoCheckTypes";
 import PhotoQueue, { type QueuePhoto, type LivePhoto } from "./PhotoQueue";
 
 export const metadata: Metadata = { title: "Admin · Species photos" };
@@ -19,7 +20,7 @@ export default async function AdminSpeciesPhotosPage() {
   const speciesIds = [...new Set(pending.map((r) => r.species_id as string))];
   const userIds = [...new Set(pending.map((r) => r.user_id as string))];
 
-  const [{ data: species }, { data: profs }, { data: live }] = await Promise.all([
+  const [{ data: species }, { data: profs }, { data: live }, { data: checks }] = await Promise.all([
     speciesIds.length
       ? supabaseAdmin.from("species").select("id, slug, common_name, scientific_name").in("id", speciesIds)
       : Promise.resolve({ data: [] as { id: string; slug: string; common_name: string; scientific_name: string | null }[] }),
@@ -34,6 +35,9 @@ export default async function AdminSpeciesPhotosPage() {
           .in("species_id", speciesIds)
           .order("reviewed_at", { ascending: true })
       : Promise.resolve({ data: [] as { id: string; species_id: string; url: string; is_cover: boolean }[] }),
+    pending.length
+      ? supabaseAdmin.from("species_photo_checks").select("photo_id, status, review").in("photo_id", pending.map((r) => r.id as string))
+      : Promise.resolve({ data: [] as { photo_id: string; status: string; review: unknown }[] }),
   ]);
 
   const speciesMap = new Map((species ?? []).map((s) => [s.id as string, s]));
@@ -44,6 +48,10 @@ export default async function AdminSpeciesPhotosPage() {
     if (!liveBySpecies.has(key)) liveBySpecies.set(key, []);
     liveBySpecies.get(key)!.push({ id: l.id as string, url: l.url as string, is_cover: !!l.is_cover });
   }
+
+  const reviews = new Map(
+    (checks ?? []).filter((c) => c.status === "done" && c.review).map((c) => [c.photo_id as string, c.review as PhotoReview])
+  );
 
   const queue: QueuePhoto[] = pending.map((r) => {
     const s = speciesMap.get(r.species_id as string);
@@ -61,6 +69,7 @@ export default async function AdminSpeciesPhotosPage() {
       username: (p?.username as string | null) ?? null,
       full_name: (p?.full_name as string | null) ?? null,
       live: liveBySpecies.get(r.species_id as string) ?? [],
+      ai: reviews.get(r.id as string) ?? null,
     };
   });
 
@@ -72,7 +81,7 @@ export default async function AdminSpeciesPhotosPage() {
           Photos members took of their own fish. Only use the sharp, well lit, correctly identified ones: up to 5 per
           species. <strong className="text-white">Use it</strong> puts it on the species page with their name, gives
           them 50 bubbles and counts toward their Species Photographer trophies. A rejection needs a reason; they see
-          it.
+          it. The AI looks at every photo first and says if it's the right fish. It can be wrong, so you still decide.
         </p>
         <PhotoQueue initial={queue} />
       </div>

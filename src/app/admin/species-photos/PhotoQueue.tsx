@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, X, Loader2, Star, ExternalLink } from "lucide-react";
+import { Check, X, Loader2, Star, ExternalLink, Sparkles } from "lucide-react";
+import { headlineFor, type PhotoReview } from "@/lib/species/photoCheckTypes";
 
 export type LivePhoto = { id: string; url: string; is_cover: boolean };
 
@@ -20,6 +21,8 @@ export type QueuePhoto = {
   full_name: string | null;
   /** Photos already on this species' page. */
   live: LivePhoto[];
+  /** What the AI made of it, once it has looked. */
+  ai: PhotoReview | null;
 };
 
 const MAX = 5;
@@ -46,9 +49,96 @@ type Decision = {
   retireId: string | null;
 };
 
+const TONE = {
+  use: { box: "border-emerald-500/30 bg-emerald-500/10", text: "text-emerald-300" },
+  look: { box: "border-amber-500/30 bg-amber-500/10", text: "text-amber-300" },
+  reject: { box: "border-coral-400/40 bg-coral-500/10", text: "text-coral-300" },
+} as const;
+
+type AiState = { review: PhotoReview | null; busy: boolean; error: string | null };
+
+/** Runs the AI check. If one is already going in the background, waits for that one. */
+async function runCheck(id: string, force: boolean): Promise<PhotoReview> {
+  for (let i = 0; i < 15; i++) {
+    const res = await fetch("/api/admin/species-photos/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, force: force && i === 0 }),
+    });
+    const j = (await res.json().catch(() => ({}))) as { status?: string; review?: PhotoReview; error?: string };
+    if (j.status === "done" && j.review) return j.review;
+    if (j.status !== "checking") throw new Error(j.error || "The AI check didn't work.");
+    await new Promise((r) => setTimeout(r, 6000));
+  }
+  throw new Error("The AI check is taking too long. Try again in a few minutes.");
+}
+
+/** What the AI thinks of the photo, above the buttons. */
+function AiBox({ name, ai, onCheck }: { name: string; ai: AiState; onCheck: () => void }) {
+  const r = ai.review;
+  if (!r || ai.busy) {
+    return (
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-ocean-800/60 bg-ocean-950/40 p-3 text-sm text-ocean-300">
+        <span className="inline-flex items-center gap-2">
+          {ai.busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-ocean-400" />}
+          {ai.busy ? "The AI is looking at this photo…" : ai.error ?? "The AI hasn't looked at this one yet."}
+        </span>
+        {!ai.busy && (
+          <button type="button" onClick={onCheck} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-white hover:bg-white/5">
+            Check it now
+          </button>
+        )}
+      </div>
+    );
+  }
+  const tone = TONE[r.advice];
+  return (
+    <div className={`mb-3 rounded-xl border p-3 text-sm ${tone.box}`}>
+      <p className={`flex items-start gap-2 font-semibold ${tone.text}`}>
+        <Sparkles className="mt-0.5 h-4 w-4 shrink-0" /> {headlineFor(r, name)}
+      </p>
+      <p className="mt-1.5 text-ocean-200">{r.why}</p>
+      <ul className="mt-2 space-y-1 text-xs text-ocean-300">
+        <li>{`How sure: ${r.confidence}. Photo quality: ${r.quality}${r.quality_notes ? ` (${r.quality_notes.replace(/\.$/, "")})` : ""}.`}</li>
+        {r.first_look && <li>{`Its guess before seeing the name: ${r.first_look}`}</li>}
+        {r.lookalikes && <li>{`Easy to mix up with: ${r.lookalikes}`}</li>}
+        {r.source_worry && <li className="text-amber-300">{`Check it's their own: ${r.source_worry}`}</li>}
+      </ul>
+      {ai.error && <p className="mt-2 text-xs text-coral-300">{ai.error}</p>}
+      <button type="button" onClick={onCheck} className="mt-2 text-xs text-ocean-400 underline underline-offset-2 hover:text-white">
+        Check again
+      </button>
+    </div>
+  );
+}
+
 /** Use or reject member photos, one card each, oldest first. */
 export default function PhotoQueue({ initial }: { initial: QueuePhoto[] }) {
   const [rows, setRows] = useState(initial);
+  const [ai, setAi] = useState<Record<string, AiState>>(() =>
+    Object.fromEntries(initial.map((r) => [r.id, { review: r.ai, busy: false, error: null }]))
+  );
+  const started = useRef(false);
+
+  async function check(id: string, force: boolean) {
+    setAi((cur) => ({ ...cur, [id]: { ...cur[id], busy: true, error: null } }));
+    try {
+      const review = await runCheck(id, force);
+      setAi((cur) => ({ ...cur, [id]: { review, busy: false, error: null } }));
+    } catch (e) {
+      const error = e instanceof Error ? e.message : "The AI check didn't work.";
+      setAi((cur) => ({ ...cur, [id]: { ...cur[id], busy: false, error } }));
+    }
+  }
+
+  // Anything the background check missed gets checked now, a few at a time.
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    (async () => {
+      for (const r of initial.filter((x) => !x.ai).slice(0, 5)) await check(r.id, false);
+    })();
+  }, [initial]);
 
   function done(d: Decision) {
     setRows((cur) =>
@@ -76,13 +166,23 @@ export default function PhotoQueue({ initial }: { initial: QueuePhoto[] }) {
   return (
     <ul className="space-y-5">
       {rows.map((r) => (
-        <Item key={r.id} row={r} onDone={done} />
+        <Item key={r.id} row={r} ai={ai[r.id]} onCheck={() => check(r.id, true)} onDone={done} />
       ))}
     </ul>
   );
 }
 
-function Item({ row, onDone }: { row: QueuePhoto; onDone: (d: Decision) => void }) {
+function Item({
+  row,
+  ai,
+  onCheck,
+  onDone,
+}: {
+  row: QueuePhoto;
+  ai: AiState;
+  onCheck: () => void;
+  onDone: (d: Decision) => void;
+}) {
   const full = row.live.length >= MAX;
   const noCover = !row.live.some((l) => l.is_cover);
 
@@ -92,11 +192,19 @@ function Item({ row, onDone }: { row: QueuePhoto; onDone: (d: Decision) => void 
   const [note, setNote] = useState("");
   const [thanks, setThanks] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [sure, setSure] = useState(false);
+  const review = ai.review;
+  const warned = review?.advice === "reject";
   const [error, setError] = useState<string | null>(null);
 
   async function decide(action: "approve" | "reject") {
     if (action === "approve" && full && !retireId) {
       setError("This fish already has 5 photos. Pick the one this replaces.");
+      return;
+    }
+    // The AI thinks it's the wrong fish: one extra tap before it goes live.
+    if (action === "approve" && warned && !sure) {
+      setSure(true);
       return;
     }
     if (action === "reject" && !note.trim()) {
@@ -181,6 +289,8 @@ function Item({ row, onDone }: { row: QueuePhoto; onDone: (d: Decision) => void 
           </span>
         </div>
 
+        <AiBox name={row.species_name} ai={ai} onCheck={onCheck} />
+
         {row.live.length > 0 && (
           <div className="mb-3">
             <p className="mb-1.5 text-xs text-ocean-400">
@@ -234,7 +344,7 @@ function Item({ row, onDone }: { row: QueuePhoto; onDone: (d: Decision) => void 
         {rejecting && (
           <div className="mb-3">
             <div className="mb-2 flex flex-wrap gap-1.5">
-              {REASONS.map((r) => (
+              {(review?.member_reason ? [review.member_reason, ...REASONS] : REASONS).map((r) => (
                 <button
                   key={r}
                   type="button"
@@ -269,6 +379,11 @@ function Item({ row, onDone }: { row: QueuePhoto; onDone: (d: Decision) => void 
         )}
 
         {error && <p className="mb-3 text-sm text-coral-300">{error}</p>}
+        {sure && !rejecting && (
+          <p className="mb-3 text-sm text-amber-300">
+            The AI doesn&apos;t think this is the right photo for this page. If you&apos;re sure it is, tap Use it anyway.
+          </p>
+        )}
 
         <div className="flex flex-wrap gap-2">
           {!rejecting ? (
@@ -280,13 +395,14 @@ function Item({ row, onDone }: { row: QueuePhoto; onDone: (d: Decision) => void 
                 className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-ocean-950 hover:bg-emerald-400 disabled:opacity-50"
               >
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-                {full ? "Use it (replace selected)" : "Use it"}
+                {sure ? "Use it anyway" : full ? "Use it (replace selected)" : "Use it"}
               </button>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => {
                   setError(null);
+                  if (!note && warned && review?.member_reason) setNote(review.member_reason);
                   setRejecting(true);
                 }}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-4 py-2 text-sm text-ocean-300 hover:text-white disabled:opacity-50"

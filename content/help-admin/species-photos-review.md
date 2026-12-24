@@ -21,6 +21,16 @@ Photos are listed oldest first, one card each. When nothing is waiting you see "
 
 **Known issue:** the page only loads the 100 oldest waiting photos. If more than 100 are waiting, the Dashboard count will be higher than the number of cards. Work through the list and reload to see the next ones.
 
+## What does the AI check do?
+The moment a member sends a photo, the AI looks at it and every admin gets a notification: "New Kuhli Loach photo to review", with what the AI thinks. Tap it to open the queue.
+
+It looks twice. First it names the animal without being told which page the photo was sent for. Then it compares the photo with the species page. The box on each card shows:
+- **Green:** looks like the right species and the photo is usable.
+- **Amber:** look closer. It isn't sure, the photo is poor, or it may not be the member's own (a watermark, for example).
+- **Red:** probably a different animal, or nothing it can make out. **Use it** asks you to tap again, and **Reject** fills in a reason you can edit.
+
+It never approves or rejects anything on its own, and it can be wrong, mostly with species that look alike. **Check again** runs it again. If a check didn't run when the photo came in, it runs within the hour or when you open this page.
+
 ## What's on each photo card?
 - The photo, large. Click it to open the full-size file in a new tab.
 - The species name, linked to its species page (opens in a new tab), with the scientific name under it.

@@ -175,6 +175,8 @@ export default function SubmitSpeciesPhoto({
         await supabase.storage.from("species-photos").remove([path]);
         throw new Error(rpcErr.message);
       }
+      // Start the AI check and tell the admins, in the background.
+      fetch("/api/species/check-photo", { method: "POST", keepalive: true }).catch(() => undefined);
       setSent(true);
       setMine((m) => ({ pending: m.pending + 1 }));
       reset();

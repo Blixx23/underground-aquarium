@@ -149,6 +149,8 @@ ${MODERATION_QUEUES}
 
 ## Species guide and content
 - species (common_name, slug, water_type, care_level), species_photos, species_videos,
+  species_photo_checks (AI check of each member species photo; photo_id, status checking/done/failed, review jsonb = verdict,
+  confidence, advice, why; error, attempts, notified_at = when the admins were told; private),
   species_suggestions (member species requests; status, ai_review = the AI check's verdict with steps = what the checker did and chris_decision = what Chris chose, ai_reviewed_at),
   glossary_terms, public_breeding_guides (members' approved spawn reports),
   breeding_guides (written breeding guide per Society point-list species; slug, award_species_id -> club_award_species,
