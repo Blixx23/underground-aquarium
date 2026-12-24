@@ -9,7 +9,8 @@ const BODY_MAX = 300;
 
 /** Common places to send people. "Other page" takes any site path. */
 const PLACES = [
-  { label: "Local fish stores", path: "/aquarium-stores" },
+  { label: "Shops near me", path: "/stores?near=1" },
+  { label: "Fish stores by state", path: "/aquarium-stores" },
   { label: "Classifieds", path: "/marketplace" },
   { label: "Feed", path: "/feed" },
   { label: "Forums", path: "/forums" },
@@ -28,9 +29,9 @@ export default function NotifyForm({ reach }: { reach: number }) {
   const router = useRouter();
   const [title, setTitle] = useState("Review your local fish store");
   const [body, setBody] = useState(
-    "Got a fish store you love? Leave it a quick review so other hobbyists near you know where to go. It only takes a minute."
+    "Tap to see the shops closest to you, pick one you've been to, and leave a quick review. It helps other hobbyists near you know where to go."
   );
-  const [place, setPlace] = useState("/aquarium-stores");
+  const [place, setPlace] = useState("/stores?near=1");
   const [custom, setCustom] = useState("");
   const [email, setEmail] = useState(true);
   const [confirming, setConfirming] = useState(false);
