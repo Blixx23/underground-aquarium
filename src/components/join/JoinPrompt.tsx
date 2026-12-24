@@ -7,8 +7,10 @@ import { joinHref, trackJoinClick } from "@/lib/analytics/join";
 
 /**
  * A friendly "join free" card for visitors who aren't signed in, placed on the
- * pages people land on from search. It renders nothing until we know they're
- * signed out, so members never see it (not even for a flash).
+ * pages people land on from search. Until we know they're signed out it only
+ * holds the card's space, so the page doesn't jump when the card appears.
+ * Members never see the card or the space: layout.tsx marks the page as signed
+ * in before it paints, and globals.css hides the space (.join-slot).
  */
 export default function JoinPrompt({
   spot,
@@ -29,7 +31,7 @@ export default function JoinPrompt({
   cta?: string;
   className?: string;
 }) {
-  const [signedOut, setSignedOut] = useState(false);
+  const [signedOut, setSignedOut] = useState<boolean | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -43,7 +45,22 @@ export default function JoinPrompt({
     };
   }, []);
 
-  if (!signedOut) return null;
+  if (signedOut === false) return null;
+  if (signedOut === null) {
+    // Same paddings and line heights as the card below, with nothing in it.
+    return (
+      <div aria-hidden className={`join-slot p-[2px] ${className}`}>
+        <div className="flex items-center gap-3 px-4 py-3">
+          {icon && <span className="h-9 w-9 shrink-0" />}
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">&nbsp;</span>
+            <span className="block text-xs">&nbsp;</span>
+          </span>
+          <span className="shrink-0 px-4 py-2 text-sm font-bold">&nbsp;</span>
+        </div>
+      </div>
+    );
+  }
 
   // Short and bright: a slowly turning emerald and sky border, one line of
   // copy and one button. Members sign in from the Create account page.

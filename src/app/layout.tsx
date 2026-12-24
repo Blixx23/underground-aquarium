@@ -22,24 +22,20 @@ import AppDownloads from "@/components/app/AppDownloads";
 
 // Fonts are self-hosted from src/app/fonts and served from our own domain, so the
 // page never waits on Google Fonts, and a build can't fail because Google Fonts
-// was slow to answer.
+// was slow to answer. Every file listed here downloads on every page, so list only
+// the weights the site uses.
 const display = localFont({
   src: [
     { path: "./fonts/cinzel-decorative-latin-400-normal.woff2", weight: "400", style: "normal" },
     { path: "./fonts/cinzel-decorative-latin-700-normal.woff2", weight: "700", style: "normal" },
-    { path: "./fonts/cinzel-decorative-latin-900-normal.woff2", weight: "900", style: "normal" },
   ],
   display: "swap",
   variable: "--font-cinzel",
 });
 const body = localFont({
   src: [
-    { path: "./fonts/crimson-pro-latin-300-normal.woff2", weight: "300", style: "normal" },
-    { path: "./fonts/crimson-pro-latin-300-italic.woff2", weight: "300", style: "italic" },
     { path: "./fonts/crimson-pro-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/crimson-pro-latin-400-italic.woff2", weight: "400", style: "italic" },
     { path: "./fonts/crimson-pro-latin-600-normal.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/crimson-pro-latin-600-italic.woff2", weight: "600", style: "italic" },
   ],
   display: "swap",
   variable: "--font-crimson",
@@ -148,6 +144,14 @@ export default function RootLayout({
               // Links to our own pages that open "in a new tab" would jump out to Safari
               // from the app, so inside the app they open in place instead.
               "if(/UAApp/.test(navigator.userAgent)){document.documentElement.classList.add('in-app');document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[target=\"_blank\"]');if(a&&a.origin===location.origin)a.removeAttribute('target')},true)}",
+          }}
+        />
+        {/* Mark the page as signed in before it paints, so things held back for
+            signed-out visitors (the space for the Join card) never show to members.
+            Looks only; every real check still happens on the server. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "if(/(^|; )sb-[^=]*auth-token/.test(document.cookie))document.documentElement.classList.add('has-session')",
           }}
         />
         <script

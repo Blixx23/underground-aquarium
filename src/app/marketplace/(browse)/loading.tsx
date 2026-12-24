@@ -1,3 +1,7 @@
+/**
+ * Only for /marketplace itself (that's what the (browse) folder is for). State and
+ * city pages have a different shape, so showing this first made them jump.
+ */
 export default function MarketplaceLoading() {
   return (
     <main className="min-h-screen pt-28 pb-20 px-6">

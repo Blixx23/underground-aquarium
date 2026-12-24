@@ -125,6 +125,12 @@ textarea {
   display: none !important;
 }
 
+/* The space held for the "Join free" card (JoinPrompt). Signed-in members never
+   get the card, so they don't get the space either (.has-session is set in layout.tsx). */
+.has-session .join-slot {
+  display: none;
+}
+
 /* Lesson read-aloud: the paragraph being read */
 [data-reading] {
   background: rgb(56 189 248 / 0.12);
