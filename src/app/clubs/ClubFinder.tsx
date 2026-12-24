@@ -255,7 +255,13 @@ export default function ClubFinder({
               </ul>
             </>
           ) : (
-            <p className="text-ocean-300">No clubs match that yet. Try your town or state.</p>
+            <p className="text-ocean-300">
+              No clubs match that yet. Try your town or state, or{" "}
+              <Link href="/clubs/add" className="text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
+                add your club
+              </Link>
+              .
+            </p>
           )}
         </div>
       ) : null}

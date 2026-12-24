@@ -14,6 +14,7 @@ import {
   clubsStatePath,
   knownClubPath,
   validState,
+  ADD_CLUB_PATH,
 } from "@/lib/clubs/directory";
 
 const site = "https://www.undergroundaquarium.com";
@@ -108,6 +109,13 @@ export default async function ClubsInStatePage({ params }: { params: Promise<{ s
             </li>
           ))}
         </ul>
+        <p className="mt-6 text-sm text-ocean-300">
+          Is your club missing?{" "}
+          <Link href={ADD_CLUB_PATH} className="text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
+            Add it here
+          </Link>
+          .
+        </p>
       </div>
     </main>
   );

@@ -23,6 +23,7 @@ import AuctionsPanel, { type HqAuction } from "./AuctionsPanel";
 import FeedPanel from "./FeedPanel";
 import SetupChecklist, { type SetupStep } from "./SetupChecklist";
 import PromotePanel from "./PromotePanel";
+import HandOverClub from "./HandOverClub";
 import type { ClubEvent } from "../ClubEvents";
 import MembershipTypesEditor from "./MembershipTypesEditor";
 import { loadMembershipTypes } from "@/lib/clubs/membershipTypes";
@@ -556,6 +557,23 @@ export default async function ClubAdminPage({
 
   // Local clubs' own membership types, for the plan column in the Members list.
   const memberTypes = !isSociety && readFeatures(club.features).beta ? await loadMembershipTypes(club.id) : [];
+
+  if (role === "owner" && !isSociety && readFeatures(club.features).beta) {
+    sections.push({
+      key: "owner",
+      title: "Change the owner",
+      subtitle: "Hand the club to someone else",
+      slot: (
+        <HandOverClub
+          clubId={club.id}
+          members={memberList
+            .filter((m) => m.user_id && m.user_id !== user.id && m.status === "active")
+            .map((m) => ({ id: m.id as string, name: (m.display_name as string | null) || nameById[m.user_id as string] || "Member" }))
+            .sort((a, b) => a.name.localeCompare(b.name))}
+        />
+      ),
+    });
+  }
 
   const hqMenu = [{ key: "members", title: "Members" }, ...sections.map((x) => ({ key: x.key, title: x.title }))];
 

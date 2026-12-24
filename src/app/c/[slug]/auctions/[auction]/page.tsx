@@ -11,6 +11,8 @@ import AuctionLive from "./AuctionLive";
 import AddLot from "./AddLot";
 import When from "./When";
 import PayBanner from "./PayBanner";
+import { isTeen } from "@/lib/age/server";
+import { TEEN_AUCTIONS } from "@/lib/age/rules";
 import { confirmAuctionCheckout } from "@/lib/auctions/payments";
 
 type P = { params: Promise<{ slug: string; auction: string }>; searchParams: Promise<{ paid?: string }> };
@@ -59,6 +61,8 @@ export default async function AuctionPage({ params, searchParams }: P) {
   }
 
   const lots = await loadLots(auction.id);
+  // Under 18 can look, but not bid or sell (the same line the Classifieds draw).
+  const teen = await isTeen(viewer.userId);
   // What this member won here.
   const { data: wins } = viewer.userId
     ? await supabaseAdmin
@@ -150,7 +154,9 @@ export default async function AuctionPage({ params, searchParams }: P) {
           </div>
         )}
 
-        {acceptingLots && viewer.isMember && (
+        {teen && <p className="mt-5 rounded-2xl border border-ocean-800/60 bg-ocean-900/40 p-4 text-sm text-ocean-200">{TEEN_AUCTIONS}</p>}
+
+        {acceptingLots && viewer.isMember && !teen && (
           <div className="mt-5">
             <AddLot auctionId={auction.id} />
           </div>
@@ -164,7 +170,9 @@ export default async function AuctionPage({ params, searchParams }: P) {
             serverNow={Date.now()}
             startsAt={auction.starts_at}
             biddingOpen={auction.status === "live"}
-            canBid={viewer.isMember}
+            canBid={viewer.isMember && !teen}
+            teen={teen}
+            pageUrl={`${base}/auctions/${auction.slug}`}
             signedIn={!!viewer.userId}
             userId={viewer.userId}
             myMax={mine}

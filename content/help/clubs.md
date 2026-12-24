@@ -5,6 +5,7 @@ summary: The multi-club directory is retired. Where club pages, club dues, club 
 order: 120
 keywords: club, clubs, fish club, aquarium club, local club, club directory, find a club, club near me, start a club, create a club, new club, my club, club page, chapter, club dues, club awards, club BAP, club meeting, club events, family membership, invite
 pages: /clubs, /c/[slug], /c/underground-aquarium-society/events, /society
+until: clubs-public
 ---
 
 Underground Aquarium used to host a directory of separate local aquarium clubs. That directory has been retired. The site now hosts one national club instead: the Underground Aquarium Society, open to hobbyists in every state, with no chapters.

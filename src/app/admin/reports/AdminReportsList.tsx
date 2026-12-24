@@ -32,7 +32,9 @@ type Action =
   | "dismiss"
   | "hide_post"
   | "hide_thread"
-  | "remove_feed_post";
+  | "remove_feed_post"
+  | "hide_club_post"
+  | "remove_lot";
 
 type PrimaryAction = {
   action: Action;
@@ -158,6 +160,25 @@ export default function AdminReportsList({
                   Icon: Trash2,
                   confirm:
                     "Remove this feed post? It will be deleted, the same as using Delete post on the feed, and the author will be notified. This can't be undone.",
+                },
+              ]
+            : r.target_type === "club_post"
+            ? [
+                {
+                  action: "hide_club_post",
+                  label: "Hide post",
+                  Icon: EyeOff,
+                  confirm: "Hide this club post? It comes off the club's page and the author will be notified.",
+                },
+              ]
+            : r.target_type === "auction_lot"
+            ? [
+                {
+                  action: "remove_lot",
+                  label: "Take down lot",
+                  Icon: Trash2,
+                  confirm:
+                    "Take this lot out of the auction? Any bids on it are cancelled, and the bidders and the seller will be notified. This can't be undone.",
                 },
               ]
             : r.target_type === "forum_post"

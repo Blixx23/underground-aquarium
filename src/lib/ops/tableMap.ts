@@ -73,6 +73,9 @@ You can also look up columns: select column_name from information_schema.columns
   not the table; they expire a year after their checked date. known_club_watchers (known_club_id, user_id, created_at):
   people who tapped "Notify me when they join" on an unclaimed club; they get a club_joined notification when it's
   claimed, then the rows are deleted. A high count is a good reason to reach out to that club.
+- club_claims: every club someone claimed or added (club_id, known_club_id, user_id, kind claim/new, role_text, status
+  open = waiting for Chris at /admin/clubs, ok, undone). Undone clubs keep their rows with clubs.features.paused = true
+  and a slug ending -closed-xxxxxx; leave them out of counts.
 - auctions: a club's online auction (club_id, slug, title, status 'draft'/'live'/'ended'/'cancelled', starts_at, ends_at,
   bid_increment_cents, extend_seconds, cards_enabled, platform_fee_bps = our fee saved per auction). auction_lots (public:
   lot_number, title, species_id, seller_id, starting/current_bid_cents, bid_count, ends_at, status 'open'/'sold'/'unsold'/

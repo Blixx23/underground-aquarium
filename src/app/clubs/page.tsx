@@ -7,6 +7,7 @@ import { pageTitle } from "@/lib/seo/meta";
 import { shareMeta } from "@/lib/seo/share";
 import { STATE_NAMES } from "@/lib/stores/places";
 import {
+  ADD_CLUB_PATH,
   CLUB_DIRECTORY_PUBLIC,
   canViewDirectory,
   clubsStatePath,
@@ -14,6 +15,7 @@ import {
   myClubs,
   stateCounts,
 } from "@/lib/clubs/directory";
+import { CLUB_BTN } from "@/lib/clubs/ui";
 import ClubFinder from "./ClubFinder";
 import NearMeSwitch from "@/components/NearMeSwitch";
 
@@ -128,10 +130,15 @@ export default async function ClubsHome({ searchParams }: { searchParams: Promis
             </li>
           ))}
         </ul>
-        <p className="mt-8 text-sm text-ocean-400">
-          Run a club that isn&apos;t listed? Every club can have a free page here with a feed, events and
-          leaderboards.
-        </p>
+        <section className="mt-8 flex flex-col gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-serif font-semibold text-lg text-white">Run a club that isn&apos;t listed?</h2>
+            <p className="mt-0.5 text-sm text-ocean-300">Every club can have a free page here with a feed, events and leaderboards.</p>
+          </div>
+          <Link href={ADD_CLUB_PATH} className={`${CLUB_BTN} shrink-0`}>
+            Add your club
+          </Link>
+        </section>
       </div>
     </main>
   );

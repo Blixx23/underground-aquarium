@@ -2,6 +2,7 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { cache } from "react";
+import { CLUB_DIRECTORY_PUBLIC } from "@/lib/clubs/flags";
 import type { HelpArticleMeta, HelpSection } from "./types";
 
 /**
@@ -71,8 +72,22 @@ const list = (v: string | undefined) =>
     .map((s) => s.trim())
     .filter(Boolean);
 
-function parseArticle(slug: string, raw: string): HelpArticle {
+/**
+ * Help that's written before its feature is out. `when: clubs-public` keeps an article hidden
+ * until the club directory goes public; `until: clubs-public` drops the old one that same moment.
+ * `slug:` lets the new article take over the old one's address.
+ */
+const SWITCHES: Record<string, boolean> = { "clubs-public": CLUB_DIRECTORY_PUBLIC };
+function isLive(raw: string): boolean {
+  const { data } = parseFrontmatter(raw);
+  if (data.when && !SWITCHES[data.when]) return false;
+  if (data.until && SWITCHES[data.until]) return false;
+  return true;
+}
+
+function parseArticle(fileSlug: string, raw: string): HelpArticle {
   const { data, body } = parseFrontmatter(raw);
+  const slug = data.slug || fileSlug;
   const title = data.title || slug;
   const category = data.category || "Help";
 
@@ -125,7 +140,9 @@ export const getHelpArticles = cache((collection: HelpCollection = "member"): He
     return [];
   }
   return files
-    .map((f) => parseArticle(f.replace(/\.md$/, ""), fs.readFileSync(path.join(dir, f), "utf8")))
+    .map((f) => ({ slug: f.replace(/\.md$/, ""), raw: fs.readFileSync(path.join(dir, f), "utf8") }))
+    .filter((f) => isLive(f.raw))
+    .map((f) => parseArticle(f.slug, f.raw))
     .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
 });
 

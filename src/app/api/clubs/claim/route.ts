@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { CLUB_DIRECTORY_TAG, MAX_CLAIMS_PER_USER, canViewDirectory } from "@/lib/clubs/directory";
+import { canViewDirectory } from "@/lib/clubs/directory";
+import { OVER_LIMIT, TEEN_CLUB_OWNER, openClub, overClaimLimit, type KnownRow } from "@/lib/clubs/claims";
+import { isTeen } from "@/lib/age/server";
 import { limit } from "@/lib/rateLimit";
 
 /**
  * Claim a club from our known-clubs list. Makes the club's real page (starting as a
  * New club, in the hidden test build), makes the claimer its owner, and links the
- * known-clubs entry so its Unclaimed page sends people to the real one.
+ * known-clubs entry so its Unclaimed page sends people to the real one. The admins are told
+ * and can undo it (lib/clubs/claims.ts, /admin/clubs).
  * Body: { knownClubId, role }
  */
 
@@ -42,68 +44,23 @@ export async function POST(req: Request) {
   if (!known || known.hidden) return err("Club not found.", 404);
   if (known.claimed_club_id) return err("Someone has already claimed this club. If that's wrong, message us from the Help page.");
 
+  if (await isTeen(user.id)) return err(TEEN_CLUB_OWNER, 403);
   if (!view.isAdmin) {
-    const { count } = await supabaseAdmin
-      .from("known_clubs")
+    if (await overClaimLimit(user.id)) return err(OVER_LIMIT);
+    // We already undid this person's claim on this club once.
+    const { count: undone } = await supabaseAdmin
+      .from("club_claims")
       .select("id", { count: "exact", head: true })
-      .eq("claimed_by", user.id);
-    if ((count ?? 0) >= MAX_CLAIMS_PER_USER) {
-      return err(`One account can claim up to ${MAX_CLAIMS_PER_USER} clubs. Message us from the Help page if you run more.`);
-    }
+      .eq("known_club_id", known.id)
+      .eq("user_id", user.id)
+      .eq("status", "undone");
+    if (undone) return err("We closed your page for this club before. Message us from the Help page and we'll sort it out.", 403);
   }
 
-  // A club page address that's free.
-  let slug = known.slug as string;
-  for (let i = 2; i < 50; i++) {
-    const { data: taken } = await supabaseAdmin.from("clubs").select("id").eq("slug", slug).maybeSingle();
-    if (!taken) break;
-    slug = `${known.slug}-${i}`;
-  }
-
-  const { data: club, error: clubErr } = await supabaseAdmin
-    .from("clubs")
-    .insert({
-      name: known.name,
-      slug,
-      city: known.city,
-      state: known.region,
-      created_by: user.id,
-      // Stays inside the hidden test build until the club pages go public.
-      features: { beta: true },
-    })
-    .select("id, slug")
-    .single();
-  if (clubErr || !club) return err(clubErr?.message ?? "Couldn't set up the club.", 500);
-
-  const { error: memberErr } = await supabaseAdmin.from("club_members").insert({
-    club_id: club.id,
-    user_id: user.id,
-    role: "owner",
-    tier: "individual",
-    status: "active",
-    officer_title: role,
-  });
-
-  // Link the list entry, only if nobody beat us to it.
-  const { data: linked } = await supabaseAdmin
-    .from("known_clubs")
-    .update({ claimed_club_id: club.id, claimed_by: user.id, claimed_at: new Date().toISOString() })
-    .eq("id", known.id)
-    .is("claimed_club_id", null)
-    .select("id");
-
-  if (memberErr || !linked?.length) {
-    await supabaseAdmin.from("club_members").delete().eq("club_id", club.id);
-    await supabaseAdmin.from("clubs").delete().eq("id", club.id);
-    return err(
-      memberErr ? memberErr.message : "Someone claimed this club a moment ago. If that's wrong, message us from the Help page.",
-      memberErr ? 500 : 409
-    );
-  }
-
-  revalidateTag(CLUB_DIRECTORY_TAG, { expire: 0 });
-  await tellWatchers(known.id as string, known.name as string, club.slug as string, user.id);
-  return NextResponse.json({ ok: true, slug: club.slug });
+  const opened = await openClub(known as KnownRow, user.id, role, "claim");
+  if (!opened.ok) return err(opened.error, opened.status);
+  await tellWatchers(known.id as string, known.name as string, opened.slug, user.id);
+  return NextResponse.json({ ok: true, slug: opened.slug });
 }
 
 /** Everyone who tapped "Notify me when they join" hears the club is here, then the list is cleared. */

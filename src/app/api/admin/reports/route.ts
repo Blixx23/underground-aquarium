@@ -5,6 +5,7 @@ import {
   REMOVED_LISTING_STATUS,
   suspendMember,
 } from "../members/_lib/suspension";
+import { takeDownLot } from "@/lib/auctions/takedown";
 
 type Action =
   | "remove"
@@ -12,11 +13,15 @@ type Action =
   | "dismiss"
   | "hide_post"
   | "hide_thread"
-  | "remove_feed_post";
+  | "remove_feed_post"
+  | "hide_club_post"
+  | "remove_lot";
 
 const VALID: Action[] = [
   "remove",
   "remove_feed_post",
+  "hide_club_post",
+  "remove_lot",
   "resolve",
   "dismiss",
   "hide_post",
@@ -228,6 +233,39 @@ export async function POST(req: Request) {
       reportedBody = "A post of yours in the feed was removed by a moderator.";
       // The post is gone, so link to the feed rather than a dead page.
       reportedLink = "/feed";
+    }
+  } else if (action === "hide_club_post") {
+    if (targetType === "club_post" && targetId) {
+      const { data: post } = await supabaseAdmin
+        .from("club_posts")
+        .update({ status: "hidden" })
+        .eq("id", targetId)
+        .select("author_id, club_id")
+        .maybeSingle();
+      if (!post) {
+        return NextResponse.json({ error: "That post was already deleted. Use Mark resolved or Dismiss." }, { status: 404 });
+      }
+      const { data: club } = await supabaseAdmin.from("clubs").select("slug, name").eq("id", post.club_id).maybeSingle();
+      actionTaken = true;
+      reportedUserId = (post.author_id as string | null) ?? null;
+      reportedTitle = "Post hidden";
+      reportedBody = `A post of yours in ${club?.name ?? "a club"} was hidden by a moderator.`;
+      reportedLink = club ? `/c/${club.slug}` : null;
+    }
+  } else if (action === "remove_lot") {
+    if (targetType === "auction_lot" && targetId) {
+      const down = await takeDownLot(targetId);
+      if (!down.ok) {
+        return NextResponse.json(
+          { error: `${down.error} If it sold, the club can void the sale from the auction's Manage page.` },
+          { status: 409 }
+        );
+      }
+      actionTaken = true;
+      reportedUserId = down.sellerId;
+      reportedTitle = "Auction lot removed";
+      reportedBody = `Your lot "${down.title}" was taken out of the auction by a moderator.`;
+      reportedLink = targetUrl;
     }
   } else if (action === "hide_post" || action === "hide_thread") {
     // Both come from a forum_post report. target_id is the post id.

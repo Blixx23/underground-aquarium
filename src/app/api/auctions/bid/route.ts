@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { isTeen } from "@/lib/age/server";
+import { TEEN_AUCTIONS } from "@/lib/age/rules";
 import { limit } from "@/lib/rateLimit";
 import { canSeeClubSite, getClubViewer, readFeatures } from "@/lib/clubs/site";
 import { money } from "@/lib/auctions/core";
@@ -49,9 +51,10 @@ export async function POST(req: Request) {
   if (!club) return err(WHY.not_found, 404);
   const viewer = await getClubViewer(club.id, user.id);
   if (!canSeeClubSite(readFeatures(club.features), viewer)) return err(WHY.not_found, 404);
+  if (await isTeen(user.id)) return err(TEEN_AUCTIONS, 403);
   if (!viewer.isMember) return err("Join the club to bid in its auctions.", 403);
 
-  const limited = await limit("forumPost", req, user.id);
+  const limited = await limit("bid", req, user.id);
   if (limited) return limited;
 
   const { data, error } = await supabaseAdmin.rpc("place_auction_bid", {

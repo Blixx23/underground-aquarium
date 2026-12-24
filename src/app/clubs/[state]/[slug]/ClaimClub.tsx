@@ -82,7 +82,7 @@ export default function ClaimClub({
       </label>
       <label className="flex items-start gap-2 text-sm text-ocean-200">
         <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} className="mt-1 accent-emerald-500" />
-        I help run {clubName} and I&apos;m setting up its page for the club.
+        I&apos;m 18 or older, I help run {clubName}, and I&apos;m setting up its page for the club.
       </label>
       <p className="text-xs text-ocean-400">
         Your page starts as a New club. It gets the Verified badge when 10 members check in at a meeting, or when the

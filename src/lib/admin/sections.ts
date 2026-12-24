@@ -195,6 +195,12 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     ],
   },
 
+  {
+    href: "/admin/clubs", label: "Clubs", sub: "Claimed and added", group: "community", Icon: Users,
+    about: "Local clubs people claimed or added: check they're real, undo a wrong one, or change who runs a club.",
+    queues: [{ label: "Clubs to check", table: "club_claims", where: [["status", "open"]] }],
+  },
+
   // Email
   {
     href: "/admin/email", label: "Email", sub: "Delivery and campaigns", group: "email", Icon: Mail,

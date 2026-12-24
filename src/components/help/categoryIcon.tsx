@@ -1,5 +1,6 @@
 import {
   Compass,
+  Users,
   Tag,
   MessagesSquare,
   CalendarDays,
@@ -23,6 +24,7 @@ const ICONS: Record<string, LucideIcon> = {
   Community: MessagesSquare,
   Messages: MessageCircle,
   Events: CalendarDays,
+  Clubs: Users,
   "The Society": Award,
   "Tools & learning": Wrench,
   "Fish stores": Store,

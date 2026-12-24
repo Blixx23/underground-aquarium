@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Clock, Gavel, Loader2, Trophy } from "lucide-react";
+import ReportButton from "@/components/ReportButton";
 import { createClient } from "@/lib/supabase/client";
 import { LOT_COLS, minNextBid, money, type Lot } from "@/lib/auctions/shared";
 
@@ -20,6 +21,10 @@ type Props = {
   startsAt: string;
   biddingOpen: boolean;
   canBid: boolean;
+  /** Under 18: looks, but doesn't bid. */
+  teen: boolean;
+  /** This auction's address, for reports. */
+  pageUrl: string;
   signedIn: boolean;
   userId: string | null;
   /** Lots this viewer is winning, with their max. */
@@ -164,6 +169,8 @@ export default function AuctionLive(p: Props) {
           open={p.biddingOpen && !notStarted}
           canBid={p.canBid && l.seller_id !== p.userId}
           signedIn={p.signedIn}
+          teen={p.teen}
+          pageUrl={p.pageUrl}
           isSeller={!!p.userId && l.seller_id === p.userId}
           myMax={myMax[l.id] ?? null}
           outbid={bidOn.has(l.id) && !(l.id in myMax)}
@@ -199,6 +206,8 @@ function LotCard({
   increment,
   open,
   canBid,
+  teen,
+  pageUrl,
   signedIn,
   isSeller,
   myMax,
@@ -212,6 +221,8 @@ function LotCard({
   increment: number;
   open: boolean;
   canBid: boolean;
+  teen: boolean;
+  pageUrl: string;
   signedIn: boolean;
   isSeller: boolean;
   myMax: number | null;
@@ -303,7 +314,7 @@ function LotCard({
             <p className="text-xs text-ocean-500">Lot {lot.lot_number}</p>
             <h3 className="font-medium leading-snug text-white">{lot.title}</h3>
             {species && (
-              <a href={`/fish/${species.slug}`} className="text-xs text-emerald-300 hover:underline">
+              <a href={`/species/${species.slug}`} className="text-xs text-emerald-300 hover:underline">
                 {species.name}
               </a>
             )}
@@ -362,10 +373,13 @@ function LotCard({
         )}
         {!closed && open && !canBid && (
           <p className="text-sm text-ocean-400">
-            {isSeller ? "This is your lot." : signedIn ? "Join the club to bid." : "Sign in to bid."}
+            {isSeller ? "This is your lot." : teen ? "Bidding is 18 and up." : signedIn ? "Join the club to bid." : "Sign in to bid."}
           </p>
         )}
         {!closed && !open && <p className="text-sm text-ocean-400">Bidding hasn&apos;t opened yet.</p>}
+        {signedIn && !isSeller && (
+          <ReportButton targetType="auction_lot" targetId={lot.id} targetLabel={`Lot ${lot.lot_number}: ${lot.title}`} targetUrl={`${pageUrl}#lot-${lot.id}`} />
+        )}
         {msg && <p className={`text-sm ${msg.ok ? "text-emerald-300" : "text-coral-400"}`}>{msg.text}</p>}
       </div>
     </li>

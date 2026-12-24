@@ -24,5 +24,7 @@ export function isTeenYear(birthYear: number | null | undefined): boolean {
 export const TEEN_READ_ONLY =
   "Posting in the Classifieds and Forums opens up when you turn 18. You can still browse and read everything, and the Teen Lounge in Forums is yours to post in now.";
 
+export const TEEN_AUCTIONS = "Bidding and selling in club auctions opens up when you turn 18. You can still look at every lot.";
+
 /** Forum category slug for the Teen Lounge: under 18 and admins only, and the one forum teens can post in. */
 export const TEEN_LOUNGE = "teens";

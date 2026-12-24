@@ -13,6 +13,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 export const LIMITS = {
   message: { max: 30, windowSec: 60 },
   forumPost: { max: 10, windowSec: 60 },
+  // Bidding on several lots as they close, so well above a normal post.
+  bid: { max: 40, windowSec: 60 },
   deal: { max: 20, windowSec: 600 },
   report: { max: 10, windowSec: 600 },
   feedback: { max: 10, windowSec: 600 },

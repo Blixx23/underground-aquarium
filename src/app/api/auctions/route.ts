@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { isTeen } from "@/lib/age/server";
+import { TEEN_AUCTIONS } from "@/lib/age/rules";
+import { takeDownLot } from "@/lib/auctions/takedown";
 import { limit } from "@/lib/rateLimit";
 import { canSeeClubSite, getClubViewer, readFeatures } from "@/lib/clubs/site";
 import { PLATFORM_FEE_BPS, slugify } from "@/lib/auctions/core";
@@ -210,6 +213,7 @@ export async function POST(req: Request) {
     }
 
     case "add_lot": {
+      if (await isTeen(user.id)) return err(TEEN_AUCTIONS, 403);
       if (!viewer.isMember) return err("Join the club to sell in its auctions.", 403);
       if (!notStarted()) return err("This auction has started, so new lots can't be added.");
       const limited = await limit("forumPost", req, user.id);
@@ -269,9 +273,10 @@ export async function POST(req: Request) {
 
     case "withdraw_lot": {
       if (!viewer.isOfficer && lot!.seller_id !== user.id) return err("You can only take down your own lots.", 403);
-      if (lot!.bid_count > 0) return err("Someone has bid on this lot, so it can't be taken down. Ask an officer.");
-      const { error } = await supabaseAdmin.from("auction_lots").update({ status: "withdrawn", updated_at: now }).eq("id", lot!.id);
-      if (error) return err(error.message, 500);
+      // Sellers can't back out once someone has bid. Officers can still pull a lot that shouldn't be there.
+      if (lot!.bid_count > 0 && !viewer.isOfficer) return err("Someone has bid on this lot, so it can't be taken down. Ask an officer.");
+      const down = await takeDownLot(lot!.id, !viewer.isOfficer);
+      if (!down.ok) return err(down.error, 409);
       return NextResponse.json({ ok: true });
     }
 

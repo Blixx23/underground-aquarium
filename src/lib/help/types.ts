@@ -25,6 +25,7 @@ export const HELP_CATEGORIES = [
   "Classifieds",
   "Messages",
   "Community",
+  "Clubs",
   "The Society",
   "Events",
   "Tools & learning",

@@ -13,6 +13,7 @@ import { CLUB_DIRECTORY_PUBLIC } from "@/lib/clubs/flags";
 export { CLUB_DIRECTORY_PUBLIC };
 
 export const CLUBS_BASE = "/clubs";
+export const ADD_CLUB_PATH = "/clubs/add";
 export const clubsStatePath = (code: string) => `${CLUBS_BASE}/${code.toLowerCase()}`;
 export const knownClubPath = (code: string, slug: string) => `${clubsStatePath(code)}/${slug}`;
 /** How many clubs one account can claim (admins: no limit). */
