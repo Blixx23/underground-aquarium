@@ -1,3 +1,4 @@
+import { siteAiSpend } from "@/lib/ops/siteAiSpend";
 import type { Metadata } from "next";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { opsConfigured } from "@/lib/ops/config";
@@ -84,6 +85,9 @@ export default async function AdminOpsPage() {
         .maybeSingle(),
     ]);
 
+  // AI the site uses on its own (photo checks and so on), shown next to the team's spend.
+  const siteAi = await siteAiSpend(monthStart.toISOString());
+
   const setupMissing = Boolean(settingsRes.error) || !settingsRes.data;
 
   // Each worker's track record over 30 days, and how its latest run went.
@@ -157,6 +161,7 @@ export default async function AdminOpsPage() {
       briefEmail: (settingsRes.data?.brief_email as string) ?? "",
     },
     spentCents: Math.round(spent * 100) / 100,
+    siteAi,
     workers,
     brief: briefRes.data
       ? {

@@ -43,6 +43,8 @@ export type OpsData = {
   configured: { claude: boolean; github: boolean };
   settings: { enabled: boolean; capCents: number; briefEmail: string };
   spentCents: number;
+  /** AI used outside the team: member photo checks, species request checks, guide drafts. */
+  siteAi: { label: string; cents: number; count: number }[];
   workers: {
     key: string;
     name: string;
@@ -218,6 +220,7 @@ export default function OpsConsole({ data }: { data: OpsData }) {
   const workersOn = data.workers.filter((w) => w.enabled && !w.needsNote).length;
   const failing = data.workers.filter((w) => w.enabled && w.lastStatus === "error");
   const oldest = data.waiting.reduce<string | null>((o, f) => (!o || f.created_at < o ? f.created_at : o), null);
+  const siteCents = data.siteAi.reduce((n, x) => n + x.cents, 0);
   const pct = Math.min(100, Math.round((data.spentCents / Math.max(1, data.settings.capCents)) * 100));
 
   const TABS: { key: Tab; label: string; count?: number; Icon: typeof ListChecks }[] = [
@@ -276,11 +279,19 @@ export default function OpsConsole({ data }: { data: OpsData }) {
         </button>
         <button onClick={() => setTab("team")} className={`${CARD} p-4 text-left transition-colors hover:border-emerald-500/60`}>
           <p className="text-sm text-ocean-300">This month</p>
-          <p className="mt-1 text-3xl font-semibold text-white">{dollars(data.spentCents)}</p>
+          <p className="mt-1 text-3xl font-semibold text-white">{dollars(data.spentCents + siteCents)}</p>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ocean-950">
             <div className={`h-full rounded-full ${pct >= 90 ? "bg-coral-500" : "bg-emerald-500"}`} style={{ width: `${pct}%` }} />
           </div>
-          <p className="mt-1 text-sm text-ocean-300">of a {dollars(data.settings.capCents)} cap</p>
+          <p className="mt-1 text-sm text-ocean-300">
+            {`AI team ${dollars(data.spentCents)} of a ${dollars(data.settings.capCents)} cap`}
+          </p>
+          <p className="text-sm text-ocean-300">{`Site checks ${dollars(siteCents)}`}</p>
+          {data.siteAi
+            .filter((x) => x.count > 0)
+            .map((x) => (
+              <p key={x.label} className="text-xs text-ocean-400">{`${x.label}: ${dollars(x.cents)} (${x.count})`}</p>
+            ))}
         </button>
       </div>
 

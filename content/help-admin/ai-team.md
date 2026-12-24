@@ -54,6 +54,8 @@ Open **What the team remembers** at the bottom of /admin/ops to see every memory
 ## What does it cost, and how is it capped?
 Each run uses Claude through the site's Anthropic API key. The cost of every run is logged in the run log. The monthly cap (default $50) is shown at the top of the page; edit it there. When the month's spend reaches the cap, every worker stops until the 1st. At today's traffic expect roughly $8 to $15 a month. Quiet days cost almost nothing because workers that wait for activity don't wake up.
 
+The **This month** card also counts AI the site uses on its own: member photo checks, species request checks and breeding guide drafts. Those are listed separately and don't count toward the team's cap. A check that failed partway isn't counted, so Anthropic's own billing page is the final word.
+
 To stop everything at once, flip the **Team on** switch at the top of the page to **Team paused**.
 
 The page shows what needs you first (**Waiting on you**), then the headline of the latest brief (tap **Read the full brief** for the rest), then the team, then this month's spending.

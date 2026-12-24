@@ -199,6 +199,9 @@ export async function checkSpeciesPhoto(id: string, opts: { force?: boolean } = 
     };
 
     const review = await reviewPhoto(image, species as unknown as Species, (photo.caption as string | null) ?? null);
+    // A second check adds to the first one's cost, so the spending total stays right.
+    const { data: before } = await supabaseAdmin.from(TABLE).select("review").eq("photo_id", id).maybeSingle();
+    review.cents = Math.round((review.cents + ((before?.review as PhotoReview | null)?.cents ?? 0)) * 10) / 10;
     await supabaseAdmin
       .from(TABLE)
       .update({ status: "done", review, error: null, checked_at: review.checked_at })

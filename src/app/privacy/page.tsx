@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         <h1 className="font-display text-3xl sm:text-4xl text-white mb-2">
           Privacy Policy
         </h1>
-        <p className="text-ocean-400 text-sm mb-10">Last updated: November 30, 2026</p>
+        <p className="text-ocean-400 text-sm mb-10">Last updated: December 23, 2026</p>
 
         <div className="space-y-8 text-ocean-200 leading-relaxed">
           <section className="space-y-3">
@@ -170,7 +170,8 @@ export default function PrivacyPage() {
               OpenStreetMap&apos;s Nominatim (geocoding), Google (only when you
               choose to sign in with Google), Apple (only when you choose to
               sign in with Apple, and to deliver notifications in the iPhone
-              app), and Stripe (Society dues payments).
+              app), Stripe (Society dues payments), and Anthropic (AI checks of
+              photos and species requests sent in for the species library).
             </p>
             <p>
               <span className="text-white">Other users.</span> Some information is
