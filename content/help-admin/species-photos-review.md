@@ -73,6 +73,9 @@ The cover is the main photo on the species page and on its card in the [Fish Spe
 
 The member gets that message as a notification, and tapping it opens the species page where they can send another. The file is deleted from storage (if that cleanup fails the photo is still rejected and the leftover file isn't shown anywhere). Unless you untick **Thank them with 10 bubbles** (do that for spam), they also get 10 thank-you bubbles, added to the same notice with a thank-you line. If the box is empty you see "Pick or write a reason. The member sees it."
 
+## Where can I see past decisions and the messages I sent?
+On the Species photos page, press **All decided**, **Used** or **Turned down**. Each entry shows the species, who sent it, when it was decided and by whom, what the AI said, and the message the member got. It holds the latest 50. Turned down photos show "Photo deleted" because the file is removed when you reject it. If the member cleared the notification, you'll see your reason instead of the full message.
+
 ## What does the member get when a photo is used?
 - A notification naming the fish, linking to its page and mentioning the bubbles.
 - 50 bubbles, once per approved photo.

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { PhotoReview } from "@/lib/species/photoCheckTypes";
+import DecidedPhotos from "./DecidedPhotos";
 import PhotoQueue, { type QueuePhoto, type LivePhoto } from "./PhotoQueue";
 
 export const metadata: Metadata = { title: "Admin · Species photos" };
@@ -8,7 +10,9 @@ export const metadata: Metadata = { title: "Admin · Species photos" };
 export const dynamic = "force-dynamic";
 
 /** Member photos waiting for a decision. The admin layout already checks is_admin. */
-export default async function AdminSpeciesPhotosPage() {
+export default async function AdminSpeciesPhotosPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+  const { view } = await searchParams;
+  const decided = view === "decided" || view === "used" || view === "rejected";
   const { data: rows } = await supabaseAdmin
     .from("species_photos")
     .select("id, species_id, user_id, url, width, height, caption, created_at")
@@ -83,7 +87,29 @@ export default async function AdminSpeciesPhotosPage() {
           them 50 bubbles and counts toward their Species Photographer trophies. A rejection needs a reason; they see
           it. The AI looks at every photo first and says if it's the right fish. It can be wrong, so you still decide.
         </p>
-        <PhotoQueue initial={queue} />
+        <nav aria-label="Photos" className="mb-6 flex flex-wrap gap-2">
+          {[
+            { key: "waiting", label: `Waiting (${queue.length})`, href: "/admin/species-photos" },
+            { key: "decided", label: "All decided", href: "/admin/species-photos?view=decided" },
+            { key: "used", label: "Used", href: "/admin/species-photos?view=used" },
+            { key: "rejected", label: "Turned down", href: "/admin/species-photos?view=rejected" },
+          ].map((t) => {
+            const on = t.key === (decided ? view : "waiting");
+            return (
+              <Link
+                key={t.key}
+                href={t.href}
+                aria-current={on ? "page" : undefined}
+                className={`rounded-xl border px-3 py-1.5 text-sm ${
+                  on ? "border-ocean-500 bg-ocean-800 text-white" : "border-ocean-800/60 text-ocean-300 hover:text-white"
+                }`}
+              >
+                {t.label}
+              </Link>
+            );
+          })}
+        </nav>
+        {decided ? <DecidedPhotos only={view === "used" || view === "rejected" ? view : null} /> : <PhotoQueue initial={queue} />}
       </div>
     </main>
   );
