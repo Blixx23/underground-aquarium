@@ -151,7 +151,13 @@ export default async function EventDetailPage({ params }: Params) {
       .select("username, full_name")
       .eq("id", ev.created_by)
       .maybeSingle();
+    // Events we list for a club or show end with this exact line. Name them as the
+    // host, here and for Google, not the admin who added the listing.
+    const listedFor = /^Hosted by (.+?)\. Plans can change, so check with the host/m.exec(
+      (ev.description as string | null) ?? ""
+    )?.[1];
     hostLabel =
+      listedFor ||
       (prof?.full_name as string) ||
       (prof?.username as string) ||
       "Community member";

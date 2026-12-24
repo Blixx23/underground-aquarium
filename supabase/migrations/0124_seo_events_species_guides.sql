@@ -6,51 +6,52 @@
 --     Admin, Breeding guides.
 
 -- 1. Events. Dates and times come from each host's own page or event listing.
-insert into public.events (slug, host_kind, title, description, starts_at, ends_at, timezone, is_online,
+-- Every event needs an owner, so these belong to the first admin account (yours), and you can edit them.
+insert into public.events (slug, created_by, host_kind, title, description, starts_at, ends_at, timezone, is_online,
   venue_name, address, city, state, postal_code, lat, lng, status, show_in_directory) values
-  ($t$greenwater-fish-swap-tinley-park-jan-2027$t$, 'member', $t$Greenwater Aquarist Society Fish Swap and Auction$t$, $t$Buy fish, plants and dry goods straight from local breeders and vendors. Free to get in, and open to the public. The club meeting and a small auction follow at 1 pm.
+  ($t$greenwater-fish-swap-tinley-park-jan-2027$t$, (select p.id from public.profiles p join auth.users u on u.id = p.id where p.is_admin order by u.created_at limit 1), 'member', $t$Greenwater Aquarist Society Fish Swap and Auction$t$, $t$Buy fish, plants and dry goods straight from local breeders and vendors. Free to get in, and open to the public. The club meeting and a small auction follow at 1 pm.
 
 Hosted by Greenwater Aquarist Society. Plans can change, so check with the host before you travel.$t$, timestamp '2027-01-09 10:00' at time zone 'America/Chicago', timestamp '2027-01-09 13:00' at time zone 'America/Chicago', 'America/Chicago', false, $t$Zion Lutheran Church$t$, $t$17100 69th Ave$t$, $t$Tinley Park$t$, 'IL', $t$60477$t$, 41.57, -87.79, 'published', true),
-  ($t$nj-frag-fest-flemington-jan-2027$t$, 'member', $t$NJ Frag Fest 2027$t$, $t$A one-day coral show and frag sale with vendors from around the region.
+  ($t$nj-frag-fest-flemington-jan-2027$t$, (select p.id from public.profiles p join auth.users u on u.id = p.id where p.is_admin order by u.created_at limit 1), 'member', $t$NJ Frag Fest 2027$t$, $t$A one-day coral show and frag sale with vendors from around the region.
 
 Hosted by NJ Frag Fest. Plans can change, so check with the host before you travel.$t$, timestamp '2027-01-09 10:00' at time zone 'America/New_York', timestamp '2027-01-09 17:00' at time zone 'America/New_York', 'America/New_York', false, $t$Flemington Elks Lodge$t$, $t$165 State Route 31$t$, $t$Flemington$t$, 'NJ', null, 40.51, -74.86, 'published', true),
-  ($t$gcca-fish-swap-northbrook-jan-2027$t$, 'member', $t$GCCA Tropical Fish Swap Meet (January)$t$, $t$Cichlids, catfish and plecos, bettas, shrimp, livebearers, discus, tetras, plants and gear from hobby breeders. $5 to get in.
+  ($t$gcca-fish-swap-northbrook-jan-2027$t$, (select p.id from public.profiles p join auth.users u on u.id = p.id where p.is_admin order by u.created_at limit 1), 'member', $t$GCCA Tropical Fish Swap Meet (January)$t$, $t$Cichlids, catfish and plecos, bettas, shrimp, livebearers, discus, tetras, plants and gear from hobby breeders. $5 to get in.
 
 Hosted by Greater Chicago Cichlid Association. Plans can change, so check with the host before you travel.$t$, timestamp '2027-01-17 10:00' at time zone 'America/Chicago', timestamp '2027-01-17 13:00' at time zone 'America/Chicago', 'America/Chicago', false, $t$Hilton Chicago Northbrook$t$, $t$2855 N Milwaukee Ave$t$, $t$Northbrook$t$, 'IL', $t$60062$t$, 42.13, -87.83, 'published', true),
-  ($t$silicon-valley-coral-show-sunnyvale-jan-2027$t$, 'member', $t$Silicon Valley Coral Farmers Market (Coral Show)$t$, $t$Live coral and frags from several vendors in one room. $5 to get in.
+  ($t$silicon-valley-coral-show-sunnyvale-jan-2027$t$, (select p.id from public.profiles p join auth.users u on u.id = p.id where p.is_admin order by u.created_at limit 1), 'member', $t$Silicon Valley Coral Farmers Market (Coral Show)$t$, $t$Live coral and frags from several vendors in one room. $5 to get in.
 
 Hosted by Coral Farmers Market. Plans can change, so check with the host before you travel.$t$, timestamp '2027-01-23 11:00' at time zone 'America/Los_Angeles', timestamp '2027-01-23 16:00' at time zone 'America/Los_Angeles', 'America/Los_Angeles', false, $t$The Domain Hotel$t$, $t$1085 E El Camino Real$t$, $t$Sunnyvale$t$, 'CA', null, 37.37, -122.04, 'published', true),
-  ($t$sacramento-coral-show-jan-2027$t$, 'member', $t$Sacramento Coral Show (January)$t$, $t$Live coral and frags from several vendors. Doors open at 11 am. $5 to get in.
+  ($t$sacramento-coral-show-jan-2027$t$, (select p.id from public.profiles p join auth.users u on u.id = p.id where p.is_admin order by u.created_at limit 1), 'member', $t$Sacramento Coral Show (January)$t$, $t$Live coral and frags from several vendors. Doors open at 11 am. $5 to get in.
 
 Hosted by Coral Farmers Market. Plans can change, so check with the host before you travel.$t$, timestamp '2027-01-24 11:00' at time zone 'America/Los_Angeles', null, 'America/Los_Angeles', false, $t$Hilton Garden Inn Sacramento$t$, $t$20 Advantage Ct$t$, $t$Sacramento$t$, 'CA', null, 38.58, -121.49, 'published', true),
-  ($t$michigan-coral-expo-lansing-jan-2027$t$, 'member', $t$Michigan Coral Expo (Lansing Frag Swap)$t$, $t$A long-running reef show and frag swap for mid-Michigan. Doors open at 11 am.
+  ($t$michigan-coral-expo-lansing-jan-2027$t$, (select p.id from public.profiles p join auth.users u on u.id = p.id where p.is_admin order by u.created_at limit 1), 'member', $t$Michigan Coral Expo (Lansing Frag Swap)$t$, $t$A long-running reef show and frag swap for mid-Michigan. Doors open at 11 am.
 
 Hosted by Reeforama. Plans can change, so check with the host before you travel.$t$, timestamp '2027-01-31 11:00' at time zone 'America/Detroit', null, 'America/Detroit', false, null, $t$6820 S Cedar St$t$, $t$Lansing$t$, 'MI', $t$48911$t$, 42.73, -84.56, 'published', true),
-  ($t$florida-frag-swap-lakeland-feb-2027$t$, 'member', $t$Florida Frag Swap 2027$t$, $t$A saltwater show run by hobbyists: buy, sell and trade corals, with vendors, a raffle and a kids corner.
+  ($t$florida-frag-swap-lakeland-feb-2027$t$, (select p.id from public.profiles p join auth.users u on u.id = p.id where p.is_admin order by u.created_at limit 1), 'member', $t$Florida Frag Swap 2027$t$, $t$A saltwater show run by hobbyists: buy, sell and trade corals, with vendors, a raffle and a kids corner.
 
 Hosted by Florida Frag Swap. Plans can change, so check with the host before you travel.$t$, timestamp '2027-02-06 11:00' at time zone 'America/New_York', timestamp '2027-02-06 16:00' at time zone 'America/New_York', 'America/New_York', false, $t$RP Funding Center$t$, $t$701 W Lime St$t$, $t$Lakeland$t$, 'FL', $t$33815$t$, 28.04, -81.95, 'published', true),
-  ($t$gcca-fish-swap-northbrook-feb-2027$t$, 'member', $t$GCCA Tropical Fish Swap Meet (February)$t$, $t$Cichlids, catfish and plecos, bettas, shrimp, livebearers, discus, tetras, plants and gear from hobby breeders. $5 to get in.
+  ($t$gcca-fish-swap-northbrook-feb-2027$t$, (select p.id from public.profiles p join auth.users u on u.id = p.id where p.is_admin order by u.created_at limit 1), 'member', $t$GCCA Tropical Fish Swap Meet (February)$t$, $t$Cichlids, catfish and plecos, bettas, shrimp, livebearers, discus, tetras, plants and gear from hobby breeders. $5 to get in.
 
 Hosted by Greater Chicago Cichlid Association. Plans can change, so check with the host before you travel.$t$, timestamp '2027-02-28 10:00' at time zone 'America/Chicago', timestamp '2027-02-28 13:00' at time zone 'America/Chicago', 'America/Chicago', false, $t$Hilton Chicago Northbrook$t$, $t$2855 N Milwaukee Ave$t$, $t$Northbrook$t$, 'IL', $t$60062$t$, 42.13, -87.83, 'published', true),
-  ($t$atlanta-spring-fish-swap-marietta-mar-2027$t$, 'member', $t$Atlanta Area Aquarium Association Spring Swap$t$, $t$The club's spring swap meet: fish, plants and gear from local hobbyists.
+  ($t$atlanta-spring-fish-swap-marietta-mar-2027$t$, (select p.id from public.profiles p join auth.users u on u.id = p.id where p.is_admin order by u.created_at limit 1), 'member', $t$Atlanta Area Aquarium Association Spring Swap$t$, $t$The club's spring swap meet: fish, plants and gear from local hobbyists.
 
 Hosted by Atlanta Area Aquarium Association. Plans can change, so check with the host before you travel.$t$, timestamp '2027-03-06 10:00' at time zone 'America/New_York', timestamp '2027-03-06 14:00' at time zone 'America/New_York', 'America/New_York', false, $t$American Legion Post 29$t$, $t$921 Gresham Ave$t$, $t$Marietta$t$, 'GA', $t$30060$t$, 33.95, -84.55, 'published', true),
-  ($t$burlington-aquarium-expo-mar-2027$t$, 'member', $t$Burlington Aquarium Fish, Frag and Reptile Expo$t$, $t$The Tropical Fish Club of Burlington's yearly expo, with hobby breeders, door prizes and a raffle. Free to get in, or $5 for early entry at 11:30.
+  ($t$burlington-aquarium-expo-mar-2027$t$, (select p.id from public.profiles p join auth.users u on u.id = p.id where p.is_admin order by u.created_at limit 1), 'member', $t$Burlington Aquarium Fish, Frag and Reptile Expo$t$, $t$The Tropical Fish Club of Burlington's yearly expo, with hobby breeders, door prizes and a raffle. Free to get in, or $5 for early entry at 11:30.
 
 Hosted by Tropical Fish Club of Burlington. Plans can change, so check with the host before you travel.$t$, timestamp '2027-03-20 12:00' at time zone 'America/New_York', timestamp '2027-03-20 15:00' at time zone 'America/New_York', 'America/New_York', false, $t$Delta Hotel$t$, $t$Williston Rd$t$, $t$South Burlington$t$, 'VT', null, 44.47, -73.17, 'published', true),
-  ($t$fin-dig-sacramento-apr-2027$t$, 'member', $t$FIN-DIG 2027 Aquarium Convention$t$, $t$A full weekend from the Sacramento Aquarium Society: two auctions, a vendor floor, talks on fish, plants and invertebrates, an aquascaping workshop and a Saturday banquet.
+  ($t$fin-dig-sacramento-apr-2027$t$, (select p.id from public.profiles p join auth.users u on u.id = p.id where p.is_admin order by u.created_at limit 1), 'member', $t$FIN-DIG 2027 Aquarium Convention$t$, $t$A full weekend from the Sacramento Aquarium Society: two auctions, a vendor floor, talks on fish, plants and invertebrates, an aquascaping workshop and a Saturday banquet.
 
 Hosted by Sacramento Aquarium Society. Plans can change, so check with the host before you travel.$t$, timestamp '2027-04-03 09:00' at time zone 'America/Los_Angeles', timestamp '2027-04-04 18:00' at time zone 'America/Los_Angeles', 'America/Los_Angeles', false, $t$Wyndham Sacramento$t$, $t$5321 Date Ave$t$, $t$Sacramento$t$, 'CA', $t$95841$t$, 38.58, -121.49, 'published', true),
-  ($t$gcca-fish-swap-northbrook-apr-2027$t$, 'member', $t$GCCA Tropical Fish Swap Meet (April)$t$, $t$Cichlids, catfish and plecos, bettas, shrimp, livebearers, discus, tetras, plants and gear from hobby breeders.
+  ($t$gcca-fish-swap-northbrook-apr-2027$t$, (select p.id from public.profiles p join auth.users u on u.id = p.id where p.is_admin order by u.created_at limit 1), 'member', $t$GCCA Tropical Fish Swap Meet (April)$t$, $t$Cichlids, catfish and plecos, bettas, shrimp, livebearers, discus, tetras, plants and gear from hobby breeders.
 
 Hosted by Greater Chicago Cichlid Association. Plans can change, so check with the host before you travel.$t$, timestamp '2027-04-04 10:00' at time zone 'America/Chicago', timestamp '2027-04-04 13:00' at time zone 'America/Chicago', 'America/Chicago', false, $t$Hilton Chicago Northbrook$t$, $t$2855 N Milwaukee Ave$t$, $t$Northbrook$t$, 'IL', $t$60062$t$, 42.13, -87.83, 'published', true),
-  ($t$atlanta-spring-auction-marietta-apr-2027$t$, 'member', $t$Atlanta Area Aquarium Association Spring Mega Auction$t$, $t$The club's big spring auction. It starts at 10 am and runs until the last lot is sold.
+  ($t$atlanta-spring-auction-marietta-apr-2027$t$, (select p.id from public.profiles p join auth.users u on u.id = p.id where p.is_admin order by u.created_at limit 1), 'member', $t$Atlanta Area Aquarium Association Spring Mega Auction$t$, $t$The club's big spring auction. It starts at 10 am and runs until the last lot is sold.
 
 Hosted by Atlanta Area Aquarium Association. Plans can change, so check with the host before you travel.$t$, timestamp '2027-04-04 10:00' at time zone 'America/New_York', null, 'America/New_York', false, $t$American Legion Post 29$t$, $t$921 Gresham Ave$t$, $t$Marietta$t$, 'GA', $t$30060$t$, 33.95, -84.55, 'published', true),
-  ($t$portland-coral-show-beaverton-apr-2027$t$, 'member', $t$Portland Coral Show$t$, $t$Live coral and frags from several vendors. $5 to get in.
+  ($t$portland-coral-show-beaverton-apr-2027$t$, (select p.id from public.profiles p join auth.users u on u.id = p.id where p.is_admin order by u.created_at limit 1), 'member', $t$Portland Coral Show$t$, $t$Live coral and frags from several vendors. $5 to get in.
 
 Hosted by Coral Farmers Market and Reef Raft USA. Plans can change, so check with the host before you travel.$t$, timestamp '2027-04-18 11:00' at time zone 'America/Los_Angeles', timestamp '2027-04-18 15:00' at time zone 'America/Los_Angeles', 'America/Los_Angeles', false, $t$Hilton Garden Inn Portland/Beaverton$t$, $t$15520 NW Gateway Ct$t$, $t$Beaverton$t$, 'OR', null, 45.49, -122.8, 'published', true),
-  ($t$sacramento-coral-show-may-2027$t$, 'member', $t$Sacramento Coral Show (May)$t$, $t$Live coral and frags from several vendors. $5 to get in, and free for kids 12 and under.
+  ($t$sacramento-coral-show-may-2027$t$, (select p.id from public.profiles p join auth.users u on u.id = p.id where p.is_admin order by u.created_at limit 1), 'member', $t$Sacramento Coral Show (May)$t$, $t$Live coral and frags from several vendors. $5 to get in, and free for kids 12 and under.
 
 Hosted by Coral Farmers Market and Reef Raft USA. Plans can change, so check with the host before you travel.$t$, timestamp '2027-05-02 11:00' at time zone 'America/Los_Angeles', timestamp '2027-05-02 15:00' at time zone 'America/Los_Angeles', 'America/Los_Angeles', false, $t$Hilton Garden Inn Sacramento$t$, $t$20 Advantage Ct$t$, $t$Sacramento$t$, 'CA', null, 38.58, -121.49, 'published', true)
 on conflict (slug) do nothing;
@@ -186,7 +187,7 @@ begin
 end $d$;
 
 -- 3. Breeding guide drafts. A guide that already exists is left alone.
-insert into public.breeding_guides (slug, species_slug, award_species_id, seo_title, summary, intro, facts, sections, faq, is_published, review_notes, drafted_at)
+insert into public.breeding_guides (slug, species_slug, award_species_id, seo_title, summary, intro, facts, sections, faq, is_published, review_notes, drafted_at, draft_cost_cents)
 select $t$candy-cane-tetra$t$, $t$candy-cane-tetra$t$, (select id from public.club_award_species where species_slug = 'candy-cane-tetra' limit 1),
   $t$How to Breed Candy Cane Tetras (HY511)$t$, $t$Candy cane tetras scatter eggs over fine plants and give no care. Learn how to sex them, set up soft water, and raise the fry.$t$, $t$The candy cane tetra, also sold as HY511, is one of the more willing tetras to spawn, and its fry are easier to feed than many. There isn't much published about this exact fish. This guide leans on a detailed report from a Potomac Valley Aquarium Society breeder, plus what is known from its close relatives. Because its exact identity is unclear, keep it apart from rosy and ornate tetras if you want to know what you're raising.$t$,
   $j${"method": "Egg scatterer, no parental care", "sexing": "Males larger and brighter with a long, pointed dorsal fin; females rounder with a shorter, oval dorsal that shows more white", "group": "One pair, or two males with one female", "breeding_tank": "10 to 20 gallons for a pair, with java moss, dim light and a sponge filter", "conditioning": "1 to 2 weeks of live and frozen foods, twice a day", "trigger": "Soft, slightly acidic water, rich feeding and a move to the breeding tank", "spawn": "Not well documented; one breeder raised an estimated 400 or more fry from repeated spawns", "eggs": "Related tetras hatch in about 24 to 36 hours", "fry": "Related tetras swim freely about 3 to 5 days after hatching", "first_foods": "Newly hatched brine shrimp, with infusoria on hand for the smallest fry", "grow_out": "About half an inch at 4 weeks in one breeder's report", "parents": "No care; remove the adults, since related tetras eat their eggs"}$j$::jsonb,
@@ -198,11 +199,11 @@ Main source: a Potomac Valley Aquarium Society breeder's article (Don Kinyon, 20
 
 Worth confirming:
 - Hatch and free-swimming times come from related tetras (black neon, serpae), and the guide says so.
-- The breeder used a 40 gallon tank. 10 to 20 gallons for a pair is general tetra practice.$t$, now()
+- The breeder used a 40 gallon tank. 10 to 20 gallons for a pair is general tetra practice.$t$, now(), 0
 where exists (select 1 from public.species where slug = 'candy-cane-tetra')
   and not exists (select 1 from public.breeding_guides where species_slug = 'candy-cane-tetra' or slug = 'candy-cane-tetra');
 
-insert into public.breeding_guides (slug, species_slug, award_species_id, seo_title, summary, intro, facts, sections, faq, is_published, review_notes, drafted_at)
+insert into public.breeding_guides (slug, species_slug, award_species_id, seo_title, summary, intro, facts, sections, faq, is_published, review_notes, drafted_at, draft_cost_cents)
 select $t$starlight-bristlenose-pleco$t$, $t$starlight-bristlenose-pleco$t$, (select id from public.club_award_species where species_slug = 'starlight-bristlenose-pleco' limit 1),
   $t$How to Breed Starlight Bristlenose Plecos (L183)$t$, $t$Starlight bristlenose plecos (L183) spawn in caves, and the male guards the eggs. Soft, warm, acidic water is the key to breeding them.$t$, $t$Ancistrus dolichopterus, the starlight bristlenose or L183, breeds much like the common bristlenose, with one big difference: it comes from the blackwater of Brazil's Rio Negro and usually needs soft, acidic water before it will spawn. Get the water right and the rest is familiar: a tight cave, a guarding male, and fry that graze from the start. Expect smaller broods than a common bristlenose, and don't be surprised if a first-time father eats the eggs.$t$,
   $j${"method": "Cave spawner: the male guards the eggs", "sexing": "Males grow long, branching bristles on top of the snout; females have none, or a short row along the edge", "group": "One male with one or two females", "breeding_tank": "30 gallons or more, with snug caves, driftwood, soft water and good flow", "conditioning": "2 to 4 weeks of vegetables, algae wafers and some meaty frozen food", "trigger": "Soft, acidic water and a large, slightly cooler water change", "spawn": "Commonly about 40 to 50 eggs", "eggs": "Hatch in about 4 to 7 days", "fry": "Live on the yolk sac for about a week, then start grazing", "first_foods": "Blanched vegetables, algae wafers and biofilm on wood", "grow_out": "Slow and steady; expect several months to reach a sellable size", "parents": "The male fans and guards the eggs and new fry; young males may eat a first clutch"}$j$::jsonb,
@@ -214,11 +215,11 @@ Sources: PlanetCatfish (about 50 eggs, straightforward once blackwater condition
 
 Worth confirming:
 - Grow-out speed: sources agree it is slow but give no firm figure.
-- Crossing with common bristlenoses is general advice for Ancistrus, not documented for L183.$t$, now()
+- Crossing with common bristlenoses is general advice for Ancistrus, not documented for L183.$t$, now(), 0
 where exists (select 1 from public.species where slug = 'starlight-bristlenose-pleco')
   and not exists (select 1 from public.breeding_guides where species_slug = 'starlight-bristlenose-pleco' or slug = 'starlight-bristlenose-pleco');
 
-insert into public.breeding_guides (slug, species_slug, award_species_id, seo_title, summary, intro, facts, sections, faq, is_published, review_notes, drafted_at)
+insert into public.breeding_guides (slug, species_slug, award_species_id, seo_title, summary, intro, facts, sections, faq, is_published, review_notes, drafted_at, draft_cost_cents)
 select $t$vampire-crab$t$, $t$vampire-crab$t$, (select id from public.club_award_species where species_slug = 'vampire-crab' limit 1),
   $t$How to Breed Vampire Crabs (Geosesarma dennerle)$t$, $t$Vampire crabs breed in a humid paludarium with no saltwater needed. Females carry the eggs, and tiny, fully formed crabs hatch out.$t$, $t$Vampire crabs are among the few crabs you can breed at home without saltwater. The female carries a small clutch of large eggs under her belly, and miniature crabs hatch out with no swimming larval stage. The hard part isn't getting eggs. It's keeping the babies alive, because the adults will eat them.$t$,
   $j${"method": "Egg carrier: the female carries the eggs and fully formed crabs hatch", "sexing": "Look underneath: males have a narrow, pointed belly flap, females a wide, rounded one", "group": "One male with two or three females", "breeding_tank": "Paludarium of 10 gallons or more, mostly damp land, with shallow water and a tight lid", "conditioning": "Varied food: crab or fish pellets, small insects, leaf litter and a little fruit or vegetable", "trigger": "No special trigger; steady warmth, high humidity and good food", "spawn": "Commonly reported as 20 to 80 eggs", "eggs": "Carried under the belly for several weeks; about a month is often reported", "fry": "Hatch as tiny crabs with no larval stage", "first_foods": "Finely crushed flake, springtails and leaf litter", "grow_out": "Mature at about 6 months", "parents": "No care after hatching; adults eat the young"}$j$::jsonb,
@@ -229,11 +230,11 @@ select $t$vampire-crab$t$, $t$vampire-crab$t$, (select id from public.club_award
 Sources: Garnelio (20 to 80 eggs, several weeks, adults eat young, V and U shaped belly flaps), Maidenhead Aquatics (no larval stage), Wikipedia (mature at about six months), Tropical Fish Hobbyist on a related Geosesarma (eggs held loosely, handle females with care), National Geographic (most in the trade are wild caught).
 
 Worth confirming:
-- Carrying time: 'several weeks' is solid, 'about a month' is commonly repeated but not well documented. A related species took more than eight weeks.$t$, now()
+- Carrying time: 'several weeks' is solid, 'about a month' is commonly repeated but not well documented. A related species took more than eight weeks.$t$, now(), 0
 where exists (select 1 from public.species where slug = 'vampire-crab')
   and not exists (select 1 from public.breeding_guides where species_slug = 'vampire-crab' or slug = 'vampire-crab');
 
-insert into public.breeding_guides (slug, species_slug, award_species_id, seo_title, summary, intro, facts, sections, faq, is_published, review_notes, drafted_at)
+insert into public.breeding_guides (slug, species_slug, award_species_id, seo_title, summary, intro, facts, sections, faq, is_published, review_notes, drafted_at, draft_cost_cents)
 select $t$axolotl$t$, $t$axolotl$t$, (select id from public.club_award_species where species_slug = 'axolotl' limit 1),
   $t$How to Breed Axolotls: Eggs, Hatching and Larvae$t$, $t$Axolotls can lay hundreds of eggs at once. Learn how to sex them, hatch the eggs and raise the larvae, and why to plan homes first.$t$, $t$Breeding axolotls is easy. Raising the young well is the hard part. One female can lay hundreds of eggs, sometimes more than a thousand, and the larvae need live food every day and start biting each other within days. Before you put a pair together, check that axolotls are legal where you live, and be sure you have homes for the young. Never release them.$t$,
   $j${"method": "Egg layer: the male drops sperm packets and the female picks them up", "sexing": "Adult males have a clearly swollen area behind the back legs; females are rounder and flatter there", "group": "One unrelated, full-grown male and female", "breeding_tank": "40 gallons or more, cool, with rough slate or flat stones and plants for the eggs", "conditioning": "Several weeks of earthworms and good pellets", "trigger": "Cooler water and changing day length, usually late winter to spring; a cool water change can set it off", "spawn": "Hundreds of eggs, sometimes more than 1,000", "eggs": "Hatch in about 2 to 3 weeks, sooner in warmer water", "fry": "Live on the yolk for about 2 days after hatching", "first_foods": "Live newly hatched brine shrimp, tiny daphnia and microworms", "grow_out": "Front legs grow first, then back legs; they can be kept like small adults once all four are in", "parents": "No care; adults eat eggs and young"}$j$::jsonb,
@@ -245,7 +246,7 @@ Sources: Reptiles Magazine (cool water trigger, laying 12 to 72 hours later, up 
 
 Worth confirming:
 - Axolotls are not legal as pets in California. The guide says so. Rules in other states change, so it names no others.
-- 18 months for females and 3 inches for rehoming are common keeper advice, not hard rules.$t$, now()
+- 18 months for females and 3 inches for rehoming are common keeper advice, not hard rules.$t$, now(), 0
 where exists (select 1 from public.species where slug = 'axolotl')
   and not exists (select 1 from public.breeding_guides where species_slug = 'axolotl' or slug = 'axolotl');
 
