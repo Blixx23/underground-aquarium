@@ -51,6 +51,8 @@ export async function GET(request: Request) {
     certificates,
     trophies,
     courses,
+    dealsPosted,
+    dealsAsPartner,
   ] = await Promise.all([
     mine("listings", "user_id"),
     mine("feed_posts", "user_id"),
@@ -62,6 +64,8 @@ export async function GET(request: Request) {
     mine("society_certificates", "user_id"),
     mine("user_trophies", "user_id"),
     mine("course_completions", "user_id"),
+    mine("listing_deals", "owner_id"),
+    mine("listing_deals", "partner_id"),
   ]);
 
   const { data: memberships } = await supabase
@@ -86,6 +90,7 @@ export async function GET(request: Request) {
     tanks: tanks ?? [],
     stores: stores ?? [],
     listings,
+    classified_deals: [...dealsPosted, ...dealsAsPartner],
     feed_posts: feedPosts,
     forum_posts: forumPosts,
     messages_sent: messagesSent,

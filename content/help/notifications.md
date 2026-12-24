@@ -74,6 +74,7 @@ Changes save immediately. If one doesn't save you'll see "Couldn't save that. Tr
 | --- | --- | --- |
 | **Messages** | A member messages you or asks about your listing (always on the Messages icon) | On, sent right away |
 | **Reply reminders** | Someone's been waiting a day for your reply | On |
+| **Your deals** | Someone marks you as the buyer, or answers about something you sold | On |
 | **Saved ads** | An ad you saved drops in price or sells | On |
 | **Classified alerts** | A new ad matches one of your alerts, or a Wanted post matches your ad | On |
 | **Feed comments** | Someone comments on your post or replies to your comment | On |

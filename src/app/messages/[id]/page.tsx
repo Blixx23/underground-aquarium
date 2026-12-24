@@ -6,6 +6,8 @@ import { ArrowLeft, Fish } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { formatPrice, timeAgo } from "@/lib/marketplace/listings";
 import MarkSoldButton from "@/components/marketplace/MarkSoldButton";
+import DealCard from "@/components/marketplace/DealCard";
+import { DEAL_COLUMNS, LIVE_STATUSES, type Deal } from "@/lib/deals/shared";
 import MessageComposer from "@/components/messages/MessageComposer";
 import MarkThreadRead from "@/components/messages/MarkThreadRead";
 import Avatar from "@/components/profile/Avatar";
@@ -77,7 +79,7 @@ export default async function ThreadPage({
   const isBuyer = thread.buyer_id === user.id;
   const otherId = isBuyer ? thread.seller_id : thread.buyer_id;
 
-  const [{ data: messageData }, { data: listingData }, { data: otherData }] =
+  const [{ data: messageData }, { data: listingData }, { data: otherData }, { data: dealData }] =
     await Promise.all([
       supabase
         .from("listing_messages")
@@ -97,7 +99,17 @@ export default async function ThreadPage({
         .select("username, full_name, avatar_url")
         .eq("id", otherId)
         .maybeSingle(),
+      // The sale these two agreed on, if the poster picked this person. RLS: only the two of them see it.
+      supabase
+        .from("listing_deals")
+        .select(DEAL_COLUMNS)
+        .eq("thread_id", thread.id)
+        .in("status", LIVE_STATUSES)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
     ]);
+  const deal = dealData as unknown as Deal | null;
 
   const messages = (messageData ?? []) as unknown as {
     id: string;
@@ -202,7 +214,8 @@ export default async function ThreadPage({
                 {listing.title}
               </Link>
             ) : (
-              <p className="text-ocean-400">Listing removed</p>
+              // A sold ad is hidden from everyone but its owner, so the buyer sees the title saved with the deal.
+              <p className={deal ? "truncate text-white" : "text-ocean-400"}>{deal ? deal.listing_title : "Listing removed"}</p>
             )}
             {listing && !listing.is_wanted && (
               <p className="text-sm text-ocean-500">
@@ -215,6 +228,16 @@ export default async function ThreadPage({
             )}
           </div>
         </div>
+        )}
+
+        {deal && (
+          <DealCard
+            dealId={deal.id}
+            status={deal.status}
+            isWanted={deal.is_wanted}
+            isOwner={deal.owner_id === user.id}
+            otherName={otherName}
+          />
         )}
 
         {/* Messages: their own scrolling box */}

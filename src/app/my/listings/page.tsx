@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Bell, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { supabasePublic } from "@/lib/supabase/public";
+import { DEAL_COLUMNS, sameSale, type Deal } from "@/lib/deals/shared";
 import MyListingsManager, {
   type ManagedListing,
 } from "@/components/marketplace/MyListingsManager";
@@ -99,6 +100,29 @@ export default async function MyListingsPage() {
     }
   }
 
+  // Who each sold ad went to. Cancelled picks don't count, and the newest answer wins.
+  const { data: dealData } = await supabase
+    .from("listing_deals")
+    .select(DEAL_COLUMNS)
+    .eq("owner_id", user.id)
+    .neq("status", "cancelled")
+    .order("created_at", { ascending: false })
+    .limit(500);
+  const deals = (dealData ?? []) as unknown as Deal[];
+  const { data: partnerData } = deals.length
+    ? await supabasePublic.from("profiles").select("id, username, full_name").in("id", [...new Set(deals.map((d) => d.partner_id))])
+    : { data: [] };
+  const partnerNames = new Map(
+    ((partnerData ?? []) as { id: string; username: string | null; full_name: string | null }[]).map((p) => [
+      p.id,
+      p.username || p.full_name?.trim() || "A hobbyist",
+    ])
+  );
+  const dealFor = (r: { id: string; bumped_at: string }): ManagedListing["deal"] => {
+    const d = deals.find((x) => x.listing_id === r.id && sameSale(x.sale_ref, r.bumped_at));
+    return d ? { name: partnerNames.get(d.partner_id) ?? "A hobbyist", status: d.status, threadId: d.thread_id } : null;
+  };
+
   const listings: ManagedListing[] = rows.map((r) => ({
     id: r.id,
     slug: r.slug,
@@ -115,6 +139,7 @@ export default async function MyListingsPage() {
     bumped_at: r.bumped_at,
     expires_at: r.expires_at,
     unread: unreadByListing.get(r.id) ?? 0,
+    deal: dealFor(r),
   }));
 
   const draftCount = listings.filter((l) => l.status === "draft").length;

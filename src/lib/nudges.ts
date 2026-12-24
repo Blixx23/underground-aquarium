@@ -202,6 +202,32 @@ export async function savedAdUpdates(): Promise<number> {
 }
 
 // ---------------------------------------------------------------------------
+// 3b. Picked as the buyer five days ago and still hasn't answered: one reminder.
+// ---------------------------------------------------------------------------
+export async function dealReminders(now = new Date()): Promise<number> {
+  // Stamping first and reading back what changed means a second run can't remind anyone twice.
+  const { data, error } = await supabaseAdmin
+    .from("listing_deals")
+    .update({ reminded_at: now.toISOString() })
+    .eq("status", "pending")
+    .is("reminded_at", null)
+    .lte("created_at", new Date(now.getTime() - 5 * DAY).toISOString())
+    .select("id, partner_id, listing_title, is_wanted, thread_id");
+  if (error) throw new Error(error.message);
+  type D = { id: string; partner_id: string; listing_title: string; is_wanted: boolean; thread_id: string | null };
+  return insertAll(
+    ((data ?? []) as D[]).map((d) => ({
+      user_id: d.partner_id,
+      type: "deal",
+      title: d.is_wanted ? "Was this deal with you?" : "Did it arrive?",
+      body: `"${clip(d.listing_title, 80)}": tap to answer, it takes a second.`,
+      link: d.thread_id ? `/messages/${d.thread_id}` : "/messages",
+      data: { deal_id: d.id },
+    }))
+  );
+}
+
+// ---------------------------------------------------------------------------
 // 4. Water test reminders: only for members who turned them on.
 // ---------------------------------------------------------------------------
 export async function waterReminders(now = new Date()): Promise<number> {

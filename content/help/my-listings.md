@@ -58,7 +58,7 @@ The buttons under each ad depend on its status:
 | **Publish** | draft | Puts the ad live, at the top of Newest first |
 | **Repost** | expired, sold | Puts the ad live again, at the top of Newest first |
 | **Bump to top** | active | Moves the ad back to the top of Newest first |
-| **Mark sold** (**Mark found** for Wanted ads) | active | Takes the ad off the classifieds and sets it to sold. No confirmation step |
+| **Mark sold** (**Mark found** for Wanted ads) | active | Takes the ad off the classifieds and sets it to sold. You can pick who bought it, and they're asked to confirm |
 | **Edit** | every ad | Opens the **Edit listing** page |
 | **Delete** | every ad | Asks you to confirm with **Delete for good** or **Cancel** |
 

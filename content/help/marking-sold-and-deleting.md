@@ -3,7 +3,7 @@ title: Marking sold and deleting
 category: Classifieds
 summary: How to mark a classified ad as sold or found, how to bring it back, how to delete an ad for good, and what buyers and existing conversations see afterwards.
 order: 90
-keywords: mark sold, sold, mark found, found it, take down ad, remove listing, delete ad, delete listing, unlist, undo sold, relist, pending, sale pending, close ad, end listing
+keywords: mark sold, sold, who bought it, pick buyer, add the buyer, confirm deal, not received, wrong person, mark found, found it, take down ad, remove listing, delete ad, delete listing, unlist, undo sold, relist, pending, sale pending, close ad, end listing
 pages: /listing/[slug], /my/listings
 ---
 
@@ -15,7 +15,7 @@ You can do it from three places.
 ### From your listing page
 1. Open your ad (tap it in [My listings](/my/listings) or anywhere on the site).
 2. Tap **Mark as sold** (for Wanted ads, **Mark as found**).
-3. Your browser asks you to confirm: "Mark as sold? It comes off the marketplace, and you can relist it from My Listings." Tap **OK**.
+3. Pick who bought it, or **Someone else, or skip this**, then tap the green button. If nobody has messaged you about the ad, you just confirm.
 
 The page refreshes and shows a banner that the ad is now sold and only you can see it.
 
@@ -23,14 +23,25 @@ The page refreshes and shows a banner that the ad is now sold and only you can s
 1. Open [My listings](/my/listings).
 2. Tap **Mark sold** (for Wanted ads, **Mark found**) on the active ad.
 
-There's no confirmation step here: the ad is marked sold straight away.
+3. Pick who bought it, or **Someone else, or skip this**, then tap the green button.
 
 ### From a conversation with a buyer
 1. Open the conversation about that ad in [Messages](/messages).
 2. Tap the green **Mark as sold** button (**Mark as found** for Wanted ads) under the listing title at the top.
-3. Confirm with **OK**.
+3. Pick the buyer, then tap the green button.
 
 Handy when you've just agreed a sale in the chat.
+
+## Who bought it?
+When you mark an ad sold, you can pick the buyer from the members who messaged you about that ad. Picking someone is optional.
+
+- They get a notification asking if they got it, and answer at the top of your conversation: **Yes, I got it**, **I haven't received it** or **This wasn't me**.
+- You get a notification when they answer, and [My listings](/my/listings) shows where it stands.
+- If they don't answer, they get one reminder after five days.
+- Picked the wrong person? Open the conversation and tap **Wrong person** before they answer.
+- Skipped it, or they said it wasn't them? Tap **Add the buyer** on the sold ad in My listings.
+
+For Wanted ads it works the other way: you pick who you got it from, and they confirm it was them. Only the two of you can see any of this.
 
 ## What happens when I mark something sold?
 - The ad comes off area pages, the [Every listing](/listings) page, search and your public profile right away.
@@ -41,7 +52,7 @@ Handy when you've just agreed a sale in the chat.
 - Nothing is deleted, and your views are kept.
 - Members who saved the ad (the heart) get a **Sold** notification. See [Saving ads](/help/saving-ads).
 
-The site doesn't send a message to people who only asked about the ad, so if you promised someone a reply, let them know yourself. The **Sorry, it's sold.** quick reply in the conversation makes that one tap.
+The site doesn't send a message to people who only asked about the ad (just the buyer you pick), so if you promised someone a reply, let them know yourself. The **Sorry, it's sold.** quick reply in the conversation makes that one tap.
 
 ## Can I mark an ad as "pending" or "on hold"?
 No. The only statuses are active and sold. If a sale is pending, leave the ad active and add "Pending pickup" to the start of the title or description with **Edit**. Mark it sold once it's done.

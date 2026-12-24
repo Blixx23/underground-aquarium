@@ -13,12 +13,15 @@ import {
   Trash2,
   Upload,
   Loader2,
+  UserPlus,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { categoryLabel } from "@/lib/marketplace/categories";
 import { formatPrice, timeAgo } from "@/lib/marketplace/listings";
 import { LISTING_LIFETIME_DAYS, LISTINGS_EXPIRE, listingExpiresAt } from "@/lib/config";
 import NoPhoto from "@/components/marketplace/NoPhoto";
+import SoldDialog from "@/components/marketplace/SoldDialog";
+import type { DealStatus } from "@/lib/deals/shared";
 
 export type ManagedListing = {
   id: string;
@@ -36,7 +39,17 @@ export type ManagedListing = {
   bumped_at: string;
   expires_at: string;
   unread: number;
+  /** Who this sale went to, if they picked someone. */
+  deal: { name: string; status: DealStatus; threadId: string | null } | null;
 };
+
+/** Where a sold ad's deal stands, in a few words. */
+function dealLine(d: NonNullable<ManagedListing["deal"]>, isWanted: boolean): string {
+  if (d.status === "confirmed") return isWanted ? `From ${d.name}, confirmed` : `Sold to ${d.name}, confirmed`;
+  if (d.status === "not_received") return `${d.name} hasn't received it yet`;
+  if (d.status === "not_me") return `${d.name} said it wasn't them`;
+  return `Waiting for ${d.name} to confirm`;
+}
 
 const STATUS_STYLES: Record<string, string> = {
   active: "text-emerald-300 bg-emerald-500/15 border-emerald-500/30",
@@ -61,6 +74,7 @@ export default function MyListingsManager({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [selling, setSelling] = useState<ManagedListing | null>(null);
   const [now] = useState(() => Date.now());
 
   // `work` awaits the Supabase call itself and hands back just the error.
@@ -102,16 +116,6 @@ export default function MyListingsManager({
     return publish(l);
   }
 
-  function markSold(l: ManagedListing) {
-    return run(l.id, async () => {
-      const { error: err } = await supabase
-        .from("listings")
-        .update({ status: "sold" })
-        .eq("id", l.id);
-      return err;
-    });
-  }
-
   function remove(l: ManagedListing) {
     return run(l.id, async () => {
       const { error: err } = await supabase
@@ -146,6 +150,20 @@ export default function MyListingsManager({
         <div className="rounded-xl border border-coral-500/40 bg-coral-500/10 px-5 py-4 text-coral-300 mb-5">
           {error}
         </div>
+      )}
+
+      {selling && (
+        <SoldDialog
+          listingId={selling.id}
+          title={selling.title}
+          isWanted={selling.is_wanted}
+          alreadySold={selling.status === "sold"}
+          onClose={() => setSelling(null)}
+          onDone={() => {
+            setSelling(null);
+            router.refresh();
+          }}
+        />
       )}
 
       <div className="space-y-3">
@@ -228,6 +246,18 @@ export default function MyListingsManager({
                       </span>
                     )}
                   </div>
+
+                  {l.status === "sold" && l.deal && (
+                    <p className={`mt-2 text-sm ${l.deal.status === "confirmed" ? "text-emerald-300" : l.deal.status === "pending" ? "text-ocean-300" : "text-amber-300"}`}>
+                      {l.deal.threadId ? (
+                        <Link href={`/messages/${l.deal.threadId}`} className="hover:underline">
+                          {dealLine(l.deal, l.is_wanted)}
+                        </Link>
+                      ) : (
+                        dealLine(l.deal, l.is_wanted)
+                      )}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -251,6 +281,18 @@ export default function MyListingsManager({
                   </button>
                 )}
 
+                {l.status === "sold" && (!l.deal || l.deal.status === "not_me") && (
+                  <button
+                    type="button"
+                    onClick={() => setSelling(l)}
+                    disabled={busy}
+                    className="inline-flex items-center gap-2 rounded-xl border border-ocean-700/60 text-ocean-200 hover:text-white hover:border-ocean-600 text-sm px-4 py-2 transition-colors disabled:opacity-60"
+                  >
+                    <UserPlus className="w-3.5 h-3.5" />
+                    {l.is_wanted ? "Who was it from?" : "Add the buyer"}
+                  </button>
+                )}
+
                 {l.status === "active" && (
                   <>
                     <button
@@ -268,7 +310,7 @@ export default function MyListingsManager({
                     </button>
                     <button
                       type="button"
-                      onClick={() => markSold(l)}
+                      onClick={() => setSelling(l)}
                       disabled={busy}
                       className="inline-flex items-center gap-2 rounded-xl border border-ocean-700/60 text-ocean-200 hover:text-white hover:border-ocean-600 text-sm px-4 py-2 transition-colors disabled:opacity-60"
                     >

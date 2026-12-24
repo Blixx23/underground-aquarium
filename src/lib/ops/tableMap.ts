@@ -113,6 +113,10 @@ You can also look up columns: select column_name from information_schema.columns
   Foundations Mastery certificates. "paid" is waiting on Chris to print and ship (/admin/certificate-orders).
 - listing_saves (user_id, listing_id, price_cents = price last told about, sold_notified): ads members saved with the
   heart. Price drops and sales are announced by /api/cron/nudges (src/lib/nudges.ts).
+- listing_deals (listing_id, listing_title, is_wanted, owner_id = who posted the ad, partner_id = who they picked, status
+  'pending' = waiting for the other member to answer, 'confirmed', 'not_received' = buyer says it hasn't arrived,
+  'not_me', 'cancelled'; sale_ref = the ad's bumped_at, so each sale is its own row): who an ad sold to. Private to the
+  two members. Several 'not_received' against one owner_id is worth telling Chris about.
 - orders/products: the retired paid marketplace (a few legacy orders).
 
 ## Local fish stores (best traffic on the site)

@@ -72,6 +72,7 @@ const KINDS: Record<string, KindMeta> = {
   moderation: { icon: "bell", tone: "coral", category: "other", label: "account notices" },
   mention: { icon: "comment", tone: "violet", category: "feed", label: "mentions", mutable: true },
   reply_nudge: { icon: "message", tone: "violet", category: "marketplace", label: "reply reminders", mutable: true },
+  deal: { icon: "sale", tone: "emerald", category: "marketplace", label: "deal updates", mutable: true },
   saved_ad: { icon: "heart", tone: "emerald", category: "marketplace", label: "saved ad updates", mutable: true },
   event_reminder: { icon: "event", tone: "coral", category: "other", label: "event reminders", mutable: true },
   water_reminder: { icon: "bell", tone: "cyan", category: "other", label: "water test reminders", mutable: true },
