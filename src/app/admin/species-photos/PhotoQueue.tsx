@@ -395,7 +395,7 @@ function Item({
             />
             <p className="mt-2 rounded-lg border border-ocean-800/60 bg-ocean-950/40 p-2.5 text-xs text-ocean-300">
               <span className="font-semibold text-white">They&apos;ll see: </span>
-              {`Thank you for sending in your ${row.species_name} photo! We couldn't use this one. ${note.trim() || "…"} Tap here to send a new one.${thanks ? ` Here's +${THANKS_BUBBLES} bubbles for helping build the library.` : ""}`}
+              {`Thank you for sending in your ${row.species_name} photo! We couldn't use this one. ${note.trim() || "…"} We only use high quality photos, so our members always get the best content we can give them. Tap here to send a new one.${thanks ? ` Here's +${THANKS_BUBBLES} bubbles for helping build the library.` : ""}`}
             </p>
             <label className="mt-2 flex items-center gap-2 text-xs text-ocean-300">
               <input

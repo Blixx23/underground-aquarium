@@ -68,7 +68,7 @@ The cover is the main photo on the species page and on its card in the [Fish Spe
 ## How do I reject a photo?
 1. Press **Reject**. A row of ready-made reasons appears with a text box.
 2. If the AI had a suggestion, the box is already filled in. Otherwise tap a ready-made reason (Not sharp, Too dark or washed out, Too small in the frame, Not the main subject, Wrong species, Not their own photo, Watermark, text or filter, Already have this angle). Each says what was wrong and what a new photo should fix. You can edit it (up to 300 characters).
-   The message under the box shows exactly what the member will see: a thank you, the reason, and an invitation to send a new one.
+   The message under the box shows exactly what the member will see: a thank you, the reason, a line saying we only use high quality photos so members get the best content, and an invitation to send a new one.
 3. Press **Reject with this reason**. Press **Cancel** to go back without rejecting.
 
 The member gets that message as a notification, and tapping it opens the species page where they can send another. The file is deleted from storage (if that cleanup fails the photo is still rejected and the leftover file isn't shown anywhere). Unless you untick **Thank them with 10 bubbles** (do that for spam), they also get 10 thank-you bubbles, added to the same notice with a thank-you line. If the box is empty you see "Pick or write a reason. The member sees it."
