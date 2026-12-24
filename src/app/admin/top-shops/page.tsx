@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { formatPhone } from "@/lib/phone";
 import Link from "next/link";
 import { Trophy, ExternalLink } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -151,7 +152,7 @@ export default async function AdminTopShopsPage({ searchParams }: { searchParams
                   {award && s && (
                     <p className="mt-1 text-xs text-ocean-300">
                       {[s.address, s.city, s.state].filter(Boolean).join(", ") || "No address on file"}
-                      {s.phone ? ` · ${s.phone}` : ""}
+                      {s.phone ? ` · ${formatPhone(s.phone)}` : ""}
                       {emails.get(s.id) ? (
                         <>
                           {" · "}

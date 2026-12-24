@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { formatPhone } from "@/lib/phone";
 import { useRouter } from "next/navigation";
 import { Check, X, Loader2, UserPlus } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -122,7 +123,7 @@ export default function ClubRequests({ requests }: { requests: Request[] }) {
               </div>
               <div className="mt-2 space-y-0.5 text-xs text-ocean-400">
                 {r.email && <p>Email: {r.email}</p>}
-                {r.phone && <p>Phone: {r.phone}</p>}
+                {r.phone && <p>Phone: {formatPhone(r.phone)}</p>}
                 {r.address && <p>Address: {r.address}</p>}
                 {r.experience && (
                   <p className="capitalize">Experience: {r.experience}</p>

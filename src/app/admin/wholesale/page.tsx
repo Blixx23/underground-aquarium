@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { formatPhone, telHref } from "@/lib/phone";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Warehouse, Phone, Globe, Mail, LayoutDashboard } from "lucide-react";
@@ -162,8 +163,8 @@ export default async function AdminWholesalePage({
                     </a>
                   ))}
                   {r.phone && (
-                    <a href={`tel:${r.phone}`} className="inline-flex items-center gap-1 hover:text-white">
-                      <Phone className="h-3.5 w-3.5 text-ocean-500" /> {r.phone}
+                    <a href={telHref(r.phone)} className="inline-flex items-center gap-1 hover:text-white">
+                      <Phone className="h-3.5 w-3.5 text-ocean-500" /> {formatPhone(r.phone)}
                     </a>
                   )}
                   {r.website && (

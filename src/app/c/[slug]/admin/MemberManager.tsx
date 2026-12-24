@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { formatPhone } from "@/lib/phone";
 import { useRouter } from "next/navigation";
 import {
   UserPlus,
@@ -554,7 +555,7 @@ export default function MemberManager({
                         {m.email && m.email !== label && (
                           <span>{m.email}</span>
                         )}
-                        {m.phone && <span>{m.phone}</span>}
+                        {m.phone && <span>{formatPhone(m.phone)}</span>}
                       </div>
                       {!m.user_id && (
                         <div className="text-[11px] text-ocean-600">

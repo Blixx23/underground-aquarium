@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatPhone } from "@/lib/phone";
 import { MapPin, Phone, ChevronRight } from "lucide-react";
 import Stars from "@/components/stores/Stars";
 import type { PlaceStore } from "@/lib/stores/places";
@@ -22,7 +23,7 @@ export default function PlaceStoreCard({ s, distance }: { s: PlaceStore; distanc
         )}
         {s.phone && (
           <span className="mt-1 flex items-center gap-1.5 text-sm text-ocean-400">
-            <Phone className="h-3.5 w-3.5 shrink-0 text-ocean-500" /> {s.phone}
+            <Phone className="h-3.5 w-3.5 shrink-0 text-ocean-500" /> {formatPhone(s.phone)}
           </span>
         )}
         {s.tags && s.tags.length > 0 && (

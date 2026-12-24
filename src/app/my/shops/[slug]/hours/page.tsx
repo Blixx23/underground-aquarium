@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { formatPhone } from "@/lib/phone";
 import { requireOwnedStore } from "@/lib/stores/owner";
 import EditStore from "@/app/stores/EditStore";
 import StoreSpecialHours, { type SpecialDay } from "@/components/stores/StoreSpecialHours";
@@ -40,7 +41,7 @@ export default async function ShopHoursPage({ params }: { params: Promise<{ slug
           />
           <dl className="mt-4 space-y-2 text-sm">
             <Row label="Address" value={[store.address, store.city, store.state].filter(Boolean).join(", ")} />
-            <Row label="Phone" value={store.phone} />
+            <Row label="Phone" value={store.phone ? formatPhone(store.phone) : store.phone} />
             <Row label="Website" value={store.website} />
             <Row label="Hours" value={store.hours} />
             <Row label="About" value={store.description} />
