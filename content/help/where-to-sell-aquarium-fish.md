@@ -94,7 +94,7 @@ Posting needs a free account so buyers can message you. Sign in or create an acc
 No. Posting is free, with no listing fee, no commission and no cut of the sale. You deal with the buyer directly.
 
 **Can I ship fish to a buyer through the site?**
-No. Underground Aquarium doesn't handle payment or shipping for classified ads. The classifieds are built for local pickup.
+No. Underground Aquarium doesn't handle payment or shipping for classified ads. The classifieds are built for local pickup. If you and a buyer agree to ship, you arrange it yourselves. See [What if we decide to ship?](/help/safe-local-pickup)
 
 **Is Craigslist or Facebook advice on the page official?**
 No. It's our summary of how those sites generally work. Always check their current rules yourself.

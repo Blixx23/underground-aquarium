@@ -228,6 +228,43 @@ export async function dealReminders(now = new Date()): Promise<number> {
 }
 
 // ---------------------------------------------------------------------------
+// 3c. One reminder to review: three days after both confirmed, or when an item
+//     that never arrived can finally be reviewed.
+// ---------------------------------------------------------------------------
+export async function reviewReminders(now = new Date()): Promise<number> {
+  const stamp = { review_reminded_at: now.toISOString() };
+  const cols = "id, owner_id, partner_id, listing_title, thread_id, status";
+  const ago = (days: number) => new Date(now.getTime() - days * DAY).toISOString();
+  const [done, missing] = await Promise.all([
+    supabaseAdmin.from("listing_deals").update(stamp).eq("status", "confirmed").is("review_reminded_at", null).lte("confirmed_at", ago(3)).select(cols),
+    supabaseAdmin.from("listing_deals").update(stamp).eq("status", "not_received").is("review_reminded_at", null).lte("created_at", ago(14)).select(cols),
+  ]);
+  if (done.error || missing.error) throw new Error((done.error ?? missing.error)!.message);
+  type D = { id: string; owner_id: string; partner_id: string; listing_title: string; thread_id: string | null; status: string };
+  const deals = [...(done.data ?? []), ...(missing.data ?? [])] as D[];
+  if (!deals.length) return 0;
+  const { data: written } = await supabaseAdmin.from("deal_reviews").select("deal_id, reviewer_id").in("deal_id", deals.map((d) => d.id));
+  const has = new Set((written ?? []).map((r) => `${r.deal_id}:${r.reviewer_id}`));
+  return insertAll(
+    deals.flatMap((d) =>
+      (d.status === "not_received" ? [d.partner_id] : [d.owner_id, d.partner_id])
+        .filter((u) => !has.has(`${d.id}:${u}`))
+        .map((user_id) => ({
+          user_id,
+          type: "deal",
+          title: d.status === "not_received" ? "Did it ever arrive?" : "How did it go?",
+          body:
+            d.status === "not_received"
+              ? `"${clip(d.listing_title, 80)}": if it didn't, you can leave a review now.`
+              : `"${clip(d.listing_title, 80)}": leave a quick review so others know who to trust.`,
+          link: d.thread_id ? `/messages/${d.thread_id}` : "/messages",
+          data: { deal_id: d.id },
+        }))
+    )
+  );
+}
+
+// ---------------------------------------------------------------------------
 // 4. Water test reminders: only for members who turned them on.
 // ---------------------------------------------------------------------------
 export async function waterReminders(now = new Date()): Promise<number> {

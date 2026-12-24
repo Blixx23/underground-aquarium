@@ -19,6 +19,7 @@ Because the site isn't in the middle of the deal, it can't refund money or settl
 - **Accounts for messaging.** Only signed-in members can message sellers, so every conversation is tied to a real account.
 - **Optional phone and email.** Sellers decide whether to show a phone number or email. Nobody's contact details are shown unless they chose to.
 - **Seller profiles.** The name under **Posted by** links to the person's public profile, where you can see when they joined, their tanks and their other listings.
+- **Reviews.** Stars next to a seller's name come from finished deals on the site. Tap them to read the reviews. See [Reviews after a deal](/help/deal-reviews).
 - **Society seal.** A small seal next to a seller's name means they're an Underground Aquarium Society member.
 - **Report.** Every listing has a **Report** link for scams, prohibited species and misleading ads. Our team reviews every report. See [Reporting content](/help/reporting-content).
 - **Block.** You can block someone from your conversation with them or from their profile, and they can no longer message you. See [Blocking and safety in messages](/help/blocking-and-safety-in-messages).
@@ -46,6 +47,17 @@ The listing page puts it simply: never wire money to someone you haven't met. A 
 - **Don't move to another app** just because someone asks. Keep it on site until you've agreed to meet.
 
 If something looks like a scam, tap **Report** on the listing and choose **Scam or fraud**. You can also report the person from their profile. Then block them.
+
+## What if we decide to ship?
+Most deals are local pickup, and meeting in person is always safest. Some members do agree to ship. The site doesn't handle payment or shipping, so it's between the two of you:
+
+- **Check their reviews before you send anything.** No reviews doesn't mean something's wrong, but be more careful.
+- **Agree on the details in your messages**: who pays shipping, the carrier, the ship date, and what happens if livestock arrives dead.
+- **Ask for the tracking number.**
+- **Use a payment method that lets you dispute a charge.** Never gift cards or a wire.
+- **Selling?** Mark the ad sold and pick the buyer, so they can confirm it arrived and you can both leave a review.
+
+Live animals have their own carrier rules. Check them before you ship.
 
 ## Checking livestock before you pay
 These are general hobby tips:

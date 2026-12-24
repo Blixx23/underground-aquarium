@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Loader2, PackageOpen } from "lucide-react";
-import type { DealStatus } from "@/lib/deals/shared";
+import { CheckCircle2, Loader2, PackageOpen, Star } from "lucide-react";
+import ReviewDialog from "@/components/marketplace/ReviewDialog";
+import type { DealStatus, ReviewState } from "@/lib/deals/shared";
 
 /** The deal strip at the top of a conversation: the buyer answers here, and both people see where it stands. */
 export default function DealCard({
@@ -12,6 +13,7 @@ export default function DealCard({
   isWanted,
   isOwner,
   otherName,
+  review,
 }: {
   dealId: string;
   status: DealStatus;
@@ -19,9 +21,11 @@ export default function DealCard({
   /** The person who posted the ad. */
   isOwner: boolean;
   otherName: string;
+  review: ReviewState | null;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
+  const [reviewing, setReviewing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function answer(action: string) {
@@ -87,6 +91,15 @@ export default function DealCard({
     );
   }
 
+  // Where the reviews stand, under the deal itself.
+  let note: string | null = null;
+  if (review?.kind === "open" && review.theyReviewed) note = `${otherName} left you a review. Leave yours to see it.`;
+  else if (review?.kind === "later" && !isOwner) note = `If it still hasn't arrived by ${review.on}, you can leave a review.`;
+  else if (review?.kind === "done") {
+    const stars = `${review.rating} ${review.rating === 1 ? "star" : "stars"}`;
+    note = review.showing ? `You gave ${stars}. Your review is showing.` : `You gave ${stars}. It shows when ${otherName} leaves theirs, or on ${review.on}.`;
+  }
+
   const done = status === "confirmed";
   return (
     <div
@@ -102,7 +115,37 @@ export default function DealCard({
         {done ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" /> : <PackageOpen className="mt-0.5 h-4 w-4 shrink-0 text-ocean-300" />}
         <span className="min-w-0 break-words">{text}</span>
       </p>
-      {buttons && <div className="mt-2.5 flex flex-wrap gap-2">{buttons}</div>}
+      {note && <p className="mt-1 pl-6 text-xs text-ocean-300">{note}</p>}
+      {(buttons || review?.kind === "open") && (
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {buttons}
+          {review?.kind === "open" && (
+            <button
+              type="button"
+              onClick={() => setReviewing(true)}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm transition-colors ${
+                buttons
+                  ? "border border-ocean-700/60 text-ocean-200 hover:border-ocean-600 hover:text-white"
+                  : "bg-emerald-500/90 font-medium text-ocean-950 hover:bg-emerald-400"
+              }`}
+            >
+              <Star className="h-3.5 w-3.5" />
+              Leave a review
+            </button>
+          )}
+        </div>
+      )}
+      {reviewing && (
+        <ReviewDialog
+          dealId={dealId}
+          otherName={otherName}
+          onClose={() => setReviewing(false)}
+          onDone={() => {
+            setReviewing(false);
+            router.refresh();
+          }}
+        />
+      )}
       {error && <p className="mt-2 text-sm text-coral-300">{error}</p>}
     </div>
   );

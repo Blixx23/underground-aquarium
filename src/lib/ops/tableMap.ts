@@ -117,6 +117,9 @@ You can also look up columns: select column_name from information_schema.columns
   'pending' = waiting for the other member to answer, 'confirmed', 'not_received' = buyer says it hasn't arrived,
   'not_me', 'cancelled'; sale_ref = the ad's bumped_at, so each sale is its own row): who an ad sold to. Private to the
   two members. Several 'not_received' against one owner_id is worth telling Chris about.
+- deal_reviews (deal_id, reviewer_id, subject_id = who it's about, reviewer_role, rating, body, visible_at = hidden until
+  then, status 'live'/'removed'): members reviewing each other after a deal. Never repeat one that isn't visible yet.
+  Reports on them are in review_reports with source 'member' (shop reviews are source 'shop').
 - orders/products: the retired paid marketplace (a few legacy orders).
 
 ## Local fish stores (best traffic on the site)

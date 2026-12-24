@@ -18,6 +18,8 @@ import {
 import { formatPhone } from "@/lib/phone";
 import ListingContact from "@/components/marketplace/ListingContact";
 import MarkSoldButton from "@/components/marketplace/MarkSoldButton";
+import { memberRatings } from "@/lib/deals/reviews";
+import { RatingBadge } from "@/components/reviews/Stars";
 import SoldNotice from "@/components/marketplace/SoldNotice";
 import ShareListing from "@/components/marketplace/ShareListing";
 import SaveListingButton from "@/components/marketplace/SaveListingButton";
@@ -227,7 +229,7 @@ export default async function ListingPage({
   if (listing.status !== "active" && !isOwner) notFound();
 
   const nowIso = new Date().toISOString();
-  const [{ data: sellerData }, { data: regionData }, { data: sealData }, { data: nearbyData }, { data: stateData }] = await Promise.all([
+  const [{ data: sellerData }, { data: regionData }, { data: sealData }, { data: nearbyData }, { data: stateData }, ratings] = await Promise.all([
     supabasePublic
       .from("profiles")
       .select("username, full_name")
@@ -261,6 +263,7 @@ export default async function ListingPage({
       .neq("id", listing.id)
       .order("bumped_at", { ascending: false })
       .limit(6),
+    memberRatings([listing.user_id]),
   ]);
   const sellerIsSociety = Array.isArray(sealData) && sealData.length > 0;
 
@@ -458,6 +461,7 @@ export default async function ListingPage({
                     <SocietySeal size={16} className="h-4 w-4" />
                   </span>
                 )}
+                <RatingBadge rating={ratings.get(listing.user_id)} username={seller?.username} className="ml-2 align-middle" />
               </p>
 
               {isOwner ? (
@@ -605,7 +609,8 @@ export default async function ListingPage({
             <p className="text-xs text-ocean-600 leading-relaxed">
               Underground Aquarium doesn&apos;t handle payment or shipping for
               classified ads. Meet somewhere public, inspect livestock before you
-              pay, and never wire money to someone you haven&apos;t met. See the{" "}
+              pay, and never wire money to someone you haven&apos;t met. If you both decide to ship, check their
+              reviews first. See the{" "}
               <Link href="/rules" className="underline hover:text-ocean-300">
                 listing rules
               </Link>

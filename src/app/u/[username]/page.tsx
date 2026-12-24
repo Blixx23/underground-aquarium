@@ -25,6 +25,9 @@ import TrophyShowcase from "@/components/trophies/TrophyShowcase";
 import type { TrophyRow } from "@/lib/trophies";
 import SocietySeal from "@/components/society/SocietySeal";
 import SocietyMark from "@/components/society/SocietyMark";
+import MemberReviews from "@/components/reviews/MemberReviews";
+import { RatingBadge } from "@/components/reviews/Stars";
+import { memberRatings } from "@/lib/deals/reviews";
 import FollowButton from "@/components/FollowButton";
 import Avatar from "@/components/profile/Avatar";
 import Feed from "@/components/feed/Feed";
@@ -90,6 +93,7 @@ const TABS = [
   { key: "feed", label: "Feed" },
   { key: "tanks", label: "Tanks" },
   { key: "listings", label: "Listings" },
+  { key: "reviews", label: "Reviews" },
   { key: "courses", label: "Courses" },
   { key: "trophies", label: "Trophies" },
 ] as const;
@@ -184,6 +188,7 @@ export default async function PublicProfilePage({ params, searchParams }: Params
     { count: trophyCount },
     viewerBlock,
     { data: medalData },
+    ratings,
   ] = await Promise.all([
     supabasePublic.rpc("society_public_card", { p_user: profile.id }),
     supabasePublic.from("follows").select("*", { count: "exact", head: true }).eq("following_id", profile.id),
@@ -217,7 +222,11 @@ export default async function PublicProfilePage({ params, searchParams }: Params
       .select("completed_at, courses(slug, title, subtitle, badge_title, cover_image, is_published)")
       .eq("user_id", profile.id)
       .order("completed_at", { ascending: true }),
+    memberRatings([profile.id]),
   ]);
+  const rating = ratings.get(profile.id) ?? null;
+  // The Reviews tab only appears once there's something in it (or a link points at it).
+  const tabs = TABS.filter((t) => t.key !== "reviews" || rating || tab === "reviews");
 
   // Finished courses, oldest first, for the Courses tab (and its count).
   type CourseInfo = {
@@ -440,17 +449,20 @@ export default async function PublicProfilePage({ params, searchParams }: Params
             <Link href={`${base}?tab=trophies`} className="text-ocean-400 hover:text-white">
               <span className="font-semibold text-amber-300">{trophyCount ?? 0}</span> trophies
             </Link>
+            <RatingBadge rating={rating} username={handle} />
           </div>
         </div>
 
         {/* Tabs */}
         <nav className="mt-8 flex gap-1 overflow-x-auto border-b border-ocean-800/60">
-          {TABS.map((t) => {
+          {tabs.map((t) => {
             const count =
               t.key === "tanks"
                 ? tankCount
                 : t.key === "listings"
                 ? listingCount
+                : t.key === "reviews"
+                ? rating?.reviews ?? 0
                 : t.key === "courses"
                 ? completedCourses.length
                 : null;
@@ -492,6 +504,9 @@ export default async function PublicProfilePage({ params, searchParams }: Params
           )}
           {tab === "tanks" && <TanksTab profileId={profile.id} name={displayName} />}
           {tab === "listings" && <ListingsTab profileId={profile.id} name={displayName} />}
+          {tab === "reviews" && (
+            <MemberReviews profileId={profile.id} name={displayName} rating={rating} viewerId={viewer?.id ?? null} />
+          )}
           {tab === "courses" && (
             <CoursesTab
               name={displayName}

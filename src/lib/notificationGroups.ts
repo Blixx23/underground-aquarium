@@ -16,7 +16,7 @@ export type NotificationGroup = {
 export const NOTIFICATION_GROUPS: NotificationGroup[] = [
   { key: "messages", label: "Messages", sub: "A member messages you or asks about your listing", types: [], bell: false },
   { key: "reply_nudge", label: "Reply reminders", sub: "Someone's been waiting a day for your reply", types: ["reply_nudge"] },
-  { key: "deals", label: "Your deals", sub: "Someone marks you as the buyer, or answers about something you sold", types: ["deal"] },
+  { key: "deals", label: "Your deals", sub: "Someone marks you as the buyer, answers about something you sold, or leaves you a review", types: ["deal"] },
   { key: "saved_ads", label: "Saved ads", sub: "An ad you saved drops in price or sells", types: ["saved_ad"] },
   { key: "listing_alerts", label: "Classified alerts", sub: "A new ad matches one of your alerts, or a Wanted post matches your ad", types: ["listing_alert", "wanted_match"] },
   { key: "feed_comments", label: "Feed comments", sub: "Someone comments on your post or replies to your comment", types: ["feed_comment", "feed_reply"] },

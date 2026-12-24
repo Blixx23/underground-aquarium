@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     const me = await memberName(user.id);
     const about = `"${deal.listing_title}"`;
     if (rule.to === "confirmed") {
-      await notifyDeal(deal.owner_id, deal.is_wanted ? `${me} confirmed your deal` : `${me} got it`, `${about} is confirmed by both of you.`, deal);
+      await notifyDeal(deal.owner_id, deal.is_wanted ? `${me} confirmed your deal` : `${me} got it`, `${about} is confirmed by both of you. Leave them a review.`, deal);
     } else if (rule.to === "not_received") {
       await notifyDeal(deal.owner_id, `${me} hasn't received it yet`, `${about}: send them an update, or the tracking number if you shipped it.`, deal);
     } else {

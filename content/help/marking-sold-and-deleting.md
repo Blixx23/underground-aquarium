@@ -38,6 +38,7 @@ When you mark an ad sold, you can pick the buyer from the members who messaged y
 - They get a notification asking if they got it, and answer at the top of your conversation: **Yes, I got it**, **I haven't received it** or **This wasn't me**.
 - You get a notification when they answer, and [My listings](/my/listings) shows where it stands.
 - If they don't answer, they get one reminder after five days.
+- Once they confirm, you can both leave a review. See [Reviews after a deal](/help/deal-reviews).
 - Picked the wrong person? Open the conversation and tap **Wrong person** before they answer.
 - Skipped it, or they said it wasn't them? Tap **Add the buyer** on the sold ad in My listings.
 

@@ -8,6 +8,8 @@ import { formatPrice, timeAgo } from "@/lib/marketplace/listings";
 import MarkSoldButton from "@/components/marketplace/MarkSoldButton";
 import DealCard from "@/components/marketplace/DealCard";
 import { DEAL_COLUMNS, LIVE_STATUSES, type Deal } from "@/lib/deals/shared";
+import { memberRatings, reviewState } from "@/lib/deals/reviews";
+import { RatingBadge } from "@/components/reviews/Stars";
 import MessageComposer from "@/components/messages/MessageComposer";
 import MarkThreadRead from "@/components/messages/MarkThreadRead";
 import Avatar from "@/components/profile/Avatar";
@@ -110,6 +112,7 @@ export default async function ThreadPage({
         .maybeSingle(),
     ]);
   const deal = dealData as unknown as Deal | null;
+  const [review, ratings] = await Promise.all([deal ? reviewState(deal, user.id) : null, memberRatings([otherId])]);
 
   const messages = (messageData ?? []) as unknown as {
     id: string;
@@ -205,6 +208,7 @@ export default async function ThreadPage({
           <div className="min-w-0 flex-1">
             <p className="text-xs text-ocean-500 mb-0.5">
               With <span className="text-ocean-300">{otherName}</span>
+              <RatingBadge rating={ratings.get(otherId)} username={other?.username} className="ml-2 align-middle" />
             </p>
             {listing ? (
               <Link
@@ -237,6 +241,7 @@ export default async function ThreadPage({
             isWanted={deal.is_wanted}
             isOwner={deal.owner_id === user.id}
             otherName={otherName}
+            review={review}
           />
         )}
 

@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { ShieldAlert, Search } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { adminMemberReviews } from "@/lib/deals/adminReviews";
+import MemberReviewsAdmin from "./MemberReviewsAdmin";
 import AdminReviewsList, { type AdminReview, type RemovedReview } from "./AdminReviewsList";
 
 export const metadata: Metadata = { title: "Admin · Reviews" };
@@ -59,10 +61,14 @@ export default async function AdminReviewsPage({
   const { q: rawQ, review: focusId } = await searchParams;
   const q = (rawQ ?? "").trim().slice(0, 80);
 
+  const memberReviews = await adminMemberReviews();
+
   // Open reports. If the table isn't there yet, say so instead of looking empty.
   const { data: reportRows, error: reportErr } = await supabaseAdmin
     .from("review_reports")
     .select("id, review_id, reporter_id, reason, details, created_at")
+    // Member reviews share this table; their reports are handled in their own section below.
+    .eq("source", "shop")
     .eq("status", "open")
     .order("created_at", { ascending: true })
     .limit(500);
@@ -234,7 +240,7 @@ export default async function AdminReviewsPage({
         </p>
         {setupNeeded && (
           <div className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-sm text-amber-100">
-            Reports and removals need a small database update first. Run 0104_review_moderation.sql in the Supabase SQL
+            Reports and removals need a small database update first. Run 0104_review_moderation.sql and 0122_deal_reviews.sql in the Supabase SQL
             Editor, then reload this page.
           </div>
         )}
@@ -253,6 +259,7 @@ export default async function AdminReviewsPage({
           </button>
         </form>
         <AdminReviewsList needsLook={needsLook} recent={recentItems} removed={removed} searched={q} />
+        {memberReviews && <MemberReviewsAdmin items={memberReviews} />}
       </div>
     </main>
   );
