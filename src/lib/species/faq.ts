@@ -29,6 +29,10 @@ export type SpeciesFacts = {
 export type Faq = { q: string; a: string };
 
 const low = (v: string | null | undefined) => (v ?? "").trim().toLowerCase();
+/** "a Guppy", "an Axolotl", "an X-Ray Tetra". */
+const an = (name: string) => `${/^([aeio]|x-ray)/i.test(name) ? "an" : "a"} ${name}`;
+const An = (name: string) => an(name).replace(/^a/, "A");
+const inches = (v: unknown) => `${v} ${Number(v) === 1 ? "inch" : "inches"}`;
 const has = (v: unknown) => v !== null && v !== undefined && String(v).trim() !== "";
 
 export function speciesFaq(
@@ -39,26 +43,26 @@ export function speciesFaq(
   const out: Faq[] = [];
 
   if (has(s.min_tank_gal)) {
-    let a = `A ${n} needs a tank of at least ${s.min_tank_gal} gallons.`;
-    if (has(s.max_size_in)) a += ` It grows to about ${s.max_size_in} inches.`;
+    let a = `${An(n)} needs a tank of at least ${s.min_tank_gal} gallons.`;
+    if (has(s.max_size_in)) a += ` It grows to about ${inches(s.max_size_in)}.`;
     if (has(s.min_group_size) && Number(s.min_group_size) > 1) {
       a += ` Keep them in a group of ${s.min_group_size} or more, and size the tank for the whole group.`;
     }
-    out.push({ q: `What size tank does a ${n} need?`, a });
+    out.push({ q: `What size tank does ${an(n)} need?`, a });
   }
   // "How big do ___ get" / "___ max size" is searched on its own, so it gets its own answer.
   if (has(s.max_size_in)) {
-    out.push({ q: `How big does a ${n} get?`, a: `A ${n} grows to about ${s.max_size_in} inches as an adult.` });
+    out.push({ q: `How big does ${an(n)} get?`, a: `${An(n)} grows to about ${inches(s.max_size_in)} as an adult.` });
   }
 
   if (has(s.temp_min_f) && has(s.temp_max_f)) {
-    let a = `Keep a ${n} at ${tempF(Number(s.temp_min_f), Number(s.temp_max_f))}`;
+    let a = `Keep ${an(n)} at ${tempF(Number(s.temp_min_f), Number(s.temp_max_f))}`;
     if (has(s.ph_min) && has(s.ph_max)) a += `, pH ${s.ph_min}-${s.ph_max}`;
     if (has(s.gh_min) && has(s.gh_max)) a += `, and ${s.gh_min}-${s.gh_max} dGH hardness`;
     a += ".";
     if (has(s.water_type)) a += ` It's a ${low(s.water_type)} species.`;
     a += " Stable water matters more than hitting an exact number.";
-    out.push({ q: `What water temperature and pH does a ${n} need?`, a });
+    out.push({ q: `What water temperature and pH does ${an(n)} need?`, a });
   }
 
   if (has(s.temperament)) {
@@ -79,8 +83,8 @@ export function speciesFaq(
     const names = mates.names.slice(0, 6);
     const listed = `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
     out.push({
-      q: `What fish can live with a ${n}?`,
-      a: `In a ${mates.gallons} gallon tank, good tankmates for a ${n} include ${listed}. They share its water needs and won't eat or bully it, or be bullied by it. Every fish is an individual, so watch the first few weeks.`,
+      q: `What fish can live with ${an(n)}?`,
+      a: `In a ${mates.gallons} gallon tank, good tankmates for ${an(n)} include ${listed}. They share its water needs and won't eat or bully it, or be bullied by it. Every fish is an individual, so watch the first few weeks.`,
     });
   }
 
@@ -93,8 +97,8 @@ export function speciesFaq(
 
   if (has(s.lifespan)) {
     out.push({
-      q: `How long does a ${n} live?`,
-      a: `With good care a ${n} lives ${low(s.lifespan)}.`,
+      q: `How long does ${an(n)} live?`,
+      a: `With good care ${an(n)} lives ${low(s.lifespan)}.`,
     });
   }
 
@@ -141,7 +145,7 @@ export function speciesFaq(
 export function atAGlance(s: SpeciesFacts): string | null {
   const n = s.common_name;
   const parts: string[] = [];
-  if (has(s.max_size_in)) parts.push(`grows to about ${s.max_size_in} inches`);
+  if (has(s.max_size_in)) parts.push(`grows to about ${inches(s.max_size_in)}`);
   if (has(s.min_tank_gal)) parts.push(`needs at least a ${s.min_tank_gal} gallon tank`);
   if (has(s.temp_min_f) && has(s.temp_max_f)) parts.push(`does best at ${tempF(Number(s.temp_min_f), Number(s.temp_max_f))}`);
   if (has(s.lifespan)) parts.push(`lives ${low(s.lifespan)}`);

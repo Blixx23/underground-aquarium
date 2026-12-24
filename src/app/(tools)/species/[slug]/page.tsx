@@ -4,6 +4,7 @@ import ForSaleNearYou from "@/components/marketplace/ForSaleNearYou";
 import JoinPrompt from "@/components/join/JoinPrompt";
 import { notFound, permanentRedirect } from "next/navigation";
 import { matchSpeciesSlug } from "@/lib/species/match";
+import { Fragment } from "react";
 import Link from "next/link";
 import { ArrowLeft, ChevronRight, Waves, Heart, Fish, Bell } from "lucide-react";
 import { supabasePublic } from "@/lib/supabase/public";
@@ -13,6 +14,7 @@ import SpeciesPhotos, { type SpeciesPhoto } from "@/components/species/SpeciesPh
 import SubmitSpeciesPhoto from "@/components/species/SubmitSpeciesPhoto";
 import SpeciesVideos, { type SpeciesVideo } from "@/components/species/SpeciesVideos";
 import SubmitSpeciesVideo from "@/components/species/SubmitSpeciesVideo";
+import { SEARCH_NAMES } from "@/lib/species/searchNames";
 import { atAGlance, speciesFaq } from "@/lib/species/faq";
 import { ldJson } from "@/lib/jsonLd";
 import { tankmatesFor } from "@/lib/tankBuilder/species";
@@ -68,7 +70,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     : s.common_name;
 
   // Care numbers first, then the summary: answers the search right in the result.
-  const description = speciesDescription(s, fillTokens(s.summary, s as unknown as TokenRow) ?? null);
+  const search = SEARCH_NAMES[slug];
+  const description = speciesDescription(search?.name ? { ...s, common_name: search.name } : s, fillTokens(s.summary, s as unknown as TokenRow) ?? null);
 
   const ogTitle = `${s.common_name} Care Guide & Profile`;
   const url = `/species/${slug}`;
@@ -86,7 +89,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
   return {
     // What people search: "cardinal tetra care", "cardinal tetra tank size".
-    title: pageTitle(`${s.common_name} Care Guide: Tank Size, Temperature & Diet`),
+    title: pageTitle(search?.title ?? `${s.common_name} Care Guide: Tank Size, Temperature & Diet`),
     description,
     alternates: { canonical: url },
     openGraph: {
@@ -562,8 +565,31 @@ export default async function SpeciesDetailPage({ params }: Params) {
           </div>
         )}
 
+        {/* Blank lines split paragraphs, and a line starting "## " is a heading. */}
         {s.body && (
-          <p className="text-ocean-300 leading-relaxed mb-10">{gl.link(s.body)}</p>
+          <div className="mb-10 space-y-4">
+            {(s.body as string).split(/\n\n+/).map((para, i) =>
+              para.startsWith("## ") ? (
+                <h2 key={i} className="pt-3 font-display text-2xl text-white">
+                  {para.slice(3)}
+                </h2>
+              ) : (
+                <p key={i} className="leading-relaxed text-ocean-300">
+                  {/* [Red Tail Shark](/species/red-tail-shark) becomes a link; site pages only. */}
+                  {para.split(/(\[[^\]]+\]\(\/[^)\s]+\))/).map((part, j) => {
+                    const m = part.match(/^\[([^\]]+)\]\((\/[^)\s]+)\)$/);
+                    return m ? (
+                      <Link key={j} href={m[2]} className="text-emerald-300 hover:text-emerald-200">
+                        {m[1]}
+                      </Link>
+                    ) : (
+                      <Fragment key={j}>{gl.link(part)}</Fragment>
+                    );
+                  })}
+                </p>
+              )
+            )}
+          </div>
         )}
 
         <CrossbreedingNote name={s.common_name as string} crosses={cross.crosses} bredFrom={cross.bredFrom} names={crossNameMap} />
