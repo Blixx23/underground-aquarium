@@ -39,6 +39,18 @@ function fmtDateTime(iso: string, tz: string | null) {
   }
 }
 
+/** Whether two moments fall on the same calendar day where the event is (a weekend show doesn't). */
+function sameDay(a: string, b: string, tz: string | null) {
+  const day = (iso: string) => {
+    try {
+      return new Date(iso).toLocaleDateString("en-US", { timeZone: tz || undefined });
+    } catch {
+      return new Date(iso).toLocaleDateString("en-US");
+    }
+  };
+  return day(a) === day(b);
+}
+
 function fmtTime(iso: string, tz: string | null) {
   try {
     return new Date(iso).toLocaleString("en-US", {
@@ -316,10 +328,9 @@ export default async function EventDetailPage({ params }: Params) {
             <p className="text-ocean-200 text-sm">
               {fmtDateTime(ev.starts_at as string, ev.timezone as string | null)}
               {ev.ends_at
-                ? ` – ${fmtTime(
-                    ev.ends_at as string,
-                    ev.timezone as string | null
-                  )}`
+                ? sameDay(ev.starts_at as string, ev.ends_at as string, ev.timezone as string | null)
+                  ? ` – ${fmtTime(ev.ends_at as string, ev.timezone as string | null)}`
+                  : ` to ${fmtDateTime(ev.ends_at as string, ev.timezone as string | null)}`
                 : ""}
               {ev.timezone && !ev.is_online ? (
                 <span className="text-ocean-500"> · {tzLabel(ev.timezone as string)} time</span>
