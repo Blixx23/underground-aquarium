@@ -34,7 +34,16 @@ type Row = {
   title: string;
   body: string | null;
   link: string | null;
+  data?: PushData;
 };
+
+type PushData = { push?: boolean; test?: boolean } | null;
+
+/** Site news stays off phones unless Chris ticked "Also send to phones" for that one. */
+function worthABuzz(type: string | null, data: PushData | undefined): boolean {
+  if (type === "site") return data?.push === true;
+  return !NOT_WORTH_A_BUZZ.has(type ?? "");
+}
 
 const RECENT_MINUTES = 15;
 
@@ -77,7 +86,7 @@ export async function badgeCount(userId: string): Promise<number> {
 }
 
 async function pushRow(row: Row): Promise<number> {
-  if (NOT_WORTH_A_BUZZ.has(row.type ?? "")) return 0;
+  if (!worthABuzz(row.type, row.data)) return 0;
 
   // "*" so this keeps working whichever optional columns exist.
   const { data: devices } = await supabaseAdmin
@@ -185,10 +194,10 @@ export async function pushNotificationById(id: string): Promise<number> {
 
   const { data: peek } = await supabaseAdmin
     .from("notifications")
-    .select("id, user_id, type, created_at, push_after, pushed_at")
+    .select("id, user_id, type, data, created_at, push_after, pushed_at")
     .eq("id", id)
     .maybeSingle();
-  const n = peek as { user_id: string; type: string | null; created_at: string; push_after: string | null; pushed_at: string | null } | null;
+  const n = peek as { user_id: string; type: string | null; data: PushData; created_at: string; push_after: string | null; pushed_at: string | null } | null;
   if (!n || n.pushed_at) return 0;
 
   const held = n.push_after !== null;
@@ -197,7 +206,8 @@ export async function pushNotificationById(id: string): Promise<number> {
     if (new Date(n.push_after!) > now || now.getTime() - new Date(n.push_after!).getTime() > 3 * 3600_000) return 0;
   } else {
     if (n.created_at < since) return 0;
-    if (!ALWAYS_NOW.has(n.type ?? "") && !NOT_WORTH_A_BUZZ.has(n.type ?? "")) {
+    // An admin's test to themselves shouldn't wait for morning.
+    if (!ALWAYS_NOW.has(n.type ?? "") && !n.data?.test && worthABuzz(n.type, n.data)) {
       const until = quietUntil(await userTimeZone(n.user_id), now);
       if (until) {
         await supabaseAdmin.from("notifications").update({ push_after: until.toISOString() }).eq("id", id).is("pushed_at", null);
@@ -211,7 +221,7 @@ export async function pushNotificationById(id: string): Promise<number> {
     .update({ pushed_at: now.toISOString() })
     .eq("id", id)
     .is("pushed_at", null)
-    .select("id, user_id, type, title, body, link")
+    .select("id, user_id, type, title, body, link, data")
     .maybeSingle();
   if (!data) return 0;
   return pushRow(data as Row);

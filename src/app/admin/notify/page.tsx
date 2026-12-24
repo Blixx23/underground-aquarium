@@ -16,7 +16,7 @@ type Sent = {
   body: string | null;
   link: string | null;
   created_at: string;
-  data: { sent_to?: number; test?: boolean; email?: boolean } | null;
+  data: { sent_to?: number; test?: boolean; email?: boolean; push?: boolean } | null;
 };
 
 function when(iso: string): string {
@@ -60,7 +60,7 @@ export default async function AdminNotifyPage() {
         </div>
         <p className="mb-8 text-ocean-400">
           Send one notification to every member&apos;s bell. Members who get Site news by email are emailed it too, unless
-          you pick bell only. Members who switched Site news off, and suspended accounts, are skipped.
+          you untick it. Phones only buzz if you tick that box. Members who switched Site news off, and suspended accounts, are skipped.
         </p>
 
         <NotifyForm reach={reach} />
@@ -86,6 +86,7 @@ export default async function AdminNotifyPage() {
                 <p className="mt-1 text-xs text-ocean-500">
                   {when(h.created_at)}
                   {h.data?.email === false ? " · bell only" : " · bell and email"}
+                  {h.data?.push ? " · phones" : ""}
                   {h.link ? (
                     <>
                       {" · "}

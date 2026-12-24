@@ -13,10 +13,11 @@ const CHUNK = 500;
 /**
  * Sends one "Site news" notification to every member (or just to the admin,
  * for a test). Members who get Site news by email are emailed it by the
- * usual notification email job, unless "bell only" is picked.
+ * usual notification email job, unless that's unticked. Phones only buzz when
+ * `push` is on (src/lib/push/send.ts checks it).
  */
 export async function POST(req: Request) {
-  let body: { title?: string; body?: string; link?: string; sendId?: string; test?: boolean; email?: boolean };
+  let body: { title?: string; body?: string; link?: string; sendId?: string; test?: boolean; email?: boolean; push?: boolean };
   try {
     body = await req.json();
   } catch {
@@ -29,6 +30,7 @@ export async function POST(req: Request) {
   const sendId = (body.sendId ?? "").trim();
   const test = body.test === true;
   const email = body.email !== false;
+  const push = body.push === true;
 
   if (!title) return NextResponse.json({ error: "Add a title." }, { status: 400 });
   if (title.length > TITLE_MAX) return NextResponse.json({ error: `Keep the title under ${TITLE_MAX} characters.` }, { status: 400 });
@@ -68,7 +70,7 @@ export async function POST(req: Request) {
   if (!recipients.includes(user.id)) recipients.push(user.id);
 
   const now = new Date().toISOString();
-  const data = { broadcast: !test, test, send_id: sendId, sent_to: recipients.length, sent_by: user.id, email };
+  const data = { broadcast: !test, test, send_id: sendId, sent_to: recipients.length, sent_by: user.id, email, push };
   const rows = recipients.map((uid) => ({
     user_id: uid,
     type: "site",

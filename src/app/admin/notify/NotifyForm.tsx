@@ -34,6 +34,8 @@ export default function NotifyForm({ reach }: { reach: number }) {
   const [place, setPlace] = useState("/stores?near=1");
   const [custom, setCustom] = useState("");
   const [email, setEmail] = useState(true);
+  // Off every time on purpose: a phone buzz for site news should be a choice, not a habit.
+  const [push, setPush] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState<"test" | "all" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -57,15 +59,16 @@ export default function NotifyForm({ reach }: { reach: number }) {
       const res = await fetch("/api/admin/notify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: title.trim(), body: body.trim(), link, email, test, sendId: test ? newId() : sendId }),
+        body: JSON.stringify({ title: title.trim(), body: body.trim(), link, email, push, test, sendId: test ? newId() : sendId }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Couldn't send that.");
       if (test) {
-        setResult("Test sent to you. Check your bell.");
+        setResult(push ? "Test sent to you. Check your phone and your bell." : "Test sent to you. Check your bell.");
       } else {
         setResult(`Sent to ${Number(data.sent).toLocaleString()} members.`);
         setSendId(newId());
+        setPush(false);
         setConfirming(false);
       }
       router.refresh();
@@ -147,10 +150,26 @@ export default function NotifyForm({ reach }: { reach: number }) {
         />
       )}
 
-      <label className="mb-5 mt-3 flex items-center gap-2 text-sm text-ocean-200">
+      <label className="mb-2 mt-3 flex items-center gap-2 text-sm text-ocean-200">
         <input type="checkbox" checked={email} onChange={(e) => setEmail(e.target.checked)} className="h-4 w-4" />
         Also email members who get Site news by email
       </label>
+      <label className="flex items-center gap-2 text-sm text-ocean-200">
+        <input
+          type="checkbox"
+          checked={push}
+          onChange={(e) => {
+            setPush(e.target.checked);
+            setConfirming(false);
+          }}
+          className="h-4 w-4"
+        />
+        Also send to phones
+      </label>
+      <p className="mb-5 mt-1 pl-6 text-xs text-ocean-500">
+        Buzzes members who have the app with notifications on. Between 9 pm and 8 am their time, it waits until morning.
+        Save it for the ones that matter, about once or twice a month.
+      </p>
 
       <p className="mb-2 text-xs text-ocean-400">How it looks in the bell</p>
       <div className="mb-5 flex gap-3 rounded-xl border border-ocean-800/60 bg-ocean-950/60 p-3">
@@ -208,7 +227,7 @@ export default function NotifyForm({ reach }: { reach: number }) {
       </div>
       {confirming && (
         <p className="mt-3 text-xs text-amber-200">
-          This goes to every member at once and can&apos;t be taken back. Check the wording above first.
+          {`This goes to every member at once${push ? ", phones included," : ""} and can't be taken back. Check the wording above first.`}
         </p>
       )}
     </div>
