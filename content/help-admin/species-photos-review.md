@@ -67,18 +67,11 @@ The cover is the main photo on the species page and on its card in the [Fish Spe
 
 ## How do I reject a photo?
 1. Press **Reject**. A row of ready-made reasons appears with a text box.
-2. Tap a reason to fill the box, or write your own (up to 300 characters). The ready-made reasons are:
-   - "It isn't sharp enough."
-   - "It's too dark or washed out."
-   - "The fish is too small in the frame."
-   - "The fish isn't the main subject of the photo."
-   - "It doesn't look like this species."
-   - "It needs to be your own photo of your own fish."
-   - "It has a watermark, text or a filter on it."
-   - "We already have a better shot of this angle."
+2. If the AI had a suggestion, the box is already filled in. Otherwise tap a ready-made reason (Not sharp, Too dark or washed out, Too small in the frame, Not the main subject, Wrong species, Not their own photo, Watermark, text or filter, Already have this angle). Each says what was wrong and what a new photo should fix. You can edit it (up to 300 characters).
+   The message under the box shows exactly what the member will see: a thank you, the reason, and an invitation to send a new one.
 3. Press **Reject with this reason**. Press **Cancel** to go back without rejecting.
 
-The member is notified with your reason. The file is deleted from storage (if that cleanup fails the photo is still rejected and the leftover file isn't shown anywhere). Unless you untick **Thank them with 10 bubbles** (do that for spam), they also get 10 thank-you bubbles, added to the same notice with a thank-you line. If the box is empty you see "Pick or write a reason. The member sees it."
+The member gets that message as a notification, and tapping it opens the species page where they can send another. The file is deleted from storage (if that cleanup fails the photo is still rejected and the leftover file isn't shown anywhere). Unless you untick **Thank them with 10 bubbles** (do that for spam), they also get 10 thank-you bubbles, added to the same notice with a thank-you line. If the box is empty you see "Pick or write a reason. The member sees it."
 
 ## What does the member get when a photo is used?
 - A notification naming the fish, linking to its page and mentioning the bubbles.

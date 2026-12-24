@@ -48,7 +48,14 @@ export async function thankForSubmission({
 
     if (recent?.id) {
       const body = (recent.body as string | null) ?? "";
-      if (!body.includes("Thanks for sending it in")) {
+      if (body.startsWith("Thank you for sending in")) {
+        // Photo notices already open with the thanks (0127), so only the bubbles are left to mention.
+        if (amount > 0 && !body.includes("bubbles for helping"))
+          await supabaseAdmin
+            .from("notifications")
+            .update({ body: `${body} Here's +${amount} bubbles for helping build the library.` })
+            .eq("id", recent.id);
+      } else if (!body.includes("Thanks for sending it in")) {
         // Some turn-down notices leave the reason out; make sure it's there.
         const withReason = body.includes(reason) ? body : `${body}${body ? " " : ""}Why: ${reason}`;
         await supabaseAdmin.from("notifications").update({ body: `${withReason} ${thanks}` }).eq("id", recent.id);

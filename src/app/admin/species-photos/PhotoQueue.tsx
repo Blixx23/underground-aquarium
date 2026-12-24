@@ -30,15 +30,41 @@ const MAX = 5;
 // Matches the species_submission_thanks bubble rule (step69 SQL).
 const THANKS_BUBBLES = 10;
 
-const REASONS = [
-  "It isn't sharp enough.",
-  "It's too dark or washed out.",
-  "The fish is too small in the frame.",
-  "The fish isn't the main subject of the photo.",
-  "It doesn't look like this species.",
-  "It needs to be your own photo of your own fish.",
-  "It has a watermark, text or a filter on it.",
-  "We already have a better shot of this angle.",
+// Each says what was wrong and what a new photo should fix. The notice around it
+// already thanks them and tells them where to send another.
+const REASONS: { label: string; text: string }[] = [
+  {
+    label: "Not sharp",
+    text: "It isn't sharp enough. Please send one where the animal is in clear focus. Holding the phone steady and wiping the glass first helps a lot.",
+  },
+  {
+    label: "Too dark or washed out",
+    text: "The lighting makes it hard to see the colors. Please send one with the tank light on and the room lights off, without the flash.",
+  },
+  {
+    label: "Too small in the frame",
+    text: "The animal is too small in the frame. Please send one taken closer up, so it fills a good part of the photo and stays sharp.",
+  },
+  {
+    label: "Not the main subject",
+    text: "This species isn't the main subject of the photo. Please send a close, sharp one where it's the first thing you see, without other animals in front.",
+  },
+  {
+    label: "Wrong species",
+    text: "It doesn't look like this species. Please check which page fits your fish and send it there, or send one of this species here.",
+  },
+  {
+    label: "Not their own photo",
+    text: "We can only use photos you took of your own fish. Please send one from your own tank.",
+  },
+  {
+    label: "Watermark, text or filter",
+    text: "It has a watermark, text or a filter on it. Please send the original photo straight from your camera.",
+  },
+  {
+    label: "Already have this angle",
+    text: "We already have a similar shot of this angle. Please send one that shows something new, such as the other side, a female or a young one.",
+  },
 ];
 
 type Decision = {
@@ -345,28 +371,32 @@ function Item({
         {rejecting && (
           <div className="mb-3">
             <div className="mb-2 flex flex-wrap gap-1.5">
-              {(review?.member_reason ? [review.member_reason, ...REASONS] : REASONS).map((r) => (
+              {(review?.member_reason ? [{ label: "AI's suggestion", text: review.member_reason }, ...REASONS] : REASONS).map((r) => (
                 <button
-                  key={r}
+                  key={r.label}
                   type="button"
-                  onClick={() => setNote(r)}
+                  onClick={() => setNote(r.text)}
                   className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${
-                    note === r
+                    note === r.text
                       ? "border-coral-400/60 bg-coral-500/15 text-coral-200"
                       : "border-white/10 text-ocean-300 hover:text-white"
                   }`}
                 >
-                  {r}
+                  {r.label}
                 </button>
               ))}
             </div>
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value.slice(0, 300))}
-              rows={2}
-              placeholder="Reason the member will see"
+              rows={3}
+              placeholder="What was wrong, and what a new photo should fix"
               className="w-full rounded-lg border border-ocean-800/60 bg-ocean-900/60 px-3 py-2 text-sm text-white placeholder-ocean-600 focus:border-ocean-500 focus:outline-none"
             />
+            <p className="mt-2 rounded-lg border border-ocean-800/60 bg-ocean-950/40 p-2.5 text-xs text-ocean-300">
+              <span className="font-semibold text-white">They&apos;ll see: </span>
+              {`Thank you for sending in your ${row.species_name} photo! We couldn't use this one. ${note.trim() || "…"} Tap here to send a new one.${thanks ? ` Here's +${THANKS_BUBBLES} bubbles for helping build the library.` : ""}`}
+            </p>
             <label className="mt-2 flex items-center gap-2 text-xs text-ocean-300">
               <input
                 type="checkbox"
@@ -403,7 +433,7 @@ function Item({
                 disabled={busy}
                 onClick={() => {
                   setError(null);
-                  if (!note && warned && review?.member_reason) setNote(review.member_reason);
+                  if (!note && review?.member_reason) setNote(review.member_reason);
                   setRejecting(true);
                 }}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-4 py-2 text-sm text-ocean-300 hover:text-white disabled:opacity-50"
