@@ -139,9 +139,62 @@ textarea {
   transition: background 0.2s;
 }
 
-/* The CRM (/admin/crm) is a light page inside the dark admin, so the dark-theme
-   form tweaks above are undone there. */
-.crm select option { background-color: #fff; color: #0f172a; }
-.crm select, .crm input, .crm textarea { box-shadow: none; }
-.crm ::placeholder { color: #64748b !important; }
-.crm :is(h1, h2) { font-family: var(--font-body); }
+/* ===================================================================
+   THE ADMIN IS LIGHT. The rest of the site stays dark.
+   Tailwind's ocean, white and pale text colors read these variables (see
+   tailwind.config.ts), so the same classes turn light inside .adm.
+   =================================================================== */
+.adm {
+  color-scheme: light;
+  --font-display: var(--font-body);
+  --font-serif: var(--font-body);
+  /* Surfaces and lines */
+  --adm-ocean-950: 255 255 255;
+  --adm-ocean-900: 255 255 255;
+  --adm-ocean-800: 203 213 225;
+  --adm-ocean-700: 203 213 225;
+  --adm-ocean-600: 3 105 161;
+  --adm-ocean-500: 2 132 199;
+  --adm-ocean-400: 2 132 199;
+  --adm-line: 15 23 42;
+  /* Text */
+  --adm-white: 15 23 42;
+  --adm-ink-50: 15 23 42;
+  --adm-ink-100: 30 41 59;
+  --adm-ink-200: 51 65 85;
+  --adm-ink-300: 51 65 85;
+  --adm-ink-400: 71 85 105;
+  --adm-ink-500: 71 85 105;
+  --adm-ink-600: 100 116 139;
+  --adm-amber-text: 146 64 14;
+  --adm-emerald-text: 6 95 70;
+  --adm-sky-text: 7 89 133;
+  --adm-red-text: 153 27 27;
+  --adm-rose-text: 159 18 57;
+  --adm-violet-text: 91 33 182;
+  --adm-orange-text: 154 52 18;
+  --adm-coral-text: 154 52 18;
+}
+/* Solid buttons, and captions over photos, keep white text. */
+.adm :is(.bg-emerald-600, .bg-coral-500, .bg-sky-600, .bg-sky-700, .bg-ocean-600, .bg-ocean-500, .bg-red-600, [class*="bg-black/"]) {
+  --adm-white: 255 255 255;
+}
+.adm .bg-coral-500 { background-color: #c2410c; }
+.adm .bg-coral-500:hover { background-color: #9a3412; }
+/* Soft fills are white at a few percent on the dark theme. */
+.adm :is([class*="bg-white/5"], [class*="bg-white/10"], [class*="bg-white/["]) { background-color: rgb(15 23 42 / 0.04); }
+.adm [class*="hover:bg-white/"]:hover { background-color: rgb(15 23 42 / 0.05); }
+/* Undo the dark-theme form tweaks above. */
+.adm select option, .adm select optgroup { background-color: #fff; color: #0f172a; }
+.adm :is(select, input, textarea) { box-shadow: none; }
+.adm ::placeholder { color: #64748b !important; }
+/* One heading size, whatever each page used on the dark theme. */
+.adm main h1 { font-size: 1.5rem; line-height: 2rem; font-weight: 600; }
+.adm main :is(h2, h3) { font-weight: 600; }
+.adm-shell ::-webkit-scrollbar-track { background: transparent; }
+/* A few exact shades that would be faint on white. */
+.adm .bg-emerald-600 { background-color: #047857; }
+.adm .bg-emerald-600:hover, .adm .hover\:bg-emerald-500:hover { background-color: #065f46; }
+.adm .bg-emerald-500.hover\:bg-emerald-400:hover { background-color: #34d399; }
+.adm [class*="bg-emerald-600/"] { background-color: rgb(4 120 87 / 0.12); }
+.adm [class*="text-amber-300/"] { color: rgb(146 64 14); }

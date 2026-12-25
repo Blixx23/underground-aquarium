@@ -102,13 +102,13 @@ export type QueueSample = {
 // Columns that usually hold something readable, best first. Email is left out on purpose.
 const TITLE_COLUMNS = [
   "name", "title", "common_name", "term", "display_name", "label", "subject", "store_name",
-  "reason", "message", "body", "caption", "notes", "description",
+  "club_name", "target_label", "reason", "message", "body", "caption", "notes", "description", "species_slug",
 ];
 
 /**
  * The oldest few items in a queue, with a readable line each, so the Inbox can
  * show what's actually waiting without opening every screen. Best effort: a
- * table it can't read just shows no preview.
+ * table it can't read, or a row with nothing readable on it, just shows no preview.
  */
 export const queueSamples = cache(async (label: string, limit = 3): Promise<QueueSample[]> => {
   const found = ADMIN_SECTIONS.flatMap((s) => s.queues ?? []).find((q) => q.label === label);
@@ -121,20 +121,29 @@ export const queueSamples = cache(async (label: string, limit = 3): Promise<Queu
       .order(col, { ascending: true, nullsFirst: false })
       .limit(limit);
     if (error || !data) return [];
+    // A claim or fix belongs to a shop, so the shop's name says more than anything on the row.
+    const shopIds = [...new Set((data as Record<string, unknown>[]).map((r) => r.store_id).filter((v): v is string => typeof v === "string"))];
+    const { data: shops } = shopIds.length
+      ? await supabaseAdmin.from("fish_stores").select("id, name").in("id", shopIds)
+      : { data: [] };
+    const shopName = new Map((shops ?? []).map((s) => [s.id as string, s.name as string]));
     return (data as Record<string, unknown>[]).map((row) => {
       const key = TITLE_COLUMNS.find((k) => typeof row[k] === "string" && (row[k] as string).trim());
-      const raw = key ? String(row[key]).replace(/\s+/g, " ").trim() : "";
+      const own = key ? String(row[key]).replace(/\s+/g, " ").trim() : "";
+      const shop = shopName.get(String(row.store_id ?? ""));
+      const plain = key === "species_slug" ? own.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase()) : own;
+      const raw = shop ? (plain ? `${shop}: ${plain}` : shop) : plain;
       const str = (k: string) => (typeof row[k] === "string" ? (row[k] as string) : null);
       return {
         id: str("id"),
-        title: raw ? (raw.length > 90 ? raw.slice(0, 87) + "..." : raw) : "Untitled",
+        title: raw ? (raw.length > 90 ? raw.slice(0, 87) + "..." : raw) : "",
         at: (row[col] as string | null | undefined) ?? null,
         extra:
           found.table === "glossary_suggestions"
             ? { term: str("term"), definition: str("definition"), category: str("category") }
             : undefined,
       };
-    });
+    }).filter((x) => x.title);
   } catch {
     return [];
   }

@@ -1,8 +1,4 @@
-import {
-  Trophy, Inbox, Mail, Store, Flag, Fish,
-  GraduationCap, Users, Contact, BarChart3, LifeBuoy,
-  CalendarDays, Bot, Award, Bell,
-} from "lucide-react";
+import { Home, Mail, Store, Fish, Users, UsersRound, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { SOCIETY_CLUB_PATH, SOCIETY_NAME } from "@/lib/config";
 
@@ -43,18 +39,6 @@ export type Queue = {
   href?: string;
 };
 
-export type GroupKey = "today" | "shops" | "community" | "content" | "email" | "society" | "help";
-
-export const GROUPS: { key: GroupKey; label: string }[] = [
-  { key: "today", label: "Today" },
-  { key: "shops", label: "Shops" },
-  { key: "community", label: "Community" },
-  { key: "content", label: "Content" },
-  { key: "email", label: "Email" },
-  { key: "society", label: "Society" },
-  { key: "help", label: "Help" },
-];
-
 export type AdminSection = {
   href: string;
   label: string;
@@ -62,7 +46,6 @@ export type AdminSection = {
   sub: string;
   /** One sentence for the dashboard and the AI team. */
   about: string;
-  group: GroupKey;
   Icon: LucideIcon;
   exact?: boolean;
   /** Other admin pages this menu item covers, shown as tabs on the page. */
@@ -72,159 +55,49 @@ export type AdminSection = {
   queues?: Queue[];
 };
 
+/**
+ * Seven menu items, organized around who or what you're working on. Shops and Clubs open on their
+ * contact list (the CRM). Everything else is a tab under the item it belongs to.
+ */
 export const ADMIN_SECTIONS: AdminSection[] = [
-  // Today. The Inbox is every queue in one list, oldest first.
   {
-    href: "/admin", label: "Inbox", sub: "Everything waiting on you", group: "today", Icon: Inbox, exact: true,
-    about: "Everything waiting on you, in one place, plus everything that expires (domains, the DMCA agent, subscriptions).",
-    tab: "Waiting",
-    also: [{ href: "/admin/renewals", label: "Renewals" }],
-    queues: [
-      {
-        label: "Renewals coming up",
-        table: "renewals",
-        onOrBeforeToday: "remind_on",
-        since: "remind_on",
-        href: "/admin/renewals",
-      },
-    ],
+    href: "/admin", label: "Home", sub: "What needs you today", Icon: Home, exact: true,
+    about: "Everything waiting on Chris, today's follow-ups, the main numbers and the AI team's latest brief.",
   },
   {
-    href: "/admin/ops", label: "AI team", sub: "Brief, findings, workers", group: "today", Icon: Bot,
-    about: "The morning brief and the AI team's findings to approve.",
-    queues: [{ label: "AI team findings", table: "ops_findings", whereIn: ["status", ["new", "open"]] }],
-  },
-  // Its Shops and Clubs tabs are drawn by the CRM itself (light theme), so they aren't in `also`.
-  {
-    href: "/admin/crm", label: "CRM", sub: "Shops and clubs", group: "today", Icon: Contact,
-    about: "Chris's contacts: every shop and club, where each one stands, notes, calls, follow-ups and one-to-one emails.",
-    queues: [
-      { label: "Shop follow-ups", table: "crm_records", where: [["kind", "shop"]], onOrBeforeToday: "follow_up_on", since: "follow_up_on", href: "/admin/crm?due=1" },
-      { label: "Club follow-ups", table: "crm_records", where: [["kind", "club"]], onOrBeforeToday: "follow_up_on", since: "follow_up_on", href: "/admin/crm/clubs?due=1" },
-    ],
-  },
-  {
-    href: "/admin/certificate-orders", label: "Certificate orders", sub: "Printed and framed", group: "today", Icon: Award,
-    about: "Printed and framed certificate orders to print, ship, mark shipped or refund.",
-    queues: [{ label: "Certificates to ship", table: "certificate_print_orders", where: [["status", "paid"]], since: "paid_at" }],
-  },
-  {
-    href: "/admin/site-stats", label: "Stats", sub: "Members and shops", group: "today", Icon: BarChart3,
-    about: "Sign-ups and members, and how every shop is doing.",
-    tab: "Members",
-    also: [{ href: "/admin/shop-stats", label: "Shops" }],
-  },
-
-  // Shops: one item, a tab per job.
-  {
-    href: "/admin/shops", label: "Shops", sub: "New, claims, fixes, wholesale", group: "shops", Icon: Store,
+    href: "/admin/crm", label: "Shops", sub: "Contacts and claims", Icon: Store,
     about:
-      "Every shop in the directory (open its dashboard, show or hide it), plus tabs for shops members suggested, owners claiming a listing, wrong hours or closed shops flagged by shoppers, and wholesale-only businesses kept off the directory.",
-    tab: "All shops",
+      "Every shop as a contact (step, notes, calls, follow-ups, one-to-one emails), plus tabs for every shop in the directory, shops members suggested, owners claiming a listing, wrong hours or closed shops, wholesale-only businesses, the quarter's Top Stores, highlights and how shops are doing.",
+    tab: "Contacts",
     also: [
       { href: "/admin/pending-shops", label: "New" },
       { href: "/admin/stores", label: "Claims" },
       { href: "/admin/store-fixes", label: "Fixes" },
+      { href: "/admin/shops", label: "Directory" },
+      { href: "/admin/shop-stats", label: "Stats" },
+      { href: "/admin/top-shops", label: "Top Stores" },
+      { href: "/admin/shop-highlights", label: "Highlights" },
       { href: "/admin/wholesale", label: "Wholesale" },
     ],
     queues: [
+      { label: "Shop follow-ups", table: "crm_records", where: [["kind", "shop"]], onOrBeforeToday: "follow_up_on", since: "follow_up_on", href: "/admin/crm?due=1" },
       { label: "Suggested shops", table: "fish_stores", where: [["status", "pending"]], href: "/admin/pending-shops" },
       { label: "Store claims", table: "store_claims", where: [["status", "pending"]], href: "/admin/stores" },
       { label: "Shop fixes", table: "store_edit_suggestions", where: [["status", "open"]], href: "/admin/store-fixes" },
     ],
   },
   {
-    href: "/admin/top-shops", label: "Rankings", sub: "Top Stores and highlights", group: "shops", Icon: Trophy,
-    about:
-      "This quarter's Top Stores standings and each finished quarter's winners with a reward checklist, plus shops ranked by how often they were seen.",
-    tab: "Top Stores",
-    also: [{ href: "/admin/shop-highlights", label: "Highlights" }],
-  },
-
-  // Community
-  {
-    href: "/admin/reports", label: "Reports", sub: "Flags and member feedback", group: "community", Icon: Flag,
-    about: "Posts, members, community tanks and reviews the community flagged, and what members have written in about.",
-    tab: "Posts and members",
+    href: "/admin/crm/clubs", label: "Clubs", sub: "Contacts, Society", Icon: Users,
+    about: `Every local club as a contact, clubs people claimed or added (check, undo, change owner), and the roster, dues, applications and awards for ${SOCIETY_NAME}.`,
+    tab: "Contacts",
     also: [
-      { href: "/admin/tank-reports", label: "Tanks" },
-      { href: "/admin/reviews", label: "Reviews" },
-      { href: "/admin/feedback", label: "Feedback" },
+      { href: "/admin/clubs", label: "Claims" },
+      { href: `${SOCIETY_CLUB_PATH}/admin`, label: "The Society" },
     ],
     queues: [
-      { label: "Flagged posts and members", table: "reports", where: [["status", "open"]] },
-      { label: "Flagged tanks", table: "tank_reports", where: [["status", "open"]], href: "/admin/tank-reports" },
-      { label: "Reported reviews", table: "review_reports", where: [["status", "open"]], href: "/admin/reviews" },
-      { label: "Member feedback", table: "feedback", whereIn: ["status", ["new", "in_progress"]], href: "/admin/feedback" },
-    ],
-  },
-  {
-    href: "/admin/events", label: "Events", sub: "Community events to approve", group: "community", Icon: CalendarDays,
-    about: "Community events waiting for approval before they go public.",
-    queues: [{ label: "Events to approve", table: "events", where: [["status", "pending"]] }],
-  },
-  {
-    href: "/admin/notify", label: "Members", sub: "Notify everyone, bubbles", group: "community", Icon: Bell,
-    about:
-      "Send one Site news notification to every member's bell (and by email to those who get Site news emails), and award or deduct member bubbles by hand.",
-    tab: "Notify",
-    also: [{ href: "/admin/bubbles", label: "Bubbles" }],
-  },
-
-  // Content
-  {
-    href: "/admin/species", label: "Submissions", sub: "Species, photos, videos, terms", group: "content", Icon: Fish,
-    about:
-      "What members sent in for the library: suggested species, photos for species pages, breeding clips and glossary terms.",
-    tab: "Species",
-    also: [
-      { href: "/admin/species-photos", label: "Photos" },
-      { href: "/admin/species-videos", label: "Videos" },
-      { href: "/admin/glossary", label: "Glossary" },
-    ],
-    queues: [
-      { label: "Suggested species", table: "species_suggestions", where: [["status", "pending"]] },
-      { label: "Species photos", table: "species_photos", where: [["status", "pending"]], href: "/admin/species-photos" },
-      { label: "Breeding videos", table: "species_videos", where: [["status", "pending"]], href: "/admin/species-videos" },
-      { label: "Glossary terms", table: "glossary_suggestions", where: [["status", "pending"]], href: "/admin/glossary" },
-    ],
-  },
-  {
-    href: "/admin/courses", label: "Courses & guides", sub: "Lessons and breeding guides", group: "content", Icon: GraduationCap,
-    about:
-      "Lessons, quizzes and drafts still to publish, and breeding guides the AI drafted and fact-checked, waiting for a yes before they go live.",
-    tab: "Courses",
-    also: [{ href: "/admin/breeding-guides", label: "Breeding guides" }],
-    queues: [
-      { label: "Unpublished courses", table: "courses", where: [["is_published", false]] },
-      {
-        label: "Breeding guide drafts", table: "breeding_guides", where: [["is_published", false]], since: "drafted_at",
-        href: "/admin/breeding-guides",
-      },
-    ],
-  },
-
-  {
-    href: "/admin/clubs", label: "Clubs", sub: "Claimed and added", group: "community", Icon: Users,
-    about: "Local clubs people claimed or added: check they're real, undo a wrong one, or change who runs a club.",
-    queues: [{ label: "Clubs to check", table: "club_claims", where: [["status", "open"]] }],
-  },
-
-  // Email
-  {
-    href: "/admin/email", label: "Email", sub: "Delivery and campaigns", group: "email", Icon: Mail,
-    about: "Queue, delivery and health for everything the site sends, and the email sequences and who is in them.",
-    tab: "Delivery",
-    also: [{ href: "/admin/campaigns", label: "Campaigns" }],
-    queues: [{ label: "Failed emails", table: "email_queue", where: [["status", "failed"]], whereNull: ["cleared_at"] }],
-  },
-
-  // Society
-  {
-    href: `${SOCIETY_CLUB_PATH}/admin`, label: "Society", sub: "Roster, dues, awards", group: "society", Icon: Users,
-    about: `Roster, dues, officers, applications and awards for ${SOCIETY_NAME}.`,
-    queues: [
-      { label: "Society applications", table: "club_members", where: [["status", "pending"]], society: true, since: "joined_at" },
+      { label: "Club follow-ups", table: "crm_records", where: [["kind", "club"]], onOrBeforeToday: "follow_up_on", since: "follow_up_on", href: "/admin/crm/clubs?due=1" },
+      { label: "Clubs to check", table: "club_claims", where: [["status", "open"]], href: "/admin/clubs" },
+      { label: "Society applications", table: "club_members", where: [["status", "pending"]], society: true, since: "joined_at", href: `${SOCIETY_CLUB_PATH}/admin` },
       {
         label: "Award submissions to review", table: "club_award_submissions", where: [["status", "pending"]], society: true,
         href: `${SOCIETY_CLUB_PATH}/awards/review`,
@@ -235,17 +108,85 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       },
     ],
   },
-
-  // Help
   {
-    href: "/admin/help", label: "Admin help", sub: "How every screen works", group: "help", Icon: LifeBuoy,
-    about: "How every admin screen works.",
+    href: "/admin/site-stats", label: "Members", sub: "Sign-ups, reports", Icon: UsersRound,
+    about:
+      "Who's joining, posts, members, tanks and reviews people flagged, what members wrote in about, one Site news notice to every member's bell, bubbles by hand, and printed certificate orders to ship.",
+    tab: "Sign-ups",
+    also: [
+      { href: "/admin/reports", label: "Reports" },
+      { href: "/admin/tank-reports", label: "Tank reports" },
+      { href: "/admin/reviews", label: "Reviews" },
+      { href: "/admin/feedback", label: "Feedback" },
+      { href: "/admin/notify", label: "Notify everyone" },
+      { href: "/admin/bubbles", label: "Bubbles" },
+      { href: "/admin/certificate-orders", label: "Certificate orders" },
+    ],
+    queues: [
+      { label: "Flagged posts and members", table: "reports", where: [["status", "open"]], href: "/admin/reports" },
+      { label: "Flagged tanks", table: "tank_reports", where: [["status", "open"]], href: "/admin/tank-reports" },
+      { label: "Reported reviews", table: "review_reports", where: [["status", "open"]], href: "/admin/reviews" },
+      { label: "Member feedback", table: "feedback", whereIn: ["status", ["new", "in_progress"]], href: "/admin/feedback" },
+      { label: "Certificates to ship", table: "certificate_print_orders", where: [["status", "paid"]], since: "paid_at", href: "/admin/certificate-orders" },
+    ],
+  },
+  {
+    href: "/admin/events", label: "Content", sub: "Events and species", Icon: Fish,
+    about:
+      "Community events to approve, what members sent in for the library (species, photos, breeding clips, glossary terms), lessons and quizzes, and breeding guides the AI drafted that wait for a yes.",
+    tab: "Events",
+    also: [
+      { href: "/admin/species", label: "Species" },
+      { href: "/admin/species-photos", label: "Photos" },
+      { href: "/admin/species-videos", label: "Videos" },
+      { href: "/admin/glossary", label: "Glossary" },
+      { href: "/admin/courses", label: "Courses" },
+      { href: "/admin/breeding-guides", label: "Breeding guides" },
+    ],
+    queues: [
+      { label: "Events to approve", table: "events", where: [["status", "pending"]] },
+      { label: "Suggested species", table: "species_suggestions", where: [["status", "pending"]], href: "/admin/species" },
+      { label: "Species photos", table: "species_photos", where: [["status", "pending"]], href: "/admin/species-photos" },
+      { label: "Breeding videos", table: "species_videos", where: [["status", "pending"]], href: "/admin/species-videos" },
+      { label: "Glossary terms", table: "glossary_suggestions", where: [["status", "pending"]], href: "/admin/glossary" },
+      { label: "Unpublished courses", table: "courses", where: [["is_published", false]], href: "/admin/courses" },
+      {
+        label: "Breeding guide drafts", table: "breeding_guides", where: [["is_published", false]], since: "drafted_at",
+        href: "/admin/breeding-guides",
+      },
+    ],
+  },
+  {
+    href: "/admin/email", label: "Email", sub: "Campaigns, delivery", Icon: Mail,
+    about: "Queue, delivery and health for everything the site sends, and the email sequences and who is in them.",
+    tab: "Delivery",
+    also: [{ href: "/admin/campaigns", label: "Campaigns" }],
+    queues: [{ label: "Failed emails", table: "email_queue", where: [["status", "failed"]], whereNull: ["cleared_at"] }],
+  },
+  {
+    href: "/admin/ops", label: "Tools", sub: "AI team, renewals, help", Icon: Wrench,
+    about: "The AI team's findings to approve, everything that expires (domains, the DMCA agent, subscriptions), and how every admin screen works.",
+    tab: "AI team",
+    also: [
+      { href: "/admin/renewals", label: "Renewals" },
+      { href: "/admin/help", label: "Help" },
+    ],
+    queues: [
+      { label: "AI team findings", table: "ops_findings", whereIn: ["status", ["new", "open"]] },
+      { label: "Renewals coming up", table: "renewals", onOrBeforeToday: "remind_on", since: "remind_on", href: "/admin/renewals" },
+    ],
   },
 ];
 
-/** The menu item a path belongs to (its own page or one of its tabs). */
-export function sectionFor(pathname: string): AdminSection | undefined {
-  const hit = (href: string, exact?: boolean) =>
-    exact ? pathname === href : pathname === href || pathname.startsWith(href + "/");
-  return ADMIN_SECTIONS.find((s) => hit(s.href, s.exact) || (s.also ?? []).some((a) => hit(a.href)));
+/** Every page a menu item covers: its own, then its tabs. */
+export const tabsOf = (s: AdminSection) => [{ href: s.href, label: s.tab ?? s.label }, ...(s.also ?? [])];
+
+/**
+ * The menu item and tab a path belongs to. The longest match wins, because the club contacts
+ * (/admin/crm/clubs) sit under the shop contacts' address (/admin/crm).
+ */
+export function placeFor(pathname: string): { section: AdminSection; tab: string } | undefined {
+  return ADMIN_SECTIONS.flatMap((section) => tabsOf(section).map((t) => ({ section, tab: t.href })))
+    .filter(({ section, tab }) => pathname === tab || (!(section.exact && tab === section.href) && pathname.startsWith(tab + "/")))
+    .sort((a, b) => b.tab.length - a.tab.length)[0];
 }

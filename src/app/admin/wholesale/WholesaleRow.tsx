@@ -1,15 +1,10 @@
 "use client";
 
+import { STAGES } from "./stages";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 
-export const STAGES = [
-  { key: "prospect", label: "Prospect" },
-  { key: "contacted", label: "Contacted" },
-  { key: "signed", label: "Signed" },
-  { key: "not_interested", label: "Not interested" },
-] as const;
 
 async function send(payload: Record<string, unknown>) {
   const res = await fetch("/api/admin/wholesale", {

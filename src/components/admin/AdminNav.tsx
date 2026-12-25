@@ -2,95 +2,86 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ADMIN_SECTIONS, GROUPS, sectionFor } from "@/lib/admin/sections";
+import { Bell, ExternalLink, Fish } from "lucide-react";
+import { ADMIN_SECTIONS, placeFor } from "@/lib/admin/sections";
+import { useKeepInView } from "./useKeepInView";
 
 /**
- * The admin side nav, same shape as the Tools and Shop navs: a swipeable
- * strip on phones, a sticky rail on desktop, grouped under headings.
- * The items come from ADMIN_SECTIONS; don't list pages here.
+ * The admin's own frame: a menu down the left on a computer, a top bar with a
+ * swipeable strip on a phone. The public header isn't shown here, so this also
+ * holds the way back to the site. The items come from ADMIN_SECTIONS.
  */
 export default function AdminNav({ pending = {} }: { pending?: Record<string, number> }) {
-  const pathname = usePathname() || "";
-  const current = sectionFor(pathname)?.href;
-  const active = (href: string) => current === href;
+  const current = placeFor(usePathname() || "")?.section.href;
+  const strip = useKeepInView<HTMLElement>(current);
+  const count = (href: string) => {
+    const n = pending[href] ?? 0;
+    return n > 0 ? <span className="rounded-full bg-amber-200 px-1.5 text-xs font-semibold tabular-nums text-amber-900">{n}</span> : null;
+  };
+  const brand = (
+    <Link href="/admin" className="flex items-center gap-2.5 font-semibold text-slate-900">
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#041525] text-[#7dc4f0]"><Fish className="h-[18px] w-[18px]" /></span>
+      <span className="leading-tight">Underground Aquarium</span>
+    </Link>
+  );
 
   return (
     <>
-      <nav
-        aria-label="Admin"
-        className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden"
-      >
-        {ADMIN_SECTIONS.map(({ href, label, Icon }) => {
-          const n = pending[href] ?? 0;
-          return (
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white pt-[env(safe-area-inset-top)] lg:hidden">
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+          {brand}
+          <span className="flex items-center">
+            <Link href="/notifications" aria-label="Notifications" className="grid h-11 w-11 place-items-center text-slate-600"><Bell className="h-5 w-5" /></Link>
+            <Link href="/feed" aria-label="Back to the site" className="grid h-11 w-11 place-items-center text-slate-600"><ExternalLink className="h-5 w-5" /></Link>
+          </span>
+        </div>
+        <nav ref={strip} aria-label="Admin" className="relative flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {ADMIN_SECTIONS.map(({ href, label, Icon }) => (
             <Link
               key={href}
               href={href}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm transition-colors ${
-                active(href)
-                  ? "border-amber-400/60 bg-amber-500/15 text-white"
-                  : "border-ocean-800/70 bg-ocean-900/40 text-ocean-300"
+              aria-current={current === href ? "page" : undefined}
+              className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-md px-3 text-sm font-medium ${
+                current === href ? "bg-sky-100 text-sky-900" : "text-slate-600"
               }`}
             >
-              <Icon className="h-4 w-4" />
-              {label}
-              {n > 0 && (
-                <span className="rounded-full bg-amber-400 px-1.5 text-[11px] font-semibold text-ocean-950">{n}</span>
-              )}
+              <Icon className="h-4 w-4" /> {label} {count(href)}
             </Link>
-          );
-        })}
-      </nav>
+          ))}
+        </nav>
+      </header>
 
-      <aside className="hidden lg:block">
-        {/* Scrolls on its own when the menu is taller than the window, so the
-            bottom items are always reachable without scrolling the page. */}
-        <nav
-          aria-label="Admin"
-          className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin]"
-        >
-          <p className="mb-3 px-3 font-mono text-[11px] uppercase tracking-widest text-amber-300/70">Admin</p>
-          {GROUPS.map((g) => (
-            <div key={g.key} className="mb-4">
-              {g.key !== "today" && (
-                <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-ocean-600">{g.label}</p>
-              )}
-              <ul className="space-y-0.5">
-              {ADMIN_SECTIONS.filter((s) => s.group === g.key).map(({ href, label, sub, Icon }) => {
-                const on = active(href);
-                const n = pending[href] ?? 0;
+      <aside className="hidden border-r border-slate-200 bg-white lg:block">
+        <div className="sticky top-0 flex h-screen flex-col overflow-y-auto p-4">
+          <div className="mb-6 px-2 pt-1">{brand}</div>
+          <nav aria-label="Admin">
+            <ul className="space-y-1">
+              {ADMIN_SECTIONS.map(({ href, label, sub, Icon }) => {
+                const on = current === href;
                 return (
                   <li key={href}>
                     <Link
                       href={href}
-                      className={`flex items-center gap-3 rounded-xl border px-3 py-2 transition-colors ${
-                        on
-                          ? "border-amber-400/40 bg-amber-500/10 text-white"
-                          : "border-transparent text-ocean-300 hover:bg-white/5 hover:text-white"
-                      }`}
+                      aria-current={on ? "page" : undefined}
+                      className={`flex items-center gap-3 rounded-lg px-3 py-2 ${on ? "bg-sky-100 text-sky-900" : "text-slate-700 hover:bg-slate-100"}`}
                     >
-                      <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                          on ? "bg-amber-400 text-ocean-950" : "bg-ocean-900/70 text-ocean-400"
-                        }`}
-                      >
-                        <Icon className="h-4 w-4" />
-                      </span>
+                      <Icon className={`h-5 w-5 shrink-0 ${on ? "text-sky-800" : "text-slate-500"}`} />
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium">{label}</span>
-                        <span className="block truncate text-xs text-ocean-500">{sub}</span>
+                        <span className="block text-[15px] font-medium leading-snug">{label}</span>
+                        <span className={`block truncate text-xs ${on ? "text-sky-800" : "text-slate-600"}`}>{sub}</span>
                       </span>
-                      {n > 0 && (
-                        <span className="rounded-full bg-amber-400 px-2 text-xs font-semibold text-ocean-950">{n}</span>
-                      )}
+                      {count(href)}
                     </Link>
                   </li>
                 );
               })}
-              </ul>
-            </div>
-          ))}
-        </nav>
+            </ul>
+          </nav>
+          <div className="mt-auto space-y-1 border-t border-slate-200 pt-3 text-sm">
+            <Link href="/notifications" className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100"><Bell className="h-4 w-4 text-slate-500" /> Notifications</Link>
+            <Link href="/feed" className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100"><ExternalLink className="h-4 w-4 text-slate-500" /> Back to the site</Link>
+          </div>
+        </div>
       </aside>
     </>
   );

@@ -4,6 +4,7 @@ import "./globals.css";
 import AgeGate from "@/components/AgeGate";
 import UpdateWatcher from "@/components/UpdateWatcher";
 import { BUILD_SHA } from "@/lib/version";
+import NotInAdmin from "@/components/layout/NotInAdmin";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import BottomNav from "@/components/layout/BottomNav";
@@ -162,7 +163,7 @@ export default function RootLayout({
         <Bubbles />
         <DailyHeartbeat />
         <TrophySync />
-        <Navbar />
+        <NotInAdmin><Navbar /></NotInAdmin>
         <PullToRefresh />
         <AppSession />
         <AppPush />
@@ -174,9 +175,9 @@ export default function RootLayout({
             page moves down by the same amount. Zero in a normal browser. */}
         <div aria-hidden className="h-[env(safe-area-inset-top)]" />
         <div id="content">{children}</div>
-        <Footer />
+        <NotInAdmin><Footer /></NotInAdmin>
         <BottomNav />
-        <GetAppBanner />
+        <NotInAdmin><GetAppBanner /></NotInAdmin>
         <SiteAnalytics />
         <AgeGate />
         <UpdateWatcher build={BUILD_SHA} />

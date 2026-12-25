@@ -5,7 +5,8 @@ import { Suspense } from "react";
 import { Warehouse, Phone, Globe, Mail, LayoutDashboard } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import AdminShopSearch from "@/components/admin/AdminShopSearch";
-import WholesaleRow, { STAGES } from "./WholesaleRow";
+import WholesaleRow from "./WholesaleRow";
+import { STAGES } from "./stages";
 import ShopTypeToggle from "@/components/stores/ShopTypeToggle";
 
 export const metadata: Metadata = { title: "Admin · Wholesale" };
