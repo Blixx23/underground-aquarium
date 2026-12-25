@@ -11,9 +11,9 @@ type Member = {
   bubble_balance: number;
 };
 
-export default function BubbleAwardForm() {
+export default function BubbleAwardForm({ to = "" }: { to?: string }) {
   const router = useRouter();
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState(to);
   const [amount, setAmount] = useState("");
   const [direction, setDirection] = useState<"grant" | "deduct">("grant");
   const [reason, setReason] = useState("");
@@ -25,7 +25,8 @@ export default function BubbleAwardForm() {
   const [matches, setMatches] = useState<Member[]>([]);
   const [open, setOpen] = useState(false);
   const [searching, setSearching] = useState(false);
-  const suppress = useRef(false);
+  // A name filled in from the Members page is already picked, so don't open the suggestions.
+  const suppress = useRef(Boolean(to));
 
   useEffect(() => {
     if (suppress.current) {

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BellRing, CalendarClock, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { needsYou } from "@/lib/admin/shopFacts";
+import { formatPhone } from "@/lib/phone";
 import { STATE_NAMES } from "@/lib/stores/places";
 import { BTN2, CARD, FIELD, STAGES, day, stageOf, today, type Kind } from "@/lib/crm/stages";
 
@@ -177,7 +178,7 @@ export default async function ContactList({ kind, params }: { kind: Kind; params
                     </td>
                     <td className="block break-words pt-1 text-slate-700 md:table-cell md:max-w-[15rem] md:px-4 md:py-3">
                       {r.contact_name && <span className="block">{r.contact_name}</span>}
-                      <span className="block truncate text-slate-600">{r.email || r.phone || r.website || "No contact info"}</span>
+                      <span className="block truncate text-slate-600">{r.email || (r.phone && formatPhone(r.phone)) || r.website || "No contact info"}</span>
                     </td>
                     <td className="hidden text-slate-700 md:table-cell md:px-4 md:py-3">
                       {kind === "shop" ? (

@@ -15,12 +15,12 @@ Feedback is meant to arrive from a floating **Send feedback** button where teste
 **Known issue:** that **Send feedback** widget exists in the code but isn't placed on any page of the live site, so members have no way to send feedback. The queue will stay empty until the widget is added back to the site layout. Members who want to reach you use support@undergroundaquarium.com instead (see [Contacting support](/help/contact-support)); those emails don't show up here.
 
 ## Where is the Feedback screen?
-Pick **Feedback** in the Admin side menu (subtitle "What members sent in") or the **Feedback** card on the [Dashboard](/admin/help/admin-hub) ("What members have written in about").
+Open **Members** in the admin menu, then the **Feedback** tab.
 
 The page heading is **Feedback & bugs**, with the line "Bug reports and ideas testers have sent in. Start one when you pick it up, mark it done when it's handled, and search across all of them to check whether something has come up before."
 
 ## What does the waiting count include?
-The badge on the menu and the "N waiting" pill on the Dashboard card count every item that is **New** or **In progress**. Items you have started still count until you mark them done.
+The badge in the menu counts every item that is **New** or **In progress**. Items you have started still count until you mark them done.
 
 ## What do the tabs mean?
 A row of tabs sits above the list, each with its count:

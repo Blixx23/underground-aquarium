@@ -10,9 +10,9 @@ pages: /admin/species, /species, /species/[slug], /tank-builder
 Members can ask for a fish, shrimp, snail or crayfish that isn't in the species library. Every request waits on the **Species requests** screen at /admin/species until an admin adds it, files it as another name, or turns it down. Members see the request side of this in [Requesting a species](/help/requesting-a-species).
 
 ## Where do species requests show up?
-Pick **Species** in the admin side menu (subtitle "Suggested fish"), or press the **Species** card on the [Dashboard](/admin) ("Fish and animals the community suggested").
+Open **Content** in the admin menu. **To review** lists everything members sent in, species requests included, and the row under it opens **Species** on its own.
 
-The number badge on the menu item and the "N waiting" pill on the card count requests still marked pending. The same number is added into the "N things waiting on you." line at the top of the Dashboard.
+The badge in the menu counts requests still marked pending.
 
 Only admins can open the page. A signed-out visitor is sent to the sign-in page. A signed-in member who isn't an admin sees "Admins only" and "You don't have permission to view this page."
 

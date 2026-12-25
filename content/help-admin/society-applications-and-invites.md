@@ -15,7 +15,7 @@ On the Society page (/c/underground-aquarium-society, reached from [/society](/s
 Submitting creates their roster row with the status pending and saves their answers in the club member details table. They then see "Application received" and a **Withdraw application** button.
 
 ## Where do I see waiting applications?
-- The **Society** card on the [Dashboard](/admin) and the **Society** item in the admin menu show the number waiting.
+- The admin [Home](/admin) page and the badge on **Clubs** in the admin menu show the number waiting.
 - On the Society admin page a **Member requests** tile appears ("Applications awaiting your approval") with the same count. It's hidden when nobody is waiting.
 
 Open the tile to see **Join requests (N)**.

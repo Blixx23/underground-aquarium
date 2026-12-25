@@ -131,7 +131,9 @@ function Card({ r }: { r: AdminMemberReview }) {
 }
 
 /** Members' reviews of each other, from classified deals. Reported ones first. */
-export default function MemberReviewsAdmin({ items }: { items: AdminMemberReview[] }) {
+export default function MemberReviewsAdmin({ items, waitingOnly = false }: { items: AdminMemberReview[]; waitingOnly?: boolean }) {
+  const cards = items.map((r) => <Card key={`${r.id}-${r.removedReason ?? ""}`} r={r} />);
+  if (waitingOnly) return <div className="space-y-3">{cards}</div>;
   const waiting = items.filter((r) => r.reports.length > 0).length;
   return (
     <section className="mt-12 border-t border-ocean-800/60 pt-8">
@@ -139,9 +141,7 @@ export default function MemberReviewsAdmin({ items }: { items: AdminMemberReview
       <p className="mb-3 text-sm text-ocean-400">What buyers and sellers left each other after a classified deal. Reported ones come first.</p>
       {items.length ? (
         <div className="space-y-3">
-          {items.map((r) => (
-            <Card key={`${r.id}-${r.removedReason ?? ""}`} r={r} />
-          ))}
+          {cards}
         </div>
       ) : (
         <p className="text-sm text-ocean-400">None yet.</p>

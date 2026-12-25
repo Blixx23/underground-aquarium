@@ -240,11 +240,14 @@ export default function AdminReviewsList({
   recent,
   removed,
   searched,
+  waitingOnly = false,
 }: {
   needsLook: AdminReview[];
   recent: AdminReview[];
   removed: RemovedReview[];
   searched: string;
+  /** Just the ones to decide, with no headings, for the Reports page. */
+  waitingOnly?: boolean;
 }) {
   const router = useRouter();
   const [gone, setGone] = useState<Record<string, string>>({});
@@ -280,6 +283,8 @@ export default function AdminReviewsList({
         <ReviewCard key={r.id} r={r} onDone={done} />
       )
     );
+
+  if (waitingOnly) return <div className="space-y-3">{list(needsLook)}</div>;
 
   return (
     <div className="space-y-10">

@@ -7,7 +7,7 @@ keywords: renewals, expirations, expiring, domain expiry, dmca renewal, copyrigh
 pages: /admin/renewals, /admin
 ---
 
-Renewals is a tab on the [Dashboard](/admin): one table of everything the site depends on that can expire. Domains, the DMCA copyright agent, subscriptions, licenses. Open it from **Dashboard → Renewals**, or go to [/admin/renewals](/admin/renewals).
+Renewals is a tab under **Tools** in the admin menu: one table of everything the site depends on that can expire. Domains, the DMCA copyright agent, subscriptions, licenses. Or go to [/admin/renewals](/admin/renewals).
 
 ## What's in the table
 Each row shows what it is, who it's with and which account it's under, its kind, when it expires, how long is left, how often it renews and whether auto-renew is on, and what it costs. The line at the top adds up roughly what everything costs per year.

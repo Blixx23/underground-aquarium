@@ -73,7 +73,7 @@ export default function SuspendedMembersList({
   }
 
   return (
-    <section className="mt-12">
+    <section id="suspended" className="mt-12">
       <h2 className="font-display text-2xl text-white mb-1">
         Suspended accounts
       </h2>

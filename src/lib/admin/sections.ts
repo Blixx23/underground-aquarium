@@ -53,9 +53,11 @@ export type AdminSection = {
    * reached from another tab instead: that tab stays lit, and the page shows in a smaller row
    * beneath the tabs. Use it to keep the top row to a few items.
    */
-  also?: { href: string; label: string; under?: string }[];
+  also?: Tab[];
   /** Tab label for this page when it has `also` tabs. */
   tab?: string;
+  /** What this page is called in the smaller row, when others sit under it. */
+  row?: string;
   queues?: Queue[];
 };
 
@@ -78,7 +80,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { href: "/admin/stores", label: "All claims", under: "/admin/crm" },
       { href: "/admin/store-fixes", label: "All fixes", under: "/admin/crm" },
       { href: "/admin/shops", label: "Directory and archive", under: "/admin/crm" },
-      { href: "/admin/shop-stats", label: "Stats" },
+      { href: "/admin/shop-stats", label: "Stats", row: "Overview" },
       { href: "/admin/top-shops", label: "Top Stores", under: "/admin/shop-stats" },
       { href: "/admin/shop-highlights", label: "Highlights", under: "/admin/shop-stats" },
       { href: "/admin/wholesale", label: "Wholesale" },
@@ -113,17 +115,17 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     ],
   },
   {
-    href: "/admin/site-stats", label: "Members", sub: "Sign-ups, reports", Icon: UsersRound,
+    href: "/admin/site-stats", label: "Members", sub: "People and reports", Icon: UsersRound,
     about:
-      "Who's joining, posts, members, tanks and reviews people flagged, what members wrote in about, one Site news notice to every member's bell, bubbles by hand, and printed certificate orders to ship.",
-    tab: "Sign-ups",
+      "Everyone with an account (search by name or email, who's joining), bubbles by hand, one Reports list for posts, ads, members, tanks and reviews people flagged, what members wrote in about, and printed certificate orders to ship.",
+    tab: "Members",
+    row: "Everyone",
     also: [
-      { href: "/admin/reports", label: "Reports" },
-      { href: "/admin/tank-reports", label: "Tank reports" },
-      { href: "/admin/reviews", label: "Reviews" },
+      { href: "/admin/bubbles", label: "Give bubbles", under: "/admin/site-stats" },
+      { href: "/admin/reports", label: "Reports", row: "All reports" },
+      { href: "/admin/tank-reports", label: "Tanks", under: "/admin/reports" },
+      { href: "/admin/reviews", label: "Every review", under: "/admin/reports" },
       { href: "/admin/feedback", label: "Feedback" },
-      { href: "/admin/notify", label: "Notify everyone" },
-      { href: "/admin/bubbles", label: "Bubbles" },
       { href: "/admin/certificate-orders", label: "Certificate orders" },
     ],
     queues: [
@@ -135,20 +137,22 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     ],
   },
   {
-    href: "/admin/events", label: "Content", sub: "Events and species", Icon: Fish,
+    href: "/admin/to-review", label: "Content", sub: "Things to review", Icon: Fish,
     about:
-      "Community events to approve, what members sent in for the library (species, photos, breeding clips, glossary terms), lessons and quizzes, and breeding guides the AI drafted that wait for a yes.",
-    tab: "Events",
+      "What members sent in, in one list to work down (events, species requests, photos, breeding clips, glossary terms), plus lessons and quizzes, and breeding guides the AI drafted that wait for a yes.",
+    tab: "To review",
+    row: "Everything",
     also: [
-      { href: "/admin/species", label: "Species" },
-      { href: "/admin/species-photos", label: "Photos" },
-      { href: "/admin/species-videos", label: "Videos" },
-      { href: "/admin/glossary", label: "Glossary" },
+      { href: "/admin/events", label: "Events", under: "/admin/to-review" },
+      { href: "/admin/species", label: "Species", under: "/admin/to-review" },
+      { href: "/admin/species-photos", label: "Photos", under: "/admin/to-review" },
+      { href: "/admin/species-videos", label: "Videos", under: "/admin/to-review" },
+      { href: "/admin/glossary", label: "Glossary", under: "/admin/to-review" },
       { href: "/admin/courses", label: "Courses" },
       { href: "/admin/breeding-guides", label: "Breeding guides" },
     ],
     queues: [
-      { label: "Events to approve", table: "events", where: [["status", "pending"]] },
+      { label: "Events to approve", table: "events", where: [["status", "pending"]], href: "/admin/events" },
       { label: "Suggested species", table: "species_suggestions", where: [["status", "pending"]], href: "/admin/species" },
       { label: "Species photos", table: "species_photos", where: [["status", "pending"]], href: "/admin/species-photos" },
       { label: "Breeding videos", table: "species_videos", where: [["status", "pending"]], href: "/admin/species-videos" },
@@ -161,10 +165,13 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     ],
   },
   {
-    href: "/admin/email", label: "Email", sub: "Campaigns, delivery", Icon: Mail,
-    about: "Queue, delivery and health for everything the site sends, and the email sequences and who is in them.",
-    tab: "Delivery",
-    also: [{ href: "/admin/campaigns", label: "Campaigns" }],
+    href: "/admin/email", label: "Messages", sub: "Email and notices", Icon: Mail,
+    about: "Queue, delivery and health for every email the site sends, the email sequences and who is in them, and one Site news notice to every member's bell.",
+    tab: "Email",
+    also: [
+      { href: "/admin/campaigns", label: "Campaigns" },
+      { href: "/admin/notify", label: "Notify everyone" },
+    ],
     queues: [{ label: "Failed emails", table: "email_queue", where: [["status", "failed"]], whereNull: ["cleared_at"] }],
   },
   {
@@ -182,9 +189,9 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   },
 ];
 
-type Tab = { href: string; label: string; under?: string };
+type Tab = { href: string; label: string; under?: string; row?: string };
 /** Every page a menu item covers: its own, then the rest. */
-const pagesOf = (s: AdminSection): Tab[] => [{ href: s.href, label: s.tab ?? s.label }, ...(s.also ?? [])];
+const pagesOf = (s: AdminSection): Tab[] => [{ href: s.href, label: s.tab ?? s.label, row: s.row }, ...(s.also ?? [])];
 /** The ones that get a tab. */
 export const tabsOf = (s: AdminSection) => pagesOf(s).filter((t) => !t.under);
 /** A tab's own page and the ones that sit under it, for the smaller row. Empty when nothing does. */

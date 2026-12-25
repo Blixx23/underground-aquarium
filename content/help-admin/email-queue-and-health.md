@@ -20,7 +20,7 @@ The worker is a scheduled job at /api/cron/email-worker. Its own notes say it ru
 **Known issue:** sign-up confirmation and password reset emails are sent by the sign-in system itself, not by this queue. They don't appear on this page and the pause switch does not stop them.
 
 ## What is the line at the top of the page?
-The coloured banner is the one-sentence verdict, also shown at the top of the admin [Dashboard](/admin). In order of priority:
+The coloured banner is the one-sentence verdict, also shown on the admin [Home](/admin) page. In order of priority:
 
 - **Red, "Mail is not going out. N messages have been waiting more than 30 minutes, which means the worker isn't running."** Sending is on but mail is stuck. Check the worker schedule and `CRON_SECRET` (see Common problems).
 - **Grey, "Everything is paused. N messages waiting in the queue. Nothing sends until you turn sending on."**

@@ -30,7 +30,7 @@ Dashboard and menu counts treat any database error as zero, so a missing table n
 1. Open the queue screen itself. If it errors or looks broken, the table or its SQL step is missing.
 2. In Supabase, open the table (for example reports, feedback, store_claims) and look for rows with the waiting status.
 
-What each count measures is listed in [The admin Dashboard and side menu](/admin/help/admin-hub#what-each-count-on-the-dashboard-measures).
+What each count measures is listed in [The admin Home page and menu](/admin/help/admin-hub#what-each-count-measures).
 
 ## A count says something is waiting but the screen is empty
 - **Feedback** counts New and In progress, but the screen opens on the New tab. Check **In progress**.

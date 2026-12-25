@@ -10,7 +10,7 @@ pages: /admin/notify
 The Notify members screen at /admin/notify sends one notification to every member's bell at once. It shows up as **Site news** under the bell, with whatever title, message and link you give it.
 
 ## Where is it?
-Pick **Notify members** in the Admin side menu under Community (subtitle "Send everyone a notification").
+Open **Messages** in the admin menu, then the **Notify everyone** tab.
 
 ## Who gets it?
 Every member except:

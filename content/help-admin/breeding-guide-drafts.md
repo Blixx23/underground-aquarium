@@ -10,7 +10,7 @@ pages: /admin/breeding-guides, /breeding, /breeding/[species], /species/[slug]
 The original 227 breeding guides cover the Society's points list. Every other species can get one too, written to the same standard: the AI writes the guide, then a separate pass fact-checks it claim by claim (how it breeds, sexing, every number, first foods, whether the parents eat the young) and fixes what it can. Nothing goes live until you say yes.
 
 ## When does a draft get written?
-- **Automatically** when you add a new species from a request with **Save to library and reward**. The draft takes about 2 minutes and appears on **Breeding guides** in the admin menu, with a badge.
+- **Automatically** when you add a new species from a request with **Save to library and reward**. The draft takes about 2 minutes and appears under **Content**, on the **Breeding guides** tab, with a badge.
 - **On demand**: the **Draft a guide for a species** box at the bottom of the page lists every species without a guide of its own. Pick one and press **Draft a guide**.
 
 Each draft costs roughly 20 to 40 cents. The card shows the actual cost.

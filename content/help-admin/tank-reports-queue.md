@@ -7,7 +7,7 @@ keywords: tank reports, reported tank, report this tank, flagged tank, make tank
 pages: /admin/tank-reports, /tanks, /tanks/[id]
 ---
 
-Community tanks have their own **Report this tank** button, separate from the **Report** flag used on ads, profiles and posts. Those reports land on the **Tank reports** screen at /admin/tank-reports, not in the main [Reports queue](/admin/help/reports-queue). From here you can take a tank out of public view, or close the report.
+Community tanks have their own **Report this tank** button, separate from the **Report** flag used on ads, profiles and posts. Those reports show in the Tanks part of the [Reports](/admin/help/reports-queue) page, and on their own at /admin/tank-reports. From here you can take a tank out of public view, or close the report.
 
 ## What database step does this screen need?
 Run **step58_fixes.sql** (in the sql folder of the project) once in the Supabase SQL Editor. Part B of it gives tank reports a status (open, resolved or dismissed) and records who closed each one and when. It is safe to run more than once, and its last query lists each part; every row should say ok.
@@ -24,7 +24,7 @@ Reports members filed before you run it are kept. They all start as open, so the
 On a tank's page (/tanks/<id>) members press **Report this tank**, type an optional reason ("Reason (optional)…") and press **Submit report**. Each press saves one report. Several members reporting the same tank create several reports.
 
 ## Where do I find them?
-Pick **Tank reports** from the admin side menu (subtitle "Community tanks flagged"), or press the **Tank reports** card on the [Dashboard](/admin) ("Community tanks members flagged for a look"). The badge and the card's "N waiting" pill count open tank reports, and the number is added into "N things waiting on you."
+Open **Members** in the admin menu, then **Reports**. Flagged tanks are in the same list as everything else members reported. The row under the tabs opens **Tanks** on its own.
 
 Only admins can open the screen. Signed out, you are sent to the sign-in page; signed in without the admin flag, you see "Admins only".
 

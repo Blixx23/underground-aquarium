@@ -54,7 +54,7 @@ export default function SectionTabs({ pending = {} }: { pending?: Record<string,
             aria-current={t.href === page ? "page" : undefined}
             className={`inline-flex min-h-[32px] items-center gap-1.5 ${t.href === page ? "font-semibold text-slate-900" : "text-sky-800 hover:underline"}`}
           >
-            {t.label}
+            {t.row ?? t.label}
             {t.href !== current && badge(waitingFor((h) => h === t.href))}
           </Link>
         ))}

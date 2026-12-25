@@ -10,12 +10,12 @@ pages: /admin/courses, /admin/courses/[id], /courses, /courses/[slug], /courses/
 Courses are free guided lessons with quizzes. Members who pass every lesson get a certificate and a profile badge. Admins build them at /admin/courses. The member side is in [Courses](/help/courses) and [Course certificates](/help/course-certificates).
 
 ## Where do I manage courses?
-Pick **Courses** in the admin side menu (subtitle "Lessons and quizzes"), or press the **Courses** card on the [Dashboard](/admin) ("Lessons, quizzes and drafts still to publish").
+Open **Content** in the admin menu, then the **Courses** tab.
 
-The badge and the "N waiting" pill count every course that isn't published (drafts). A draft you're still writing counts as waiting until you publish or delete it.
+The badge in the menu counts every course that isn't published (drafts). A draft you're still writing counts as waiting until you publish or delete it.
 
 ## What does the Courses list show?
-The page has an **Admin hub** back link, the heading **Courses** and "Create and edit courses, lessons, and quizzes." Courses are listed in their sort order. Each row shows:
+The page has the heading **Courses** and "Create and edit courses, lessons, and quizzes." Courses are listed in their sort order. Each row shows:
 
 - The title and a **Published** (green) or **Draft** (amber) badge.
 - "/slug · N lessons · ~N min".

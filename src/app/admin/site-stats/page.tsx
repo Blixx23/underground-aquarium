@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Activity, UserPlus, Users, MailCheck, MailWarning } from "lucide-react";
+import { Search, UserPlus, Users, MailCheck, MailWarning } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { DAY, allMembers, pacificDay, signupsByDay } from "@/lib/admin/members";
+import { BTN2, FIELD } from "@/lib/crm/stages";
 import DayBars from "@/components/stats/DayBars";
 import Avatar from "@/components/profile/Avatar";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
 
-export const metadata: Metadata = { title: "Admin · Sign-ups" };
+export const metadata: Metadata = { title: "Admin · Members" };
 export const dynamic = "force-dynamic";
 
 function ago(iso: string): string {
@@ -35,8 +36,11 @@ function Tile({ label, value, sub, Icon }: { label: string; value: string; sub?:
  * The whole site at a glance, starting with the people: who's joining,
  * how fast, and who the newest members are.
  */
-export default async function SiteStatsPage() {
+export default async function SiteStatsPage({ searchParams }: { searchParams: Promise<{ q?: string; show?: string }> }) {
   await requireAdmin();
+  const params = await searchParams;
+  const q = String(params.q ?? "").trim().slice(0, 80);
+  const show = Math.min(500, Math.max(25, Number(params.show) || 25));
   const members = await allMembers();
   const now = Date.now();
   const today = pacificDay(new Date());
@@ -51,12 +55,22 @@ export default async function SiteStatsPage() {
 
   const points = signupsByDay(members);
 
-  // The newest members, with their profile names.
-  const newest = [...members].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 25);
+  // The newest members, or everyone whose name, username or email matches the search.
+  const byNewest = [...members].sort((a, b) => b.created_at.localeCompare(a.created_at));
+  let found = byNewest;
+  if (q) {
+    const safe = q.replace(/^@/, "").replace(/[^\p{L}\p{N} .'_-]/gu, " ").trim();
+    const { data: named } = safe
+      ? await supabaseAdmin.from("profiles").select("id").or(`username.ilike."%${safe}%",full_name.ilike."%${safe}%"`).limit(500)
+      : { data: [] };
+    const ids = new Set((named ?? []).map((n) => n.id as string));
+    found = byNewest.filter((m) => ids.has(m.id) || m.email?.toLowerCase().includes(q.toLowerCase()));
+  }
+  const newest = found.slice(0, show);
   const { data: profs } = newest.length
-    ? await supabaseAdmin.from("profiles").select("id, username, full_name, avatar_url").in("id", newest.map((m) => m.id))
+    ? await supabaseAdmin.from("profiles").select("id, username, full_name, avatar_url, suspended_at").in("id", newest.map((m) => m.id))
     : { data: [] };
-  const byId = new Map(((profs ?? []) as { id: string; username: string | null; full_name: string | null; avatar_url: string | null }[]).map((p) => [p.id, p]));
+  const byId = new Map(((profs ?? []) as { id: string; username: string | null; full_name: string | null; avatar_url: string | null; suspended_at: string | null }[]).map((p) => [p.id, p]));
 
   const trend =
     prevWeek > 0
@@ -68,10 +82,8 @@ export default async function SiteStatsPage() {
   return (
     <main>
       <div>
-        <h1 className="mb-1 flex items-center gap-3 font-display text-3xl text-white">
-          <Activity className="h-7 w-7 text-amber-300" /> Sign-ups
-        </h1>
-        <p className="mb-6 text-sm text-ocean-400">Who&apos;s joining Underground Aquarium. Days are Pacific time.</p>
+        <h1>Members</h1>
+        <p className="mb-6 text-sm text-ocean-400">Everyone with an account. Days are Pacific time.</p>
 
         <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Tile label="Today" value={joinedToday.toLocaleString()} sub="new sign-ups" Icon={UserPlus} />
@@ -80,15 +92,27 @@ export default async function SiteStatsPage() {
           <Tile label="All members" value={members.length.toLocaleString()} sub={`${active7.toLocaleString()} signed in this week`} Icon={Users} />
         </div>
 
+        <form action="/admin/site-stats" className="mb-6 flex gap-2">
+          <label className="relative flex-1">
+            <span className="sr-only">Find a member</span>
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <input name="q" defaultValue={q} placeholder="Find a member by name, username or email" className={`${FIELD} !pl-9`} />
+          </label>
+          <button className={BTN2}>Search</button>
+          {q && <Link href="/admin/site-stats" className="self-center px-2 text-sm text-sky-800 underline">Clear</Link>}
+        </form>
+
+        {!q && (
         <section className="mb-8 rounded-2xl border border-ocean-800/60 bg-ocean-950/40 p-4">
           <h2 className="mb-3 text-sm font-medium text-white">New sign-ups, last 30 days</h2>
           <DayBars points={points} unit="sign-ups" />
         </section>
+        )}
 
         <section>
-          <h2 className="mb-3 text-sm font-medium text-white">Newest members</h2>
+          <h2 className="mb-3 text-sm font-medium text-white">{q ? `${found.length} ${found.length === 1 ? "member matches" : "members match"} "${q}"` : "Newest members"}</h2>
           {newest.length === 0 ? (
-            <p className="text-sm text-ocean-400">No members yet.</p>
+            <p className="text-sm text-ocean-400">{q ? "Nobody matches that. Try part of their name or email." : "No members yet."}</p>
           ) : (
             <ul className="divide-y divide-ocean-800/60 overflow-hidden rounded-2xl border border-ocean-800/60 bg-ocean-950/40">
               {newest.map((m) => {
@@ -131,11 +155,18 @@ export default async function SiteStatsPage() {
                         {m.confirmed ? "Confirmed" : "Not confirmed"}
                       </span>
                       <span className="text-ocean-400">Joined {ago(m.created_at)}</span>
+                      {p?.suspended_at && <Link href="/admin/reports#suspended" className="font-medium text-rose-700 underline">Suspended</Link>}
+                      {p?.username && <Link href={`/admin/bubbles?to=${encodeURIComponent(p.username)}`} className="text-sky-800 hover:underline">Give bubbles</Link>}
                     </div>
                   </li>
                 );
               })}
             </ul>
+          )}
+          {found.length > show && (
+            <Link href={`/admin/site-stats?${new URLSearchParams({ ...(q ? { q } : {}), show: String(show + 75) })}`} scroll={false} className={`${BTN2} mt-4`}>
+              Show more
+            </Link>
           )}
         </section>
       </div>

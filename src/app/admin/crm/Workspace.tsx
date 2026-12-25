@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Bot, Loader2, Mail, Pencil, Phone, StickyNote, Trash2 } from "lucide-react";
 import { BTN, CARD, FIELD, type Kind } from "@/lib/crm/stages";
 import type { Template } from "@/lib/crm/templates";
+import { formatPhone, telHref } from "@/lib/phone";
 import { useCrm } from "./useCrm";
 
 export type Item = { id: string; type: "note" | "call" | "email" | "change" | "auto"; subject: string | null; body: string; to: string | null; at: string };
@@ -81,7 +82,7 @@ export default function Workspace({ kind, id, name, email, phone, items, cantEma
           </>
         ) : (
           <>
-            {tab === "call" && phone && <a href={`tel:${phone}`} className="text-sm text-sky-800 underline">Call {phone}</a>}
+            {tab === "call" && phone && <a href={telHref(phone)} className="text-sm text-sky-800 underline">Call {formatPhone(phone)}</a>}
             <textarea
               value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={5000} aria-label={tab === "note" ? "Note" : "What happened on the call"}
               placeholder={tab === "note" ? "Write a note. Only admins see it." : "Who you talked to and what they said"} className={FIELD}

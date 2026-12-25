@@ -10,9 +10,8 @@ pages: /admin/shop-stats
 Shop stats at /admin/shop-stats rolls up how the whole fish store directory is doing: page views, people heading to shops, reviews, follows, how many shops are claimed, and ranked lists of top shops, warm leads, risers and cities. Every number is for the period you pick, compared with the same length of time just before it.
 
 ## Where is Shop stats?
-Pick **Shop stats** in the Admin side menu (subtitle "Top shops, leads, totals") or the **Shop stats** card on the [Dashboard](/admin/help/admin-hub) ("How every shop is doing: top performers, warm leads, cities"). The heading is **Shop stats**, with "Every shop in the directory, compared with the N days before."
+Open **Shops** in the admin menu, then the **Stats** tab. **Top Stores** and **Highlights** are in the row underneath.
 
-There is no waiting count on this card.
 
 ## How do I change the period?
 Use the three buttons at the top right: **7 days** (the default), **30 days** and **90 days**. The chosen one is highlighted and the address changes to /admin/shop-stats?days=30 and so on, so you can bookmark a period. Any other value falls back to 7 days.

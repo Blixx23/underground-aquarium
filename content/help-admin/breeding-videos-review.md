@@ -10,9 +10,9 @@ pages: /admin/species-videos, /species/[slug], /species/[slug]/video/[id]
 Members can upload a short clip of their fish courting, spawning, guarding eggs or raising fry. The site converts it into its own copy, then it waits on the **Breeding videos** screen at /admin/species-videos for an admin to use or reject it. The member side is in [Breeding videos](/help/breeding-videos).
 
 ## Where do breeding videos show up?
-Pick **Breeding videos** in the admin side menu (subtitle "Member clips to review"), or press the **Breeding videos** card on the [Dashboard](/admin) ("Members' courtship, spawning, egg and fry clips to review").
+Open **Content** in the admin menu. **To review** lists everything members sent in, videos included, and the row under it opens **Videos** on its own.
 
-The badge and "N waiting" pill count videos with the status pending, meaning converted and ready to review. Clips still converting are not in that number.
+The badge in the menu counts videos with the status pending, meaning converted and ready to review. Clips still converting are not in that number.
 
 ## What happens between upload and the review queue?
 1. The member's phone uploads the original file (up to 200 MB) to a private uploads area.

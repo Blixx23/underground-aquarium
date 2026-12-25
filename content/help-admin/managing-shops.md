@@ -10,7 +10,7 @@ pages: /admin/shops, /my/shops/[slug], /my/shops/[slug]/hours, /my/shops/[slug]/
 The **All shops** screen at /admin/shops lists every shop in the directory. From it you can find a shop, see who owns it and how to reach them, open that shop's dashboard exactly as its owner sees it, and show or hide the shop.
 
 ## Where is the All shops screen?
-Pick **All shops** in the admin side menu (subtitle "Dashboards, show or hide"). On a phone the menu is the swipeable strip of buttons at the top. There is no card for it on the admin Dashboard, only the menu item, and it has no waiting count.
+Open **Shops** in the admin menu, press **Needs you**, then **all claims**, and pick **Directory and archive** in the row under the tabs. Or press **Shops taken off the directory** at the bottom of the shop list. For one shop you don't need this screen: its own page under **Shops** has the owner, the edit link and the show or hide switch.
 
 The page heading is **All shops**, with the line "Find any shop, open its dashboard, or show and hide it in the directory. Only admins can hide a shop."
 

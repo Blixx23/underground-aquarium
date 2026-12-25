@@ -10,7 +10,7 @@ pages: /admin/campaigns, /admin/campaigns/[key]
 A campaign is a sequence of emails with a rule about who gets it. The campaign planner decides who is due and writes their email into the same queue as the rest of the site's mail, so the pause switches and the daily cap on the [Email](/admin/email) page still apply on top of anything a campaign does.
 
 ## Where are campaigns?
-Pick **Campaigns** in the admin side menu (subtitle "Sequences and who is in them") or on the admin [Dashboard](/admin) ("Email sequences and the shops walking through them"). The list is at /admin/campaigns and each campaign has its own page at /admin/campaigns/[key].
+Open **Messages** in the admin menu, then the **Campaigns** tab. The list is at /admin/campaigns and each campaign has its own page at /admin/campaigns/[key].
 
 Campaigns are created in the database. There is no button to create a new campaign or change its audience; the pages let you switch one on and off, set how often it repeats, and edit its emails.
 

@@ -7,7 +7,7 @@ keywords: flagged content, report queue, moderation queue, take down, suspend ac
 pages: /admin/reports, /account-suspended
 ---
 
-The Reports screen at /admin/reports lists everything members have flagged with the **Report** button that is still open. For each one you decide: act on it, close it because you already dealt with it, or dismiss it. The buttons you get depend on what was reported. At the bottom of the same page is the **Suspended accounts** list, where you lift a suspension.
+The Reports screen at /admin/reports (**Members** in the menu, then **Reports**) lists everything members have flagged that is still open: posts, ads, members, club posts, tanks and reviews, each in its own part of the page. For each one you decide: act on it, close it because you already dealt with it, or dismiss it. The buttons you get depend on what was reported. At the bottom of the same page is the **Suspended accounts** list, where you lift a suspension.
 
 ## Where do reports come from?
 Members press **Report** (a small flag link) on:
@@ -23,7 +23,7 @@ Limits kept on each report: reason up to 100 characters, details up to 2,000, th
 
 If the same member reports the same item again while their first report is still open, no second report is created. Different members reporting the same item each create their own report, so one bad item can show up several times.
 
-Tanks use a different **Report this tank** button. Those reports don't appear here; they have their own screen, [Tank reports](/admin/help/tank-reports-queue) at /admin/tank-reports.
+Tanks use a different **Report this tank** button. Those reports show in their own part of this page. See [Tank reports](/admin/help/tank-reports-queue).
 
 ## What does each report card show?
 Reports are listed newest first. Each card shows:
@@ -49,7 +49,7 @@ It depends on the report type:
 | forum_post | **Hide post**, **Hide thread**, **Dismiss**, **Mark resolved** |
 | feed_post | **Remove post**, **Dismiss**, **Mark resolved** |
 
-Every button except **Mark resolved** asks you to confirm first. After any action the card disappears from the list and the page refreshes, which also updates the Reports badge in the side menu. There is no bulk action; each report is handled on its own.
+Every button except **Mark resolved** asks you to confirm first. After any action the card disappears from the list and the page refreshes, which also updates the badge in the menu. There is no bulk action; each report is handled on its own.
 
 ## What does Dismiss do?
 Use it when the report doesn't need any action.

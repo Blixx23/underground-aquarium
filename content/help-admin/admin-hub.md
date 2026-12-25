@@ -1,7 +1,7 @@
 ---
 title: The admin Home page and menu
 category: Admin basics
-summary: Where everything is in the admin menu, what Home's waiting list, counts and badges mean, how the side menu works on phone and desktop, and what the email line at the top is telling you.
+summary: Where everything is in the admin menu, what Home's waiting list, counts and badges mean, how the menu works on phone and desktop, and what the email line at the top is telling you.
 order: 10
 keywords: admin home, stats, reports tabs, admin menu groups, admin panel, control panel, backend, waiting count, badges, admin menu, nav, things waiting on you, everything caught up, email health banner, new shops, tank reports, events
 pages: /admin
@@ -15,12 +15,12 @@ Under each waiting line, Home shows the oldest few items by name. Press the line
 - **Home:** what's waiting, follow-ups, main numbers.
 - **Shops:** Contacts (claims and fixes are on each shop's page), Stats (with Top Stores and Highlights in the row underneath), Wholesale. Shops members suggest show in a yellow bar on Contacts, and shops taken off the directory are linked at the bottom of the list.
 - **Clubs:** Contacts (claims are on each club's page), The Society.
-- **Members:** Sign-ups, Reports, Tank reports, Reviews, Feedback, Notify everyone, Bubbles, Certificate orders.
-- **Content:** Events, Species, Photos, Videos, Glossary, Courses, Breeding guides.
-- **Email:** Delivery, Campaigns.
+- **Members:** Members (search everyone, who's joining, with Give bubbles in the row underneath), Reports (posts, ads, members, tanks and reviews in one list), Feedback, Certificate orders.
+- **Content:** To review (events, species requests, photos, videos and glossary terms in one list, with each on its own in the row underneath), Courses, Breeding guides.
+- **Messages:** Email, Campaigns, Notify everyone.
 - **Tools:** AI team, Renewals, Help.
 
-Some of the other help pages still use older menu names, such as "Submissions" or "All shops". The addresses haven't changed, so every link still opens the right screen.
+When a tab has more than one page, they show in a smaller row under the tabs. Old addresses and bookmarks still open the right screen.
 
 ## How do I get to the admin area?
 1. Sign in with an account that has admin rights (see [Admin access and roles](/admin/help/admin-access-and-roles)).
@@ -78,22 +78,13 @@ The list of queues lives in one file, src/lib/admin/sections.ts. The menu, the b
 
 If one of these tables doesn't exist yet (for example, a feature whose SQL step hasn't been run), its count quietly shows as zero instead of breaking the page. A zero is therefore not proof a queue is working; see [Admin troubleshooting](/admin/help/admin-troubleshooting).
 
-## How does the Admin side menu work?
-Every page under /admin shows the same menu:
-
-- **On a computer (wide screen):** a sticky rail on the left headed "Admin". Each item shows an icon, a label, a short subtitle, and an amber number badge when something is waiting. The page you are on is highlighted.
-- **On a phone or narrow window:** a row of pill buttons across the top that you swipe sideways. Each pill shows the label and an amber number when something is waiting.
-
-On a computer the menu runs down the left. On a phone it is a row you swipe sideways, in the same order. **Back to the site** takes you to the public side, which stays dark.
-
-**Reports** covers two pages, shown as tabs at the top: **Posts and members** (/admin/reports) and **Tanks** (/admin/tank-reports). **Stats** works the same way: **Members** (/admin/site-stats) and **Shops** (/admin/shop-stats).
-
-The badges use exactly the same counts as Home list.
+## How does the menu work?
+On a computer the menu runs down the left. On a phone it's a row you swipe sideways, in the same order. An amber number means something under that item is waiting, and it matches the counts on Home. **Back to the site** takes you to the public side, which stays dark.
 
 ## Why does the Society link leave the admin area?
-The **Society** menu item opens the Society's own officer page at /c/underground-aquarium-society/admin. That page is part of the clubs system, not the /admin area, so:
+**The Society** tab under **Clubs** opens the Society's own officer page at /c/underground-aquarium-society/admin. That page is part of the clubs system, not the /admin area, so:
 
-- The Admin side menu disappears once you are there. Use your browser's back button or go to /admin to return.
+- The admin menu disappears once you are there. Use your browser's back button or go to /admin to return.
 - Access is decided by your role in the Society's club roster (owner, admin or officer), not by your site admin flag. A site admin who is not on the Society roster as an officer sees "Officers only" and "You don't have permission to manage this club." See [Admin access and roles](/admin/help/admin-access-and-roles).
 
 The Society count badge still works for every site admin, because it is counted on the admin side.
@@ -110,4 +101,4 @@ No. Counts are worked out when a page loads. After you clear items in a queue, t
 
 **A queue I know has items shows no badge.** The count query failed (for example, the table is missing) and was treated as zero. Open the queue page itself; if it errors too, the table or SQL step is missing.
 
-**I can't find a screen on Home.** Home only lists what's waiting. Every screen is in the side menu.
+**I can't find a screen on Home.** Home only lists what's waiting. Every screen is in the menu, listed at the top of this page.

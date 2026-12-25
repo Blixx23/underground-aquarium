@@ -10,9 +10,9 @@ pages: /c/[slug]/admin, /c/[slug], /society, /society/home
 The Underground Aquarium Society is run from its club admin page at /c/underground-aquarium-society/admin. This is where officers see the roster, change roles and plans, handle applications and dues, and reach the Breeder Award Program tools. Members see the other side in [The Society overview](/help/the-society-overview) and [Society member area](/help/society-member-area).
 
 ## How do I get to the Society admin page?
-From the admin area, pick **Society** in the side menu (subtitle "Roster, dues, officers") or press the **Society** card on the [Dashboard](/admin) ("Roster, dues, officers and applications for Underground Aquarium Society"). Both link to /c/underground-aquarium-society/admin.
+Open **Clubs** in the admin menu, then **The Society** tab. It opens /c/underground-aquarium-society/admin.
 
-The badge and the "N waiting" pill on that card count applications waiting for approval (Society members with the status pending).
+The badge in the menu counts applications waiting for approval (Society members with the status pending).
 
 ## Who can open it?
 Access is decided by your role in the Society, not by the site admin flag.

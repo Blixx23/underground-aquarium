@@ -10,9 +10,9 @@ pages: /admin/species-photos, /species/[slug], /species
 Members can send a photo of their own fish for its species page. Nothing goes live until an admin presses **Use it** on the **Species photos** screen at /admin/species-photos. The member side is described in [Submitting species photos](/help/submitting-species-photos).
 
 ## Where do species photos show up?
-Pick **Species photos** in the admin side menu (subtitle "Member photos to review"), or press the **Species photos** card on the [Dashboard](/admin) ("Members' own photos waiting to go on species pages").
+Open **Content** in the admin menu. **To review** lists everything members sent in, photos included. The row under it opens **Photos** on its own, which also has the ones you already decided.
 
-The badge and the "N waiting" pill count every photo with the status pending, and that number is added into the Dashboard's "N things waiting on you." line.
+The badge in the menu counts every photo with the status pending.
 
 ## What does the Species photos page show?
 The heading is **Species photos** with this reminder: "Photos members took of their own fish. Only use the sharp, well lit, correctly identified ones: up to 5 per species. **Use it** puts it on the species page with their name, gives them 50 bubbles and counts toward their Species Photographer trophies. A rejection needs a reason; they see it."

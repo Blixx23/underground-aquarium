@@ -10,9 +10,9 @@ pages: /admin/pending-shops, /stores, /stores/[slug]
 Members can suggest a fish store that is missing from the directory with **Suggest a store** on the [Shops](/stores) page. Each suggestion is saved as a new shop with the status pending, so it isn't public anywhere. The **New shops** screen at /admin/pending-shops is where you publish it or turn it down. The member side is described in [Suggesting a store](/help/suggesting-a-store).
 
 ## Where do I find suggested shops?
-Open the admin area and pick **New shops** from the side menu (subtitle "Shops members suggested"), or press the **New shops** card on the admin [Dashboard](/admin) ("Shops members suggested, waiting to go in the directory").
+Open **Shops** in the admin menu. When members have suggested shops, a yellow bar at the top of the list says how many. Press it to open them.
 
-The menu badge and the card's "N waiting" pill count every shop with the status pending. That number is added into the "N things waiting on you." line on the Dashboard. Counts refresh each time an admin page loads.
+The badge in the menu counts every shop with the status pending. That number is added into the "N things waiting on you." line on the Dashboard. Counts refresh each time an admin page loads.
 
 Only admins can open the screen. Signed out, you are sent to the sign-in page; signed in without the admin flag, you see "Admins only".
 

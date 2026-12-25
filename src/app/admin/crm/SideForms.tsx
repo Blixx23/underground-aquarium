@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { BTN, BTN2, CARD, FIELD, day, today, type Kind } from "@/lib/crm/stages";
+import { formatPhone, telHref } from "@/lib/phone";
 import { useCrm } from "./useCrm";
 
 const Err = ({ text }: { text: string | null }) => (text ? <p role="alert" className="mt-2 text-sm text-rose-700">{text}</p> : null);
@@ -107,7 +108,7 @@ export function DetailsForm({ kind, id, values, websiteHref }: { kind: Kind; id:
             <input type={type} value={v[k]} maxLength={200} onChange={(e) => { setV({ ...v, [k]: e.target.value }); setOk(false); }} className={`${FIELD} mt-1`} />
           </label>
         ))}
-        {kind === "shop" && v.phone && <p className="text-sm text-slate-700">Phone: <a href={`tel:${v.phone}`} className="text-sky-800 underline">{v.phone}</a></p>}
+        {kind === "shop" && v.phone && <p className="text-sm text-slate-700">Phone: <a href={telHref(v.phone)} className="text-sky-800 underline">{formatPhone(v.phone)}</a></p>}
         {websiteHref && (
           <a href={websiteHref} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-sm text-sky-800 underline">
             Open their website <ExternalLink className="h-3.5 w-3.5" />

@@ -30,8 +30,9 @@ function whenLabel(iso: string | null): string {
   });
 }
 
-export default async function AdminBubblesPage() {
+export default async function AdminBubblesPage({ searchParams }: { searchParams: Promise<{ to?: string }> }) {
   await requireAdmin();
+  const { to } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -102,7 +103,7 @@ export default async function AdminBubblesPage() {
           ledger with your reason, and their balance updates immediately.
         </p>
 
-        <BubbleAwardForm />
+        <BubbleAwardForm key={to ?? ""} to={typeof to === "string" ? to.slice(0, 60) : ""} />
 
         <h2 className="text-white font-medium mt-10 mb-3">Recent activity</h2>
         {ledger.length === 0 ? (

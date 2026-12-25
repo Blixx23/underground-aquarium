@@ -10,9 +10,9 @@ pages: /admin/glossary, /glossary, /glossary/[slug]
 Members can suggest a term for the [Glossary](/glossary). Suggestions wait on the **Glossary suggestions** screen at /admin/glossary until an admin adds or dismisses them. The member side is in [Glossary](/help/glossary).
 
 ## Where do glossary suggestions show up?
-Pick **Glossary** in the admin side menu (subtitle "Suggested terms"), or press the **Glossary** card on the [Dashboard](/admin) ("Terms waiting to be approved").
+Open **Content** in the admin menu. **To review** lists everything members sent in, glossary terms included, and the row under it opens **Glossary** on its own.
 
-The badge and the "N waiting" pill count suggestions with the status pending. The number is added into the Dashboard's "N things waiting on you." line.
+The badge in the menu counts suggestions with the status pending.
 
 ## What does the Glossary suggestions page show?
 The heading is **Glossary suggestions** with this reminder: "Terms the community has suggested. Tidy the wording if needed, then add it or dismiss it. Adding one puts it in the glossary straight away and credits the person who suggested it."

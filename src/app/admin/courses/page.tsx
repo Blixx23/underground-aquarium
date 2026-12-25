@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import AdminCoursesList, { type AdminCourse } from "./AdminCoursesList";
@@ -50,12 +48,6 @@ export default async function AdminCoursesPage() {
   return (
     <main className="min-h-screen pt-28 pb-20 px-6">
       <div className="max-w-3xl mx-auto">
-        <Link
-          href="/admin"
-          className="inline-flex items-center gap-2 text-sm text-ocean-400 hover:text-white transition-colors mb-6"
-        >
-          <ArrowLeft className="w-4 h-4" /> Admin hub
-        </Link>
         <h1 className="font-display text-3xl text-white mb-2">Courses</h1>
         <p className="text-ocean-300 mb-8">
           Create and edit courses, lessons, and quizzes.

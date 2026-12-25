@@ -10,9 +10,8 @@ pages: /admin/bubbles
 Bubbles are the site's member points. Most are earned automatically, but the Bubbles screen at /admin/bubbles lets an admin grant or deduct any amount by hand, with a reason. Every change is written to the bubble ledger and the member's balance updates immediately. The member side is explained in [Bubbles](/help/bubbles) and [Bubble tiers and milestones](/help/bubble-tiers-and-milestones).
 
 ## Where is the Bubbles screen?
-Pick **Bubbles** in the Admin side menu (subtitle "Award or deduct") or the **Bubbles** card on the [Dashboard](/admin/help/admin-hub) ("Award or deduct member bubbles"). The page heading is **Award bubbles**, with the line "Grant or deduct bubbles for a member. Every change is recorded in the ledger with your reason, and their balance updates immediately."
+Open **Members** in the admin menu, then **Give bubbles** in the row under the tabs. Or press **Give bubbles** next to someone on the Members list, which fills in their username.
 
-The Bubbles card never shows a waiting count, because nothing queues here.
 
 ## How do I give a member bubbles?
 1. In **Member username**, start typing their username. A leading @ is fine.

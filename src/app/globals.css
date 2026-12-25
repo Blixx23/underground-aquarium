@@ -45,8 +45,8 @@ body { background: #020b18; color: #c2e4fa; font-family: var(--font-body); font-
 img, video, iframe, canvas, embed, object { max-width: 100%; }
 pre { max-width: 100%; overflow-x: auto; }
 ::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #020b18; }
-::-webkit-scrollbar-thumb { background: #1264a0; border-radius: 3px; }
+::-webkit-scrollbar-track { background: var(--scroll-track, #020b18); }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb, #1264a0); border-radius: 3px; }
 ::selection { background: rgba(26,130,204,0.35); color: #edf7fe; }
 .noise::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .water-shimmer { background: linear-gradient(90deg, transparent 0%, rgba(26,130,204,0.08) 25%, rgba(58,163,232,0.12) 50%, rgba(26,130,204,0.08) 75%, transparent 100%); background-size: 200% 100%; animation: shimmer 4s linear infinite; }
@@ -194,8 +194,7 @@ textarea {
 .adm-shell ::-webkit-scrollbar-track { background: transparent; }
 /* The page itself sits outside .adm, so its edges and scrollbar need telling too. */
 body:has(.adm-shell) { background: #f8fafc; }
-html:has(.adm-shell)::-webkit-scrollbar-track { background: #f1f5f9; }
-html:has(.adm-shell)::-webkit-scrollbar-thumb { background: #94a3b8; }
+html:has(.adm-shell) { --scroll-track: #f1f5f9; --scroll-thumb: #94a3b8; }
 /* A few exact shades that would be faint on white. */
 .adm .bg-emerald-600 { background-color: #047857; }
 .adm .bg-emerald-600:hover, .adm .hover\:bg-emerald-500:hover { background-color: #065f46; }

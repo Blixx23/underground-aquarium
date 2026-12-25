@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import GlossaryQueue, { type PendingTerm } from "./GlossaryQueue";
+import GlossaryWaiting from "./Waiting";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Glossary suggestions" };
@@ -29,8 +29,6 @@ export default async function AdminGlossaryPage() {
     );
   }
 
-  const { data } = await supabase.rpc("pending_glossary_suggestions");
-
   return (
     <main className="min-h-screen px-6 pb-20 pt-28">
       <div className="mx-auto max-w-3xl">
@@ -39,7 +37,7 @@ export default async function AdminGlossaryPage() {
           Terms the community has suggested. Tidy the wording if needed, then add it or dismiss it.
           Adding one puts it in the glossary straight away and credits the person who suggested it.
         </p>
-        <GlossaryQueue initial={(data ?? []) as PendingTerm[]} />
+        <GlossaryWaiting />
       </div>
     </main>
   );

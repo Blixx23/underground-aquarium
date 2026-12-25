@@ -10,9 +10,9 @@ pages: /admin/events, /events, /events/[slug], /events/submit, /c/[slug]/events,
 Events on the site come from three places: members posting a community event, shop owners posting for their store, and Society officers adding club meetings and events. Only member community events are held for review, and they wait on the **Events** screen at /admin/events until an admin approves or declines them.
 
 ## Where do I find events waiting for approval?
-Open the admin area and pick **Events** from the side menu (subtitle "Community events to approve"), or press the **Events** card on the admin [Dashboard](/admin) ("Community events waiting for approval before they go public").
+Open **Content** in the admin menu. **To review** lists everything members sent in, events included, and the row under it opens **Events** on its own. The admin [Home](/admin) page lists the oldest ones too.
 
-The menu badge and the card's "N waiting" pill count every event with the status pending, and that number is added into the "N things waiting on you." line on the Dashboard. Counts refresh each time an admin page loads. Nobody is emailed when a new event arrives, so keep an eye on the badge.
+The badge in the menu counts every event with the status pending. Counts refresh each time an admin page loads. Nobody is emailed when a new event arrives, so keep an eye on the badge.
 
 Only admins can open the screen. Signed out, you are sent to the sign-in page; signed in without the admin flag, you see "Admins only".
 

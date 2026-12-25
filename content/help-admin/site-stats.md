@@ -10,9 +10,8 @@ pages: /admin/site-stats
 Site stats at /admin/site-stats is a snapshot of who is joining Underground Aquarium: sign-ups today, this week and this month, total members, a 30 day chart, and the 25 newest accounts. All counts come from the sign-in accounts in Supabase, worked out fresh every time you open the page. Days are Pacific time.
 
 ## Where is Site stats?
-Pick **Site stats** in the Admin side menu (subtitle "Sign-ups and members") or the **Site stats** card on the [Dashboard](/admin/help/admin-hub) ("New sign-ups, day by day, and your newest members"). The page heading is **Site stats**, with "Who's joining Underground Aquarium. Days are Pacific time."
+Open **Members** in the admin menu. It's the first page. Search at the top finds anyone by name, username or email, and **Give bubbles** next to a member fills in their name for you.
 
-There is no waiting count on this card; it is information only.
 
 ## What do the four tiles show?
 | Tile | Big number | Line underneath |
