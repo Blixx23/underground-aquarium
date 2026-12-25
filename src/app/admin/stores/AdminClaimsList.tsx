@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Check, X, Loader2, ExternalLink, Mail, Store } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -27,8 +28,9 @@ export type Claim = {
 const when = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
 
-/** Approve or turn down the people asking to manage a shop. */
-export default function AdminClaimsList({ claims, view }: { claims: Claim[]; view: string }) {
+/** Approve or turn down the people asking to manage a shop. `onShop`: shown on that shop's own page, so its name isn't repeated. */
+export default function AdminClaimsList({ claims, view, onShop = false }: { claims: Claim[]; view: string; onShop?: boolean }) {
+  const router = useRouter();
   const [supabase] = useState(() => createClient());
   const [rows, setRows] = useState(claims);
   const [busy, setBusy] = useState<string | null>(null);
@@ -49,6 +51,8 @@ export default function AdminClaimsList({ claims, view }: { claims: Claim[]; vie
       return;
     }
     setRows((r) => r.filter((c) => c.id !== id));
+    // The counts in the menu, and the shop's contact page when it's shown there.
+    router.refresh();
   }
 
   async function release(storeId: string) {
@@ -76,9 +80,12 @@ export default function AdminClaimsList({ claims, view }: { claims: Claim[]; vie
       {error && <p className="rounded-xl border border-coral-500/40 bg-coral-500/10 p-3 text-sm text-coral-200">{error}</p>}
 
       {rows.map((c) => (
-        <div key={c.id} className="rounded-2xl border border-ocean-800/60 bg-ocean-900/40 p-4 sm:p-5">
+        <div key={c.id} className={onShop ? "rounded-lg border border-slate-200 bg-white p-4 shadow-sm" : "rounded-2xl border border-ocean-800/60 bg-ocean-900/40 p-4 sm:p-5"}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
+              {onShop ? (
+                <p className="font-medium text-white">Claim: wants to run this page</p>
+              ) : (
               <Link
                 href={`/stores/${c.store_slug}`}
                 target="_blank"
@@ -87,8 +94,9 @@ export default function AdminClaimsList({ claims, view }: { claims: Claim[]; vie
                 {c.store_name}
                 <ExternalLink className="h-3.5 w-3.5 text-ocean-500" />
               </Link>
+              )}
               <p className="text-sm text-ocean-400">
-                {[c.store_city, c.store_state].filter(Boolean).join(", ")}
+                {!onShop && [c.store_city, c.store_state].filter(Boolean).join(", ")}
                 {c.already_owned && <span className="text-amber-300"> · already has an owner</span>}
               </p>
             </div>

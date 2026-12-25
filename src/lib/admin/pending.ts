@@ -95,6 +95,8 @@ export type QueueSample = {
   id: string | null;
   title: string;
   at: string | null;
+  /** The shop's or club's own page, when the item belongs to one. */
+  href?: string;
   /** For queues the Inbox can decide on the spot (glossary terms need their text back). */
   extra?: Record<string, string | null>;
 };
@@ -138,6 +140,7 @@ export const queueSamples = cache(async (label: string, limit = 3): Promise<Queu
         id: str("id"),
         title: raw ? (raw.length > 90 ? raw.slice(0, 87) + "..." : raw) : "",
         at: (row[col] as string | null | undefined) ?? null,
+        href: shop ? `/admin/crm/shops/${row.store_id}` : found.table === "club_claims" && str("known_club_id") ? `/admin/crm/clubs/${str("known_club_id")}` : undefined,
         extra:
           found.table === "glossary_suggestions"
             ? { term: str("term"), definition: str("definition"), category: str("category") }

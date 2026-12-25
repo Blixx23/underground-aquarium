@@ -6,7 +6,7 @@ import { DAY, allMembers, pacificDay, signupsByDay } from "@/lib/admin/members";
 import DayBars from "@/components/stats/DayBars";
 import Avatar from "@/components/profile/Avatar";
 
-export const metadata: Metadata = { title: "Admin · Site stats" };
+export const metadata: Metadata = { title: "Admin · Sign-ups" };
 export const dynamic = "force-dynamic";
 
 function ago(iso: string): string {
@@ -67,7 +67,7 @@ export default async function SiteStatsPage() {
     <main>
       <div>
         <h1 className="mb-1 flex items-center gap-3 font-display text-3xl text-white">
-          <Activity className="h-7 w-7 text-amber-300" /> Stats
+          <Activity className="h-7 w-7 text-amber-300" /> Sign-ups
         </h1>
         <p className="mb-6 text-sm text-ocean-400">Who&apos;s joining Underground Aquarium. Days are Pacific time.</p>
 

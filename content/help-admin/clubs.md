@@ -7,7 +7,7 @@ keywords: club claim, claimed club, undo claim, fake club, wrong owner, change c
 pages: /admin/clubs, /clubs/add
 ---
 
-When someone claims a club on our list, or adds one that isn't on it, their page works right away. You get a notification and it waits for you on [Clubs](/admin/clubs).
+When someone claims a club on our list, or adds one that isn't on it, their page works right away. You get a notification, and it waits for you on the club's contact page (**Clubs**, then **Needs you**). [All club claims](/admin/clubs) lists them on one page.
 
 ## What do I do with a new one?
 Look at who it is and what role they gave. A quick look at the club's own website or Facebook page usually settles it.

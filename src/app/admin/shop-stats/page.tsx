@@ -137,7 +137,7 @@ function ShopTable({
           <span className="w-6 shrink-0 text-right font-mono text-xs text-ocean-500">{i + 1}</span>
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap items-center gap-x-2">
-              <Link href={`/stores/${s.slug}`} className="truncate text-sm font-medium text-white hover:text-emerald-300">
+              <Link href={`/admin/crm/shops/${s.id}`} className="truncate text-sm font-medium text-white hover:text-emerald-300">
                 {s.name}
               </Link>
               {s.claimed ? (
@@ -270,7 +270,7 @@ export default async function AdminShopStatsPage({ searchParams }: { searchParam
                 <span aria-hidden>→</span>
               </Link>
               <Link
-                href="/admin/stores"
+                href="/admin/crm?needs=1"
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 ring-1 ${
                   r.directory.claims_waiting > 0
                     ? "bg-amber-500/15 text-amber-200 ring-amber-400/30"
@@ -280,7 +280,7 @@ export default async function AdminShopStatsPage({ searchParams }: { searchParam
                 {r.directory.claims_waiting} claim{r.directory.claims_waiting === 1 ? "" : "s"} waiting →
               </Link>
               <Link
-                href="/admin/store-fixes"
+                href="/admin/crm?needs=1"
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 ring-1 ${
                   r.directory.fixes_open > 0
                     ? "bg-coral-500/15 text-coral-200 ring-coral-400/30"

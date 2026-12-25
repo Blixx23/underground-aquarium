@@ -7,12 +7,10 @@ keywords: claim queue, approve owner, verify shop owner, claim request, store ow
 pages: /admin/stores, /claim/[slug], /stores/[slug], /my/shops
 ---
 
-Store claims are shop owners asking to manage their page in the fish store directory. Nobody gets control of a shop until an admin approves the claim on the **Store claims** screen at /admin/stores.
+Store claims are shop owners asking to manage their page in the fish store directory. Nobody gets control of a shop until an admin approves the claim on the shop's contact page (**Shops**, then **Needs you**) or on the **Store claims** screen at /admin/stores, which lists them all.
 
 ## Where do store claims show up?
-Open the admin area and pick **Store claims** from the side menu (its subtitle is "Owners claiming a shop"), or press the **Store claims** card on the admin [Dashboard](/admin). The card's description reads "Shop owners asking to manage their listing".
-
-The number badge on the menu item and the "N waiting" pill on the Dashboard card both count claims that are still waiting (status pending). That same number is added into the "N things waiting on you." line at the top of the Dashboard. The count is refreshed each time you load an admin page, so a claim filed a minute ago appears on your next page load.
+On the admin [Home](/admin) page under **Waiting on you**, and under **Shops**, then **Needs you**. Open the shop and the claim is in the yellow box at the top, with who sent it, their email and what they wrote. [All claims](/admin/stores) lists every one on one page, with the approved and rejected ones.
 
 Only admins can open /admin/stores. A signed-out visitor is sent to the sign-in page, and a signed-in member who is not an admin gets a "not found" page.
 

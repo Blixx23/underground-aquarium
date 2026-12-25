@@ -28,12 +28,12 @@ function age(hours: number | null): string {
   return `${Math.round(hours / 24)} days`;
 }
 
-/** The opening of a markdown report as plain sentences, enough to know whether to open it. */
+/** The opening of a markdown report as plain sentences, enough to know whether to open it. Bare headings are left out. */
 function briefOpening(md: string): string[] {
   return md
     .split("\n")
     .map((l) => l.replace(/^\s*(#{1,6}|[-*+]|\d+\.)\s+/, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "").trim())
-    .filter((l) => l && !l.startsWith("|") && !/^-{3,}$/.test(l))
+    .filter((l) => l && !l.startsWith("|") && !/^-{3,}$/.test(l) && (l.split(/\s+/).length > 3 || /[.!?\d]/.test(l)))
     .slice(0, 5);
 }
 
@@ -116,6 +116,7 @@ export default async function AdminHomePage() {
         </div>
 
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
+          <div className="space-y-5">
           <section className={CARD}>
             <h2 className="border-b border-slate-200 px-4 py-3 font-semibold">
               Waiting on you{total > 0 && <span className="font-normal text-slate-600"> · {total}, oldest first</span>}
@@ -138,7 +139,11 @@ export default async function AdminHomePage() {
                       <ul className="mt-1.5 space-y-1 pl-10 text-sm">
                         {samples[i].map((it, j) => (
                           <li key={j} className="flex items-center gap-3">
-                            <span className="min-w-0 flex-1 truncate text-slate-700">{it.title}</span>
+                            {it.href ? (
+                              <Link href={it.href} className="min-w-0 flex-1 truncate text-sky-800 hover:underline">{it.title}</Link>
+                            ) : (
+                              <span className="min-w-0 flex-1 truncate text-slate-700">{it.title}</span>
+                            )}
                             {it.id && INLINE_QUEUES.has(q.label) && <InboxActions queue={q.label} id={it.id} extra={it.extra} />}
                           </li>
                         ))}
@@ -150,6 +155,11 @@ export default async function AdminHomePage() {
               </ul>
             )}
           </section>
+            <section className={`${CARD} p-4`}>
+              <h2 className="mb-2 font-semibold">Sign-ups, last 30 days</h2>
+              <DayBars points={signupsByDay(members)} unit="sign-ups" height={160} />
+            </section>
+          </div>
 
           <div className="space-y-5">
             <section className={CARD}>
@@ -188,11 +198,6 @@ export default async function AdminHomePage() {
                 </Link>
               </section>
             )}
-
-            <section className={`${CARD} p-4`}>
-              <h2 className="mb-2 font-semibold">Sign-ups, last 30 days</h2>
-              <DayBars points={signupsByDay(members)} unit="sign-ups" height={120} />
-            </section>
           </div>
         </div>
       </div>

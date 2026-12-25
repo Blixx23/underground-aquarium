@@ -9,7 +9,18 @@ pages: /admin/crm, /admin/crm/clubs
 
 Open **Shops** or **Clubs** in the admin menu. Each opens on **Contacts**, a list of every shop or club and where it stands. They have different steps because they join in different ways. Only admins can see any of it.
 
-The other tabs along the top hold the rest of the work: claims, fixes, stats and so on.
+Open a shop or club and everything about it is on one page: what's waiting on you, its numbers, notes, calls, emails and history.
+
+## How do I see what's waiting on me?
+Press **Needs you** at the top of the list. It shows only shops with a claim or a flagged fix, or clubs somebody just claimed or added. Open one and the yellow **Needs you** box has the buttons: **Approve** or **Turn down** a claim, **Fixed** or **Dismiss** a fix, **Looks right** or **Undo** for a club. What you decide goes into the history underneath.
+
+To see them all on one page, use the links under the Needs you list: [all claims](/admin/stores), [all fixes](/admin/store-fixes), [all club claims](/admin/clubs).
+
+## What do the numbers on a shop mean?
+**Page views** and **Heading to the shop** (directions, calls and website taps) cover the last 30 days, with an arrow comparing them to the 30 days before. **Reviews** and **Followers** are totals. **All their numbers** opens the shop's full stats.
+
+## How do I hide a shop or remove its owner?
+Both are under **Listing** on the shop's page, along with a link to edit the page. Hiding a shop or moving it to Wholesale deletes nothing, and the same page has the switch to bring it back.
 
 ## What are the steps for shops?
 **New**, **Contacted**, **Talking**, **Claim waiting**, **Joined**. A shop moves by itself when it's emailed, when you log a call, when the owner claims the page and when you approve the claim. **No email** and **Not interested** sit off to the side.

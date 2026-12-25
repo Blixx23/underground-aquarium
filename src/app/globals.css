@@ -192,6 +192,10 @@ textarea {
 .adm main h1 { font-size: 1.5rem; line-height: 2rem; font-weight: 600; }
 .adm main :is(h2, h3) { font-weight: 600; }
 .adm-shell ::-webkit-scrollbar-track { background: transparent; }
+/* The page itself sits outside .adm, so its edges and scrollbar need telling too. */
+body:has(.adm-shell) { background: #f8fafc; }
+html:has(.adm-shell)::-webkit-scrollbar-track { background: #f1f5f9; }
+html:has(.adm-shell)::-webkit-scrollbar-thumb { background: #94a3b8; }
 /* A few exact shades that would be faint on white. */
 .adm .bg-emerald-600 { background-color: #047857; }
 .adm .bg-emerald-600:hover, .adm .hover\:bg-emerald-500:hover { background-color: #065f46; }

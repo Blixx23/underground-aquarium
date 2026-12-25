@@ -87,7 +87,9 @@ export default function DayBars({ points, unit, height = 160 }: { points: Point[
           </span>
         ))}
       </div>
-      <table className="sr-only">
+      {/* The wrapper is what's hidden: a table ignores sr-only's height and stretches the page. */}
+      <div className="sr-only">
+      <table>
         <caption>{unit} per day</caption>
         <tbody>
           {points.map((p) => (
@@ -98,6 +100,7 @@ export default function DayBars({ points, unit, height = 160 }: { points: Point[
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

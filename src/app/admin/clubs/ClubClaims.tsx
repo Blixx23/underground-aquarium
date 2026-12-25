@@ -58,7 +58,7 @@ function Group({ title, rows, empty }: { title: string; rows: ClaimRow[]; empty:
       ) : (
         <ul className="space-y-3">
           {rows.map((r) => (
-            <Item key={r.id} r={r} />
+            <ClubClaimItem key={r.id} r={r} />
           ))}
         </ul>
       )}
@@ -68,7 +68,8 @@ function Group({ title, rows, empty }: { title: string; rows: ClaimRow[]; empty:
 
 const BTN = "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 text-sm font-medium transition-colors disabled:opacity-50";
 
-function Item({ r }: { r: ClaimRow }) {
+/** One claim with its buttons. Also used on the club's contact page. */
+export function ClubClaimItem({ r }: { r: ClaimRow }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

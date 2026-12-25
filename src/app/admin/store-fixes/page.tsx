@@ -4,20 +4,11 @@ import Link from "next/link";
 import { ArrowLeft, Wrench } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { FIX_KIND } from "@/lib/admin/shopFacts";
 import FixActions from "./FixActions";
 
 export const metadata: Metadata = { title: "Admin · Shop fixes" };
 export const dynamic = "force-dynamic";
-
-const KIND: Record<string, string> = {
-  hours: "Hours",
-  closed: "Closed for good",
-  moved: "Moved",
-  phone: "Phone",
-  website: "Website",
-  name: "Name",
-  other: "Other",
-};
 
 export default async function StoreFixesPage() {
   const supabase = await createClient();
@@ -113,7 +104,7 @@ export default async function StoreFixesPage() {
               return (
                 <li key={r.id} className="rounded-2xl border border-ocean-800/60 bg-ocean-900/40 p-4">
                   <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
-                    <Link href={s ? `/stores/${s.slug}` : "#"} className="font-semibold text-white hover:underline">
+                    <Link href={s ? `/admin/crm/shops/${s.id}` : "#"} className="font-semibold text-white hover:underline">
                       {s?.name ?? "Unknown shop"}
                     </Link>
                     <span className="text-xs text-ocean-500">
@@ -121,7 +112,7 @@ export default async function StoreFixesPage() {
                       {userById.get(r.user_id) ? `@${userById.get(r.user_id)}` : "member"}
                     </span>
                   </div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-amber-300">{KIND[r.kind] ?? r.kind}</p>
+                  <p className="text-xs font-medium uppercase tracking-wider text-amber-300">{FIX_KIND[r.kind] ?? r.kind}</p>
                   <p className="mt-1 whitespace-pre-wrap text-sm text-ocean-100">{r.body}</p>
                   {current && (
                     <p className="mt-2 whitespace-pre-wrap text-xs text-ocean-500">

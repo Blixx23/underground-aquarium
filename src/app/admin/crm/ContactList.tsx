@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { CalendarClock, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { BellRing, CalendarClock, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { needsYou } from "@/lib/admin/shopFacts";
 import { STATE_NAMES } from "@/lib/stores/places";
 import { BTN2, CARD, FIELD, STAGES, day, stageOf, today, type Kind } from "@/lib/crm/stages";
 
-export type ListParams = { q?: string; stage?: string; state?: string; due?: string; page?: string };
+export type ListParams = { q?: string; stage?: string; state?: string; due?: string; needs?: string; page?: string };
 const PER_PAGE = 50;
 
 type Row = {
@@ -21,9 +22,13 @@ export default async function ContactList({ kind, params }: { kind: Kind; params
   const q = String(params.q ?? "").trim();
   const stage = stages.some((s) => s.key === params.stage) ? (params.stage as string) : "";
   const state = /^[A-Z]{2}$/.test(params.state ?? "") ? (params.state as string) : "";
-  const due = params.due === "1";
+  const needs = params.needs === "1";
+  const due = !needs && params.due === "1";
   const page = Math.max(1, Number(params.page) || 1);
   const safe = q.replace(/[^\p{L}\p{N} .'&@-]/gu, " ").trim();
+
+  const waiting = await needsYou(kind);
+  const NONE = "00000000-0000-0000-0000-000000000000";
 
   // Everything but the stage, so the step counts match the search.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -31,6 +36,7 @@ export default async function ContactList({ kind, params }: { kind: Kind; params
     if (safe) query = query.or(["name", "city", "email", "contact_name"].map((c) => `${c}.ilike."%${safe}%"`).join(","));
     if (state) query = query.eq("state", state);
     if (due) query = query.lte("follow_up_on", today());
+    if (needs) query = query.in("id", waiting.size ? [...waiting.keys()] : [NONE]);
     return query;
   };
   let list = narrow(supabaseAdmin.from(table).select("*", { count: "exact" }));
@@ -55,7 +61,7 @@ export default async function ContactList({ kind, params }: { kind: Kind; params
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
   const href = (patch: Partial<ListParams>) => {
     const p = new URLSearchParams();
-    const next: ListParams = { q, stage, state, due: due ? "1" : "", ...patch };
+    const next: ListParams = { q, stage, state, due: due ? "1" : "", needs: needs ? "1" : "", ...patch };
     for (const [k, v] of Object.entries(next)) if (v) p.set(k, String(v));
     const s = p.toString();
     return s ? `${base}?${s}` : base;
@@ -90,15 +96,22 @@ export default async function ContactList({ kind, params }: { kind: Kind; params
               : "Check the club is active, write to it, then help it set up its page."}
           </p>
         </div>
-        <Link href={href({ due: due ? "" : "1", stage: "", page: "" })} className={`${BTN2} ${due ? "!border-sky-700 !bg-sky-50 !text-sky-800" : ""}`}>
+        <div className="flex flex-wrap gap-2">
+        <Link href={href({ needs: needs ? "" : "1", due: "", stage: "", page: "" })} aria-pressed={needs} className={`${BTN2} ${needs ? "!border-sky-700 !bg-sky-50 !text-sky-800" : ""}`}>
+          <BellRing className="h-4 w-4" /> Needs you
+          {waiting.size > 0 && <span className="rounded-full bg-amber-200 px-1.5 text-xs font-semibold text-amber-900">{waiting.size}</span>}
+        </Link>
+        <Link href={href({ due: due ? "" : "1", needs: "", stage: "", page: "" })} aria-pressed={due} className={`${BTN2} ${due ? "!border-sky-700 !bg-sky-50 !text-sky-800" : ""}`}>
           <CalendarClock className="h-4 w-4" /> {due ? "Showing follow-ups due" : "Follow-ups due"}
         </Link>
+        </div>
       </div>
 
       <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0.5 sm:pt-0.5">{stages.map((s, i) => step(s, i))}</div>
 
       <form action={base} className="mb-4 flex flex-col gap-2 sm:flex-row">
         {stage && <input type="hidden" name="stage" value={stage} />}
+        {needs && <input type="hidden" name="needs" value="1" />}
         {due && <input type="hidden" name="due" value="1" />}
         <label className="relative flex-1">
           <span className="sr-only">Search</span>
@@ -112,12 +125,12 @@ export default async function ContactList({ kind, params }: { kind: Kind; params
           ))}
         </select>
         <button className={BTN2}>Search</button>
-        {(q || state || stage || due) && <Link href={base} className="self-center px-2 text-sm text-sky-800 underline">Clear</Link>}
+        {(q || state || stage || due || needs) && <Link href={base} className="self-center px-2 text-sm text-sky-800 underline">Clear</Link>}
       </form>
 
       <div className={`${CARD} overflow-hidden`}>
         {rows.length === 0 ? (
-          <p className="px-4 py-12 text-center text-slate-600">{due ? "Nothing to follow up on today." : "Nothing matches that."}</p>
+          <p className="px-4 py-12 text-center text-slate-600">{needs && !q && !state && !stage ? "Nothing here needs you." : due ? "Nothing to follow up on today." : "Nothing matches that."}</p>
         ) : (
           <table className="w-full text-left text-sm">
             <thead className="hidden border-b border-slate-200 bg-slate-50 text-slate-600 md:table-header-group">
@@ -132,6 +145,7 @@ export default async function ContactList({ kind, params }: { kind: Kind; params
             <tbody className="divide-y divide-slate-200">
               {rows.map((r) => {
                 const s = stageOf(kind, r.stage);
+                const w = waiting.get(r.id);
                 const late = r.follow_up_on && r.follow_up_on <= now;
                 return (
                   <tr key={r.id} className="relative block px-4 py-3 hover:bg-sky-50/60 md:table-row md:p-0">
@@ -143,6 +157,11 @@ export default async function ContactList({ kind, params }: { kind: Kind; params
                     </td>
                     <td className="inline-block pt-2 md:table-cell md:px-4 md:py-3">
                       <span className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-xs font-medium ring-1 ${s.tone}`}>{s.label}</span>
+                      {w && (w.fixes > 0 || (w.claims > 0 && r.stage !== "claim_waiting")) && (
+                        <span className="ml-1.5 inline-block whitespace-nowrap rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 ring-1 ring-amber-200">
+                          {w.claims > 0 && r.stage !== "claim_waiting" ? "Claim to check" : `${w.fixes} ${w.fixes === 1 ? "fix" : "fixes"}`}
+                        </span>
+                      )}
                     </td>
                     <td className="block break-words pt-1 text-slate-700 md:table-cell md:max-w-[15rem] md:px-4 md:py-3">
                       {r.contact_name && <span className="block">{r.contact_name}</span>}
@@ -175,6 +194,16 @@ export default async function ContactList({ kind, params }: { kind: Kind; params
           </table>
         )}
       </div>
+      {needs && (
+        <p className="mt-3 text-sm text-slate-600">
+          {!stage && !q && !state && waiting.size > total && `${waiting.size - total} more ${waiting.size - total === 1 ? "is" : "are"} for ${kind}s that aren't on this list. `}
+          {kind === "shop" ? (
+            <>See <Link href="/admin/stores" className="text-sky-800 underline">all claims</Link> or <Link href="/admin/store-fixes" className="text-sky-800 underline">all fixes</Link> on one page.</>
+          ) : (
+            <>See <Link href="/admin/clubs" className="text-sky-800 underline">all club claims</Link> on one page.</>
+          )}
+        </p>
+      )}
       <div className="mt-3 flex items-center justify-between text-sm text-slate-600">
         <span>{total.toLocaleString("en-US")} {kind}{total === 1 ? "" : "s"}</span>
         {pages > 1 && (

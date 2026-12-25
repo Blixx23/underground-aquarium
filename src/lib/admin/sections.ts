@@ -48,8 +48,11 @@ export type AdminSection = {
   about: string;
   Icon: LucideIcon;
   exact?: boolean;
-  /** Other admin pages this menu item covers, shown as tabs on the page. */
-  also?: { href: string; label: string }[];
+  /**
+   * Other admin pages this menu item covers, shown as tabs on the page. Give one `under` when it's
+   * reached from another tab instead: it gets no tab of its own and keeps that one lit.
+   */
+  also?: { href: string; label: string; under?: string }[];
   /** Tab label for this page when it has `also` tabs. */
   tab?: string;
   queues?: Queue[];
@@ -67,12 +70,12 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   {
     href: "/admin/crm", label: "Shops", sub: "Contacts and claims", Icon: Store,
     about:
-      "Every shop as a contact (step, notes, calls, follow-ups, one-to-one emails), plus tabs for every shop in the directory, shops members suggested, owners claiming a listing, wrong hours or closed shops, wholesale-only businesses, the quarter's Top Stores, highlights and how shops are doing.",
+      "Every shop as a contact, with its claims, fixes, numbers, notes, calls, follow-ups and one-to-one emails on its own page, plus tabs for shops members suggested, every shop in the directory, stats, wholesale-only businesses, the quarter's Top Stores, highlights and how shops are doing.",
     tab: "Contacts",
     also: [
       { href: "/admin/pending-shops", label: "New" },
-      { href: "/admin/stores", label: "Claims" },
-      { href: "/admin/store-fixes", label: "Fixes" },
+      { href: "/admin/stores", label: "Claims", under: "/admin/crm" },
+      { href: "/admin/store-fixes", label: "Fixes", under: "/admin/crm" },
       { href: "/admin/shops", label: "Directory" },
       { href: "/admin/shop-stats", label: "Stats" },
       { href: "/admin/top-shops", label: "Top Stores" },
@@ -82,21 +85,21 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     queues: [
       { label: "Shop follow-ups", table: "crm_records", where: [["kind", "shop"]], onOrBeforeToday: "follow_up_on", since: "follow_up_on", href: "/admin/crm?due=1" },
       { label: "Suggested shops", table: "fish_stores", where: [["status", "pending"]], href: "/admin/pending-shops" },
-      { label: "Store claims", table: "store_claims", where: [["status", "pending"]], href: "/admin/stores" },
-      { label: "Shop fixes", table: "store_edit_suggestions", where: [["status", "open"]], href: "/admin/store-fixes" },
+      { label: "Store claims", table: "store_claims", where: [["status", "pending"]], href: "/admin/crm?needs=1" },
+      { label: "Shop fixes", table: "store_edit_suggestions", where: [["status", "open"]], href: "/admin/crm?needs=1" },
     ],
   },
   {
     href: "/admin/crm/clubs", label: "Clubs", sub: "Contacts, Society", Icon: Users,
-    about: `Every local club as a contact, clubs people claimed or added (check, undo, change owner), and the roster, dues, applications and awards for ${SOCIETY_NAME}.`,
+    about: `Every local club as a contact, with who claimed or added it on its own page (check, undo, change owner), and the roster, dues, applications and awards for ${SOCIETY_NAME}.`,
     tab: "Contacts",
     also: [
-      { href: "/admin/clubs", label: "Claims" },
+      { href: "/admin/clubs", label: "Claims", under: "/admin/crm/clubs" },
       { href: `${SOCIETY_CLUB_PATH}/admin`, label: "The Society" },
     ],
     queues: [
       { label: "Club follow-ups", table: "crm_records", where: [["kind", "club"]], onOrBeforeToday: "follow_up_on", since: "follow_up_on", href: "/admin/crm/clubs?due=1" },
-      { label: "Clubs to check", table: "club_claims", where: [["status", "open"]], href: "/admin/clubs" },
+      { label: "Clubs to check", table: "club_claims", where: [["status", "open"]], href: "/admin/crm/clubs?needs=1" },
       { label: "Society applications", table: "club_members", where: [["status", "pending"]], society: true, since: "joined_at", href: `${SOCIETY_CLUB_PATH}/admin` },
       {
         label: "Award submissions to review", table: "club_award_submissions", where: [["status", "pending"]], society: true,
@@ -178,15 +181,18 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   },
 ];
 
-/** Every page a menu item covers: its own, then its tabs. */
-export const tabsOf = (s: AdminSection) => [{ href: s.href, label: s.tab ?? s.label }, ...(s.also ?? [])];
+type Tab = { href: string; label: string; under?: string };
+/** Every page a menu item covers: its own, then the rest. */
+const pagesOf = (s: AdminSection): Tab[] => [{ href: s.href, label: s.tab ?? s.label }, ...(s.also ?? [])];
+/** The ones that get a tab. */
+export const tabsOf = (s: AdminSection) => pagesOf(s).filter((t) => !t.under);
 
 /**
  * The menu item and tab a path belongs to. The longest match wins, because the club contacts
  * (/admin/crm/clubs) sit under the shop contacts' address (/admin/crm).
  */
 export function placeFor(pathname: string): { section: AdminSection; tab: string } | undefined {
-  return ADMIN_SECTIONS.flatMap((section) => tabsOf(section).map((t) => ({ section, tab: t.href })))
-    .filter(({ section, tab }) => pathname === tab || (!(section.exact && tab === section.href) && pathname.startsWith(tab + "/")))
-    .sort((a, b) => b.tab.length - a.tab.length)[0];
+  return ADMIN_SECTIONS.flatMap((section) => pagesOf(section).map((t) => ({ section, page: t.href, tab: t.under ?? t.href })))
+    .filter(({ section, page }) => pathname === page || (!(section.exact && page === section.href) && pathname.startsWith(page + "/")))
+    .sort((a, b) => b.page.length - a.page.length)[0];
 }
