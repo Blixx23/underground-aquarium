@@ -56,7 +56,8 @@ async function findEverything(pattern: string) {
   return { emails, shops };
 }
 
-async function replyTo(): Promise<string | undefined> {
+/** Where replies to outreach go. */
+export async function replyTo(): Promise<string | undefined> {
   const { data } = await supabaseAdmin
     .from("email_campaigns")
     .select("reply_to")

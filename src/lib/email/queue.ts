@@ -73,9 +73,9 @@ export function validUnsubscribeToken(email: string, token: string): boolean {
  * wordmark, the postal address and the opt out. Callers hand in
  * paragraphs, not a whole document.
  */
-function wrap(html: string, email: string, bulk: boolean, preheader?: string): string {
+function wrap(html: string, email: string, bulk: boolean, preheader?: string, reason?: string): string {
   if (!bulk) return html;
-  return letterShell({ preheader, contentHtml: html, unsubscribeUrl: unsubscribeUrlFor(email) });
+  return letterShell({ preheader, contentHtml: html, unsubscribeUrl: unsubscribeUrlFor(email), reason });
 }
 
 /**
@@ -150,6 +150,8 @@ export async function dispatchOne(args: {
   context?: Record<string, unknown>;
   /** One short line for the inbox preview. Bulk mail only. */
   preheader?: string;
+  /** Why they're hearing from us, for the footer. Bulk mail only; the default is the shop one. */
+  reason?: string;
   /** Alerts to the admin ignore the kill switch, so a freeze can't silence the alarm. */
   ignorePause?: boolean;
   /**
@@ -188,7 +190,7 @@ export async function dispatchOne(args: {
 
   const settings = await getEmailSettings();
   const held = !args.ignorePause && (settings.paused || (bulk && settings.bulk_paused));
-  const html = wrap(args.html, to, bulk, args.preheader);
+  const html = wrap(args.html, to, bulk, args.preheader, args.reason);
 
   if (held) {
     await enqueue({

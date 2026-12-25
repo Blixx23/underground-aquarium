@@ -168,6 +168,13 @@ ${MODERATION_QUEUES}
 - club_award_species.species_slug links a Society point-list entry to its species page; its scientific_name follows the
   species page.
 
+## CRM (Admin > CRM, Chris's contacts)
+- crm_shops (view: one row per listed shop; stage new, no_email, contacted, talking, claim_waiting, joined, not_interested)
+  and crm_clubs (view: one row per club; stage to_check, ready, contacted, talking, setting_up, running, closed,
+  not_interested). Stages are worked out from the site plus what Chris typed.
+- crm_records (follow_up_on, follow_up_note, stage, club_status) and crm_log (type note/call/email/change, created_at).
+  Contact names, emails, phones and note text are private: count them, never quote them.
+
 ## Email
 - email_queue: kind, status ('queued', 'sent', 'failed'), bulk, attempts, fail_reason, created_at, sent_at, cleared_at (set = skipped on purpose or cleared by Chris; only failed rows with cleared_at empty need attention)
   (addresses and contents are private).

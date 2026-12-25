@@ -1,6 +1,6 @@
 import {
   Trophy, Inbox, Mail, Store, Flag, Fish,
-  GraduationCap, Users, BarChart3, LifeBuoy,
+  GraduationCap, Users, Contact, BarChart3, LifeBuoy,
   CalendarDays, Bot, Award, Bell,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -93,6 +93,15 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     href: "/admin/ops", label: "AI team", sub: "Brief, findings, workers", group: "today", Icon: Bot,
     about: "The morning brief and the AI team's findings to approve.",
     queues: [{ label: "AI team findings", table: "ops_findings", whereIn: ["status", ["new", "open"]] }],
+  },
+  // Its Shops and Clubs tabs are drawn by the CRM itself (light theme), so they aren't in `also`.
+  {
+    href: "/admin/crm", label: "CRM", sub: "Shops and clubs", group: "today", Icon: Contact,
+    about: "Chris's contacts: every shop and club, where each one stands, notes, calls, follow-ups and one-to-one emails.",
+    queues: [
+      { label: "Shop follow-ups", table: "crm_records", where: [["kind", "shop"]], onOrBeforeToday: "follow_up_on", since: "follow_up_on", href: "/admin/crm?due=1" },
+      { label: "Club follow-ups", table: "crm_records", where: [["kind", "club"]], onOrBeforeToday: "follow_up_on", since: "follow_up_on", href: "/admin/crm/clubs?due=1" },
+    ],
   },
   {
     href: "/admin/certificate-orders", label: "Certificate orders", sub: "Printed and framed", group: "today", Icon: Award,

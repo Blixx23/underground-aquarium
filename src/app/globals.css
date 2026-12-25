@@ -138,3 +138,10 @@ textarea {
   border-radius: 0.375rem;
   transition: background 0.2s;
 }
+
+/* The CRM (/admin/crm) is a light page inside the dark admin, so the dark-theme
+   form tweaks above are undone there. */
+.crm select option { background-color: #fff; color: #0f172a; }
+.crm select, .crm input, .crm textarea { box-shadow: none; }
+.crm ::placeholder { color: #64748b !important; }
+.crm :is(h1, h2) { font-family: var(--font-body); }
