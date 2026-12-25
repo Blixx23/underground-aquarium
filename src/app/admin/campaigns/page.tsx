@@ -4,6 +4,7 @@ import { Megaphone, ArrowRight } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { readHealth } from "@/lib/email/health";
 import RemoveFromOutreach from "./RemoveFromOutreach";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Campaigns" };
 export const dynamic = "force-dynamic";
@@ -16,6 +17,7 @@ const AUDIENCE: Record<string, string> = {
 };
 
 export default async function CampaignsPage() {
+  await requireAdmin();
   const { data } = await supabaseAdmin
     .from("email_campaigns")
     .select("key, name, description, audience, active, repeat_days")

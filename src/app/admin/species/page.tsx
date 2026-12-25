@@ -7,12 +7,14 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import AdminSpeciesList, { type QueueSuggestion, type LibraryFish } from "./AdminSpeciesList";
 import { findCandidates, loadLibrary } from "@/lib/species/library";
 import type { AiReview } from "@/lib/species/fields";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Species requests" };
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSpeciesPage() {
+  await requireAdmin();
   const supabase = await createClient();
   const {
     data: { user },

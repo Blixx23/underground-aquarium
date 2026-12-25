@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { DAY, allMembers, pacificDay, signupsByDay } from "@/lib/admin/members";
 import DayBars from "@/components/stats/DayBars";
 import Avatar from "@/components/profile/Avatar";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Sign-ups" };
 export const dynamic = "force-dynamic";
@@ -35,6 +36,7 @@ function Tile({ label, value, sub, Icon }: { label: string; value: string; sub?:
  * how fast, and who the newest members are.
  */
 export default async function SiteStatsPage() {
+  await requireAdmin();
   const members = await allMembers();
   const now = Date.now();
   const today = pacificDay(new Date());

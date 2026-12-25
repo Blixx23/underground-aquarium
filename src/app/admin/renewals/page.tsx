@@ -3,6 +3,7 @@ import { CalendarClock } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import RenewalsTable from "./RenewalsTable";
 import { todayLA, type Renewal } from "@/lib/admin/renewals";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Renewals" };
 export const dynamic = "force-dynamic";
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
  * the Dashboard and in the AI team's morning brief.
  */
 export default async function RenewalsPage() {
+  await requireAdmin();
   const { data, error } = await supabaseAdmin
     .from("renewals")
     .select("*")

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import AdminClaimsList, { type Claim } from "./AdminClaimsList";
 import OwnedShopsTable, { type OwnedShopRow } from "./OwnedShopsTable";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Store claims" };
 
@@ -16,6 +17,7 @@ export default async function AdminStoreClaimsPage({
 }: {
   searchParams: Promise<{ status?: string }>;
 }) {
+  await requireAdmin();
   const { status } = await searchParams;
   const view = status === "approved" || status === "rejected" ? status : "pending";
 

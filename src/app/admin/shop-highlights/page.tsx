@@ -5,6 +5,7 @@ import { ArrowDownRight, ArrowUpRight, Award, Eye, MousePointerClick, Store, Tro
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import DayBars from "@/components/stats/DayBars";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Shop highlights" };
 export const dynamic = "force-dynamic";
@@ -96,6 +97,7 @@ export default async function ShopHighlightsPage({
 }: {
   searchParams: Promise<{ days?: string; sort?: string }>;
 }) {
+  await requireAdmin();
   // The admin layout gates this too; check again before using the admin client.
   const supabase = await createClient();
   const {

@@ -5,6 +5,7 @@ import { ShieldAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import BubbleAwardForm from "./BubbleAwardForm";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Bubbles" };
 
@@ -30,6 +31,7 @@ function whenLabel(iso: string | null): string {
 }
 
 export default async function AdminBubblesPage() {
+  await requireAdmin();
   const supabase = await createClient();
   const {
     data: { user },

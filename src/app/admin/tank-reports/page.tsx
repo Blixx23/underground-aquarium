@@ -4,12 +4,14 @@ import { ShieldAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import AdminTankReportsList, { type QueueTankReport } from "./AdminTankReportsList";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Tank reports" };
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminTankReportsPage() {
+  await requireAdmin();
   const supabase = await createClient();
   const {
     data: { user },

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { broadcastRecipients } from "@/lib/admin/broadcast";
 import NotifyForm from "./NotifyForm";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Notify members" };
 export const dynamic = "force-dynamic";
@@ -31,6 +32,7 @@ function when(iso: string): string {
 }
 
 export default async function AdminNotifyPage() {
+  await requireAdmin();
   const supabase = await createClient();
   const {
     data: { user },

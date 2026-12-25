@@ -4,12 +4,14 @@ import { ShieldAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import AdminEventsList, { type QueueEvent } from "./AdminEventsList";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Events" };
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminEventsPage() {
+  await requireAdmin();
   const supabase = await createClient();
   const {
     data: { user },

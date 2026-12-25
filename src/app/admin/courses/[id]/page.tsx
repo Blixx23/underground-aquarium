@@ -9,6 +9,7 @@ import CourseEditor, {
   type EditorSection,
   type EditorQuestion,
 } from "../CourseEditor";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Edit course" };
 
@@ -19,6 +20,7 @@ export default async function AdminCourseEditPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdmin();
   const { id } = await params;
   const supabase = await createClient();
   const {

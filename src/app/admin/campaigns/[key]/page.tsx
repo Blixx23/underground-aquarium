@@ -13,6 +13,7 @@ import CampaignControls from "./CampaignControls";
 import StepEditor from "./StepEditor";
 import RemoveFromOutreach from "../RemoveFromOutreach";
 import StopEnrollment from "./StopEnrollment";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Campaign" };
 export const dynamic = "force-dynamic";
@@ -52,6 +53,7 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 }
 
 export default async function CampaignPage({ params }: { params: Promise<{ key: string }> }) {
+  await requireAdmin();
   const { key } = await params;
   const campaign = await getCampaign(key);
   if (!campaign) notFound();

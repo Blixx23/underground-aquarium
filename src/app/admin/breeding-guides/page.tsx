@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import GuideDrafts, { type DraftGuide } from "./GuideDrafts";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Breeding guides" };
 export const dynamic = "force-dynamic";
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
  * species without a guide. The admin layout already checks is_admin.
  */
 export default async function AdminBreedingGuidesPage() {
+  await requireAdmin();
   const [{ data: drafts, error }, { data: guided }, { data: species }] = await Promise.all([
     supabaseAdmin
       .from("breeding_guides")

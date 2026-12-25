@@ -4,12 +4,14 @@ import { ShieldAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import AdminPendingShopsList, { type QueueShop } from "./AdminPendingShopsList";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · New shops" };
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPendingShopsPage() {
+  await requireAdmin();
   const supabase = await createClient();
   const {
     data: { user },

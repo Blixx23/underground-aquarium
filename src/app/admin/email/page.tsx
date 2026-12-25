@@ -8,6 +8,7 @@ import { DUPLICATE_SKIP, SKIPPED_PREFIX } from "@/lib/email/suppress";
 import EmailControls from "./EmailControls";
 import RowActions from "./RowActions";
 import SuppressionList from "./SuppressionList";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Email" };
 export const dynamic = "force-dynamic";
@@ -74,6 +75,7 @@ export default async function AdminEmailPage({
 }: {
   searchParams: Promise<{ tab?: string; q?: string }>;
 }) {
+  await requireAdmin();
   const sp = await searchParams;
   const tab = (TABS.find((t) => t.key === sp.tab)?.key ?? "waiting") as Tab;
   const q = (sp.q ?? "").trim();

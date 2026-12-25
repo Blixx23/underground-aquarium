@@ -23,4 +23,13 @@ if (missing.length) {
   );
   process.exit(1);
 }
-console.log("Admin sections: every admin page is connected.");
+// Every admin page has to check for itself (see src/lib/admin/requireAdmin.ts for why the layout isn't enough).
+const pages = readdirSync(adminDir, { recursive: true }).filter((f) => /(^|[\\/])page\.tsx$/.test(String(f)));
+const open = pages.filter((f) => !/\{\n  await requireAdmin\(\);/.test(readFileSync(join(adminDir, String(f)), "utf8")));
+if (open.length) {
+  console.error("\nAdmin pages that don't call `await requireAdmin();` as their first line, so their data could leak:");
+  for (const f of open) console.error(`  ${adminDir}/${f}`);
+  console.error("");
+  process.exit(1);
+}
+console.log("Admin sections: every admin page is connected and checks who's asking.");

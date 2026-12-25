@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import MuteAll from "./MuteAll";
 import VideoQueue, { type QueueVideo, type LiveVideo } from "./VideoQueue";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Breeding videos" };
 
@@ -9,6 +10,7 @@ export const dynamic = "force-dynamic";
 
 /** Breeding videos waiting for a decision. The admin layout already checks is_admin. */
 export default async function AdminSpeciesVideosPage() {
+  await requireAdmin();
   const [{ data: rows }, { count: converting }] = await Promise.all([
     supabaseAdmin
       .from("species_videos")

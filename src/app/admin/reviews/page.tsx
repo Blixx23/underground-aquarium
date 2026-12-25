@@ -6,6 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { adminMemberReviews } from "@/lib/deals/adminReviews";
 import MemberReviewsAdmin from "./MemberReviewsAdmin";
 import AdminReviewsList, { type AdminReview, type RemovedReview } from "./AdminReviewsList";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Reviews" };
 export const dynamic = "force-dynamic";
@@ -40,6 +41,7 @@ export default async function AdminReviewsPage({
 }: {
   searchParams: Promise<{ q?: string; review?: string }>;
 }) {
+  await requireAdmin();
   const supabase = await createClient();
   const {
     data: { user },

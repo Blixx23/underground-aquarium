@@ -6,6 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import ShopVisibilityToggle from "@/components/stores/ShopVisibilityToggle";
 import AdminShopSearch from "@/components/admin/AdminShopSearch";
 import ShopTypeToggle from "@/components/stores/ShopTypeToggle";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · All shops" };
 export const dynamic = "force-dynamic";
@@ -39,6 +40,7 @@ export default async function AdminShopsPage({
 }: {
   searchParams: Promise<{ q?: string; view?: string }>;
 }) {
+  await requireAdmin();
   const { q: rawQ, view: rawView } = await searchParams;
   const q = String(rawQ ?? "").trim();
   // Old links used ?view=hidden; that list is the Archive now.

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { clubClaims } from "@/lib/admin/clubClaims";
 import ClubClaims from "./ClubClaims";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Clubs" };
 export const dynamic = "force-dynamic";
 
 /** Clubs people claimed or added. The admin layout already checks is_admin. */
 export default async function AdminClubsPage() {
+  await requireAdmin();
   const { rows, failed } = await clubClaims();
 
   return (

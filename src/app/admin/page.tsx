@@ -8,6 +8,7 @@ import DayBars from "@/components/stats/DayBars";
 import { queueStatus, queueSamples } from "@/lib/admin/pending";
 import { readHealth, verdict } from "@/lib/email/health";
 import InboxActions from "./InboxActions";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 // Queues simple enough to decide right in the Inbox. Everything else opens its own screen.
 const INLINE_QUEUES = new Set(["Events to approve", "Glossary terms"]);
@@ -49,6 +50,7 @@ async function followUps(kind: "shop" | "club") {
 }
 
 export default async function AdminHomePage() {
+  await requireAdmin();
   const weekAgo = new Date(Date.now() - 7 * DAY).toISOString();
   const head = { count: "exact" as const, head: true };
   const [queues, health, members, shopsJoined, shopsAll, adsNew, adsLive, dueShops, dueClubs, brief] = await Promise.all([

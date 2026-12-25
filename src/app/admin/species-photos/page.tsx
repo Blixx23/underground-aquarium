@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { PhotoReview } from "@/lib/species/photoCheckTypes";
 import DecidedPhotos from "./DecidedPhotos";
 import PhotoQueue, { type QueuePhoto, type LivePhoto } from "./PhotoQueue";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Species photos" };
 
@@ -11,6 +12,7 @@ export const dynamic = "force-dynamic";
 
 /** Member photos waiting for a decision. The admin layout already checks is_admin. */
 export default async function AdminSpeciesPhotosPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+  await requireAdmin();
   const { view } = await searchParams;
   const decided = view === "decided" || view === "used" || view === "rejected";
   const { data: rows } = await supabaseAdmin

@@ -5,12 +5,14 @@ import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import AdminCoursesList, { type AdminCourse } from "./AdminCoursesList";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Courses" };
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminCoursesPage() {
+  await requireAdmin();
   const supabase = await createClient();
   const {
     data: { user },

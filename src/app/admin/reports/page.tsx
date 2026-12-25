@@ -7,6 +7,7 @@ import AdminReportsList from "./AdminReportsList";
 import SuspendedMembersList, {
   type SuspendedMember,
 } from "./SuspendedMembersList";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Reports" };
 
@@ -25,6 +26,7 @@ type QueueReport = {
 };
 
 export default async function AdminReportsPage() {
+  await requireAdmin();
   const supabase = await createClient();
   const {
     data: { user },

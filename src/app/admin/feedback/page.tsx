@@ -4,6 +4,7 @@ import { ShieldAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import AdminFeedbackList from "./AdminFeedbackList";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Feedback" };
 
@@ -21,6 +22,7 @@ type QueueFeedback = {
 };
 
 export default async function AdminFeedbackPage() {
+  await requireAdmin();
   const supabase = await createClient();
   const {
     data: { user },

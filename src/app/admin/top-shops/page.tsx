@@ -14,6 +14,7 @@ import {
   type AwardRow,
 } from "@/lib/stores/topShops";
 import RewardToggle from "./RewardToggle";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Top Stores" };
 export const dynamic = "force-dynamic";
@@ -42,6 +43,7 @@ const TIER_TONE: Record<number, string> = {
  * layout gates the page to admins.
  */
 export default async function AdminTopShopsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  await requireAdmin();
   const { q } = await searchParams;
   const [live, quarters] = await Promise.all([getLiveStandings(), awardedQuarters()]);
   const view = q && quarters.includes(q) ? q : "live";

@@ -8,6 +8,7 @@ import AdminShopSearch from "@/components/admin/AdminShopSearch";
 import WholesaleRow from "./WholesaleRow";
 import { STAGES } from "./stages";
 import ShopTypeToggle from "@/components/stores/ShopTypeToggle";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Wholesale" };
 export const dynamic = "force-dynamic";
@@ -35,6 +36,7 @@ export default async function AdminWholesalePage({
 }: {
   searchParams: Promise<{ q?: string; stage?: string }>;
 }) {
+  await requireAdmin();
   const { q: rawQ, stage: rawStage } = await searchParams;
   const q = String(rawQ ?? "").trim();
   const stage = STAGES.some((s) => s.key === rawStage) ? (rawStage as string) : "all";

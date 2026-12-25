@@ -6,11 +6,13 @@ import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { FIX_KIND } from "@/lib/admin/shopFacts";
 import FixActions from "./FixActions";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Shop fixes" };
 export const dynamic = "force-dynamic";
 
 export default async function StoreFixesPage() {
+  await requireAdmin();
   const supabase = await createClient();
   const {
     data: { user },

@@ -3,12 +3,14 @@ import { redirect } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import GlossaryQueue, { type PendingTerm } from "./GlossaryQueue";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Glossary suggestions" };
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminGlossaryPage() {
+  await requireAdmin();
   const supabase = await createClient();
   const {
     data: { user },

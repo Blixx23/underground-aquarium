@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import TrendPanel from "./TrendPanel";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Shop stats" };
 export const dynamic = "force-dynamic";
@@ -192,6 +193,7 @@ function ShopTable({
 
 /** Admin wrap-up across every shop in the directory. The admin layout checks is_admin. */
 export default async function AdminShopStatsPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
+  await requireAdmin();
   const { days: raw } = await searchParams;
   const days = raw === "30" ? 30 : raw === "90" ? 90 : 7;
 

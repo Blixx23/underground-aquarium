@@ -3,6 +3,7 @@ import Link from "next/link";
 import HelpIndexView from "@/components/help/HelpIndexView";
 import { getHelpArticles } from "@/lib/help/content";
 import { ADMIN_HELP_CATEGORIES } from "@/lib/help/types";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 // Admins only: the /admin layout already returns "not found" to everyone else.
 export const metadata: Metadata = { title: "Admin help", robots: { index: false, follow: false } };
@@ -17,7 +18,8 @@ const POPULAR: { label: string; href: string }[] = [
   { label: "Campaigns", href: "/admin/help/campaigns" },
 ];
 
-export default function AdminHelpPage() {
+export default async function AdminHelpPage() {
+  await requireAdmin();
   const articles = getHelpArticles("admin");
   const answers = articles.reduce((n, a) => n + a.sections.filter((s) => s.anchor).length, 0);
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import HelpArticleView from "@/components/help/HelpArticleView";
 import { getHelpArticle, getHelpArticles } from "@/lib/help/content";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 // Admins only: the /admin layout already returns "not found" to everyone else.
 export const dynamic = "force-dynamic";
@@ -15,6 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function AdminHelpArticlePage({ params }: Props) {
+  await requireAdmin();
   const { slug } = await params;
   const a = getHelpArticle(slug, "admin");
   if (!a) notFound();

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import CertificateOrdersList, { type PrintOrder } from "./CertificateOrdersList";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · Certificate orders" };
 export const dynamic = "force-dynamic";
 
 /** Printed and framed certificate orders: print, ship, refund. (The admin layout checks is_admin.) */
 export default async function CertificateOrdersPage() {
+  await requireAdmin();
   const { data } = await supabaseAdmin
     .from("certificate_print_orders")
     .select(

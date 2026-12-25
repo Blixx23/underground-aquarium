@@ -6,6 +6,7 @@ import { WORKERS, WORKER_ORDER } from "@/lib/ops/workers";
 import { setupNote } from "@/lib/ops/setup";
 import { proposalFor, recipientsFor } from "@/lib/ops/proposals";
 import OpsConsole, { type OpsData } from "./OpsConsole";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 
 export const metadata: Metadata = { title: "Admin · AI team" };
 export const dynamic = "force-dynamic";
@@ -30,6 +31,7 @@ function lastResult(run?: { status: string; report: string | null; error: string
 }
 
 export default async function AdminOpsPage() {
+  await requireAdmin();
   const monthStart = new Date();
   monthStart.setUTCDate(1);
   monthStart.setUTCHours(0, 0, 0, 0);
