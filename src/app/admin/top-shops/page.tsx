@@ -131,7 +131,7 @@ export default async function AdminTopShopsPage({ searchParams }: { searchParams
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2">
                     {s ? (
-                      <Link href={`/stores/${s.slug}`} className="font-medium text-white hover:underline">
+                      <Link href={`/admin/crm/shops/${s.id}`} className="font-medium text-white hover:underline">
                         {s.name}
                       </Link>
                     ) : (

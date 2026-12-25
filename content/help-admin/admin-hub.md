@@ -13,7 +13,7 @@ Under each waiting line, Home shows the oldest few items by name. Press the line
 
 ## Where is everything in the menu?
 - **Home:** what's waiting, follow-ups, main numbers.
-- **Shops:** Contacts (claims and fixes are on each shop's page), New, Directory (every shop, and the Archive), Stats, Top Stores, Highlights, Wholesale.
+- **Shops:** Contacts (claims and fixes are on each shop's page), Stats (with Top Stores and Highlights in the row underneath), Wholesale. Shops members suggest show in a yellow bar on Contacts, and shops taken off the directory are linked at the bottom of the list.
 - **Clubs:** Contacts (claims are on each club's page), The Society.
 - **Members:** Sign-ups, Reports, Tank reports, Reviews, Feedback, Notify everyone, Bubbles, Certificate orders.
 - **Content:** Events, Species, Photos, Videos, Glossary, Courses, Breeding guides.

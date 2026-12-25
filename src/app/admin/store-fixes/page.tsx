@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Wrench } from "lucide-react";
+import { Wrench } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { FIX_KIND } from "@/lib/admin/shopFacts";
@@ -68,9 +68,6 @@ export default async function StoreFixesPage() {
   return (
     <main className="min-h-screen px-4 pb-20 pt-28 sm:px-6">
       <div className="mx-auto max-w-3xl">
-        <Link href="/admin" className="mb-6 inline-flex items-center gap-2 text-sm text-ocean-400 hover:text-white">
-          <ArrowLeft className="h-4 w-4" /> Admin
-        </Link>
         <div className="mb-2 flex items-center gap-3">
           <Wrench className="h-6 w-6 text-ocean-300" />
           <h1 className="font-display text-2xl text-white sm:text-3xl">Shop fixes</h1>

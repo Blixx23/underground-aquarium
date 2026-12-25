@@ -50,7 +50,8 @@ export type AdminSection = {
   exact?: boolean;
   /**
    * Other admin pages this menu item covers, shown as tabs on the page. Give one `under` when it's
-   * reached from another tab instead: it gets no tab of its own and keeps that one lit.
+   * reached from another tab instead: that tab stays lit, and the page shows in a smaller row
+   * beneath the tabs. Use it to keep the top row to a few items.
    */
   also?: { href: string; label: string; under?: string }[];
   /** Tab label for this page when it has `also` tabs. */
@@ -70,16 +71,16 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   {
     href: "/admin/crm", label: "Shops", sub: "Contacts and claims", Icon: Store,
     about:
-      "Every shop as a contact, with its claims, fixes, numbers, notes, calls, follow-ups and one-to-one emails on its own page, plus tabs for shops members suggested, every shop in the directory, stats, wholesale-only businesses, the quarter's Top Stores, highlights and how shops are doing.",
+      "Every shop as a contact, with its claims, fixes, numbers, notes, calls, follow-ups and one-to-one emails on its own page, plus shops members suggested, every shop in the directory, stats, wholesale-only businesses, the quarter's Top Stores, highlights and how shops are doing.",
     tab: "Contacts",
     also: [
-      { href: "/admin/pending-shops", label: "New" },
-      { href: "/admin/stores", label: "Claims", under: "/admin/crm" },
-      { href: "/admin/store-fixes", label: "Fixes", under: "/admin/crm" },
-      { href: "/admin/shops", label: "Directory" },
+      { href: "/admin/pending-shops", label: "Suggested", under: "/admin/crm" },
+      { href: "/admin/stores", label: "All claims", under: "/admin/crm" },
+      { href: "/admin/store-fixes", label: "All fixes", under: "/admin/crm" },
+      { href: "/admin/shops", label: "Directory and archive", under: "/admin/crm" },
       { href: "/admin/shop-stats", label: "Stats" },
-      { href: "/admin/top-shops", label: "Top Stores" },
-      { href: "/admin/shop-highlights", label: "Highlights" },
+      { href: "/admin/top-shops", label: "Top Stores", under: "/admin/shop-stats" },
+      { href: "/admin/shop-highlights", label: "Highlights", under: "/admin/shop-stats" },
       { href: "/admin/wholesale", label: "Wholesale" },
     ],
     queues: [
@@ -94,7 +95,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     about: `Every local club as a contact, with who claimed or added it on its own page (check, undo, change owner), and the roster, dues, applications and awards for ${SOCIETY_NAME}.`,
     tab: "Contacts",
     also: [
-      { href: "/admin/clubs", label: "Claims", under: "/admin/crm/clubs" },
+      { href: "/admin/clubs", label: "All claims", under: "/admin/crm/clubs" },
       { href: `${SOCIETY_CLUB_PATH}/admin`, label: "The Society" },
     ],
     queues: [
@@ -186,12 +187,17 @@ type Tab = { href: string; label: string; under?: string };
 const pagesOf = (s: AdminSection): Tab[] => [{ href: s.href, label: s.tab ?? s.label }, ...(s.also ?? [])];
 /** The ones that get a tab. */
 export const tabsOf = (s: AdminSection) => pagesOf(s).filter((t) => !t.under);
+/** A tab's own page and the ones that sit under it, for the smaller row. Empty when nothing does. */
+export function rowUnder(s: AdminSection, tab: string) {
+  const under = pagesOf(s).filter((t) => t.under === tab);
+  return under.length ? [...pagesOf(s).filter((t) => t.href === tab), ...under] : [];
+}
 
 /**
  * The menu item and tab a path belongs to. The longest match wins, because the club contacts
  * (/admin/crm/clubs) sit under the shop contacts' address (/admin/crm).
  */
-export function placeFor(pathname: string): { section: AdminSection; tab: string } | undefined {
+export function placeFor(pathname: string): { section: AdminSection; page: string; tab: string } | undefined {
   return ADMIN_SECTIONS.flatMap((section) => pagesOf(section).map((t) => ({ section, page: t.href, tab: t.under ?? t.href })))
     .filter(({ section, page }) => pathname === page || (!(section.exact && page === section.href) && pathname.startsWith(page + "/")))
     .sort((a, b) => b.page.length - a.page.length)[0];

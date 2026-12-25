@@ -27,7 +27,12 @@ export default async function ContactList({ kind, params }: { kind: Kind; params
   const page = Math.max(1, Number(params.page) || 1);
   const safe = q.replace(/[^\p{L}\p{N} .'&@-]/gu, " ").trim();
 
-  const waiting = await needsYou(kind);
+  const [waiting, { count: suggested }] = await Promise.all([
+    needsYou(kind),
+    kind === "shop"
+      ? supabaseAdmin.from("fish_stores").select("id", { count: "exact", head: true }).eq("status", "pending")
+      : Promise.resolve({ count: 0 }),
+  ]);
   const NONE = "00000000-0000-0000-0000-000000000000";
 
   // Everything but the stage, so the step counts match the search.
@@ -106,6 +111,13 @@ export default async function ContactList({ kind, params }: { kind: Kind; params
         </Link>
         </div>
       </div>
+
+      {!!suggested && (
+        <Link href="/admin/pending-shops" className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 hover:border-amber-500">
+          <span><strong className="font-semibold">{suggested} new {suggested === 1 ? "shop" : "shops"}</strong> suggested by members. Check {suggested === 1 ? "it" : "them"} before {suggested === 1 ? "it goes" : "they go"} in the directory.</span>
+          <ChevronRight className="h-4 w-4 shrink-0" />
+        </Link>
+      )}
 
       <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0.5 sm:pt-0.5">{stages.map((s, i) => step(s, i))}</div>
 
@@ -205,7 +217,10 @@ export default async function ContactList({ kind, params }: { kind: Kind; params
         </p>
       )}
       <div className="mt-3 flex items-center justify-between text-sm text-slate-600">
-        <span>{total.toLocaleString("en-US")} {kind}{total === 1 ? "" : "s"}</span>
+        <span>
+          {total.toLocaleString("en-US")} {kind}{total === 1 ? "" : "s"}
+          {kind === "shop" && <> · <Link href="/admin/shops?view=archive" className="text-sky-800 underline">Shops taken off the directory</Link></>}
+        </span>
         {pages > 1 && (
           <span className="flex items-center gap-2">
             {page > 1 && <Link href={href({ page: String(page - 1) })} className={BTN2} aria-label="Previous page"><ChevronLeft className="h-4 w-4" /></Link>}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { Store, ArrowLeft } from "lucide-react";
+import { Store } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import AdminClaimsList, { type Claim } from "./AdminClaimsList";
 import OwnedShopsTable, { type OwnedShopRow } from "./OwnedShopsTable";
@@ -107,13 +107,6 @@ export default async function AdminStoreClaimsPage({
   return (
     <main className="min-h-screen px-4 pt-28 pb-20 sm:px-6">
       <div className={`mx-auto ${view === "approved" ? "max-w-5xl" : "max-w-3xl"}`}>
-        <Link
-          href="/admin"
-          className="mb-6 inline-flex items-center gap-2 text-sm text-ocean-400 transition-colors hover:text-white"
-        >
-          <ArrowLeft className="h-4 w-4" /> Admin
-        </Link>
-
         <div className="mb-2 flex items-center gap-3">
           <Store className="h-6 w-6 text-ocean-300" />
           <h1 className="font-display text-2xl text-white sm:text-3xl">Store claims</h1>

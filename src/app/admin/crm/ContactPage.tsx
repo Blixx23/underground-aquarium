@@ -45,7 +45,7 @@ async function OffTheList({ kind, id }: { kind: Kind; id: string }) {
             <ShopTypeToggle storeId={id} wholesale />
           </>
         ) : s.status === "pending" ? (
-          <p className="mt-1 text-slate-700">A member suggested this shop and it isn&apos;t approved yet. Decide on it under <Link href="/admin/pending-shops" className="text-sky-800 underline">New</Link>.</p>
+          <p className="mt-1 text-slate-700">A member suggested this shop and it isn&apos;t approved yet. Decide on it under <Link href="/admin/pending-shops" className="text-sky-800 underline">Suggested</Link>.</p>
         ) : (
           <>
             <p className="mb-3 mt-1 text-slate-700">This shop is off the directory. Nothing was deleted, and your notes are kept.</p>

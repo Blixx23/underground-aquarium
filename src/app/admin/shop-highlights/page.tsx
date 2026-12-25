@@ -269,7 +269,7 @@ export default async function ShopHighlightsPage({
                   )}
                 </span>
                 <span className="min-w-0">
-                  <Link href={`/stores/${r.slug}`} className="block truncate text-sm font-medium text-white hover:text-emerald-300">
+                  <Link href={`/admin/crm/shops/${r.id}`} className="block truncate text-sm font-medium text-white hover:text-emerald-300">
                     {r.name}
                   </Link>
                   <span className="block truncate text-xs text-ocean-500">
