@@ -53,7 +53,9 @@ function itemCondition(c: string | null): string | undefined {
 /**
  * Product + Offer, so Google can show price and availability. Not for Wanted
  * ads, and not for ads with no set price ("Make an offer"): Google rejects a
- * Product with no offer, and there is no honest price to give it.
+ * Product with no offer, and there is no honest price to give it. Not for ads
+ * without a photo either: Google requires an image, and a stock picture would
+ * misrepresent what's for sale. Those pages still show in regular results.
  */
 export function listingProductJsonLd(l: SeoListing, regionName?: string | null) {
   if (l.is_wanted) return null;
@@ -61,12 +63,13 @@ export function listingProductJsonLd(l: SeoListing, regionName?: string | null) 
   const price = l.is_free ? 0 : l.price_cents != null ? l.price_cents / 100 : null;
   if (price == null) return null;
   const images = (l.images ?? []).filter(Boolean);
+  if (!images.length) return null;
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name: l.title,
     description: (l.description ?? "").trim() || `${l.title} in ${place(l, regionName)}`,
-    ...(images.length ? { image: images } : {}),
+    image: images,
     category: categoryLabel(l.category),
     url,
     offers: {
