@@ -81,10 +81,10 @@ If one of these tables doesn't exist yet (for example, a feature whose SQL step 
 ## How does the menu work?
 On a computer the menu runs down the left. On a phone it's a row you swipe sideways, in the same order. An amber number means something under that item is waiting, and it matches the counts on Home. **Back to the site** takes you to the public side, which stays dark.
 
-## Why does the Society link leave the admin area?
+## Is the Society page part of the admin?
 **The Society** tab under **Clubs** opens the Society's own officer page at /c/underground-aquarium-society/admin. That page is part of the clubs system, not the /admin area, so:
 
-- The admin menu disappears once you are there. Use your browser's back button or go to /admin to return.
+- If you're a site admin, it shows inside the admin with the same menu and light look. Officers who aren't site admins see it with the normal site header.
 - Access is decided by your role in the Society's club roster (owner, admin or officer), not by your site admin flag. A site admin who is not on the Society roster as an officer sees "Officers only" and "You don't have permission to manage this club." See [Admin access and roles](/admin/help/admin-access-and-roles).
 
 The Society count badge still works for every site admin, because it is counted on the admin side.

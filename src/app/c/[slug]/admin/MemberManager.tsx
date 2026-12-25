@@ -833,7 +833,7 @@ export default function MemberManager({
             />
             <p className="text-[11px] text-ocean-600 mt-1">
               Use this only to carry over a member who already paid before joining
-              Underground Aquarium. Leave blank for new members — they&apos;ll pay
+              Underground Aquarium. Leave blank for new members; they&apos;ll pay
               online. This date can&apos;t be changed later.
             </p>
           </div>
@@ -876,14 +876,14 @@ export default function MemberManager({
           </button>
         </div>
         <p className="text-xs text-ocean-600 mt-2">
-          You can add members who don&apos;t have an account yet — they&apos;ll
+          You can add members who don&apos;t have an account yet. They&apos;ll
           link up automatically when they sign up with the same email.
         </p>
         {clubHasDues && (
           <p className="text-xs text-ocean-600 mt-1">
             New members start as a{" "}
             <span className="text-ocean-400">prospect</span>{" "}
-            and aren&apos;t counted until dues are paid — online, or by setting a
+            and aren&apos;t counted until dues are paid online, or by setting a
             renewal date above.
           </p>
         )}

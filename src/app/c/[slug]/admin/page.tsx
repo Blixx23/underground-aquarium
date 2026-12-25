@@ -25,6 +25,7 @@ import SetupChecklist, { type SetupStep } from "./SetupChecklist";
 import PromotePanel from "./PromotePanel";
 import HandOverClub from "./HandOverClub";
 import type { ClubEvent } from "../ClubEvents";
+import AdminShell from "@/components/admin/AdminShell";
 import MembershipTypesEditor from "./MembershipTypesEditor";
 import { loadMembershipTypes } from "@/lib/clubs/membershipTypes";
 import { clubAcceptedTerms, refreshCardsReady, stripeDetailsSubmitted } from "@/lib/auctions/payments";
@@ -599,10 +600,17 @@ export default async function ClubAdminPage({
     ];
   }
 
-  return (
+  // Site admins reach the Society from the admin menu, so they get the admin's light frame around it.
+  // Officers who aren't site admins, and every other club, keep the normal site look.
+  const { data: viewer } = isSociety
+    ? await supabase.from("profiles").select("is_admin").eq("id", user.id).maybeSingle()
+    : { data: null };
+  const inAdmin = !!viewer?.is_admin;
+
+  const content = (
     <main className="min-h-screen pt-24 pb-28 sm:pt-28 sm:pb-20">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6">
-        <div className="mb-3 flex items-center justify-between gap-3">
+      <div className={inAdmin ? "" : "mx-auto max-w-4xl px-4 sm:px-6"}>
+        <div className={inAdmin ? "hidden" : "mb-3 flex items-center justify-between gap-3"}>
           <Link
             href={`/c/${slug}`}
             className="inline-flex min-h-[44px] min-w-0 items-center gap-1.5 text-sm text-ocean-400 transition-colors hover:text-ocean-200"
@@ -610,15 +618,24 @@ export default async function ClubAdminPage({
             <ArrowLeft className="h-4 w-4 shrink-0" /> <span className="truncate">Back to {club.name}</span>
           </Link>
         </div>
-        <h1 className="font-serif font-semibold text-2xl text-white sm:text-3xl">{isSociety ? "Club admin" : "Club HQ"}</h1>
+        <h1 className="font-serif font-semibold text-2xl text-white sm:text-3xl">{inAdmin ? "The Society" : isSociety ? "Club admin" : "Club HQ"}</h1>
+        {inAdmin && (
+          <p className="text-slate-600">
+            Members, dues, settings and awards. <Link href={`/c/${slug}`} target="_blank" className="text-sky-800 underline">See the club page</Link>
+          </p>
+        )}
       </div>
 
       {/* Club HQ menu: jump straight to a section. Stays at the top while you scroll. */}
       <nav
         aria-label="Club HQ menu"
-        className="sticky top-[calc(64px+env(safe-area-inset-top))] z-30 mt-3 mb-6 border-y border-ocean-800/60 bg-ocean-950/95 backdrop-blur-xl"
+        className={
+          inAdmin
+            ? "mb-6 mt-3 bg-slate-50 lg:sticky lg:top-0 lg:z-30"
+            : "sticky top-[calc(64px+env(safe-area-inset-top))] z-30 mt-3 mb-6 border-y border-ocean-800/60 bg-ocean-950/95 backdrop-blur-xl"
+        }
       >
-        <div className="mx-auto flex max-w-4xl gap-2 overflow-x-auto px-4 py-2.5 sm:px-6">
+        <div className={`flex gap-2 overflow-x-auto py-2.5 ${inAdmin ? "" : "mx-auto max-w-4xl px-4 sm:px-6"}`}>
           {hqMenu.map((m) => (
             <a
               key={m.key}
@@ -631,7 +648,7 @@ export default async function ClubAdminPage({
         </div>
       </nav>
 
-      <div className="mx-auto max-w-4xl px-4 sm:px-6">
+      <div className={inAdmin ? "" : "mx-auto max-w-4xl px-4 sm:px-6"}>
         <SetupChecklist steps={setupSteps} clubId={club.id} />
 
         {/* Members — first and open */}
@@ -660,4 +677,5 @@ export default async function ClubAdminPage({
       </div>
     </main>
   );
+  return inAdmin ? <AdminShell>{content}</AdminShell> : content;
 }

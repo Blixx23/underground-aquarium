@@ -27,11 +27,9 @@ function newId() {
 
 export default function NotifyForm({ reach }: { reach: number }) {
   const router = useRouter();
-  const [title, setTitle] = useState("Review your local fish store");
-  const [body, setBody] = useState(
-    "Tap to see the shops closest to you, pick one you've been to, and leave a quick review. It helps other hobbyists near you know where to go."
-  );
-  const [place, setPlace] = useState("/stores?near=1");
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [place, setPlace] = useState("");
   const [custom, setCustom] = useState("");
   const [email, setEmail] = useState(true);
   // Off every time on purpose: a phone buzz for site news should be a choice, not a habit.
@@ -68,6 +66,11 @@ export default function NotifyForm({ reach }: { reach: number }) {
       } else {
         setResult(`Sent to ${Number(data.sent).toLocaleString()} members.`);
         setSendId(newId());
+        // Start fresh, so the message that just went out can't be sent a second time.
+        setTitle("");
+        setBody("");
+        setPlace("");
+        setCustom("");
         setPush(false);
         setConfirming(false);
       }
@@ -101,6 +104,7 @@ export default function NotifyForm({ reach }: { reach: number }) {
           setTitle(e.target.value);
           setConfirming(false);
         }}
+        placeholder="Short headline"
         className={`${input} mb-1`}
       />
       <p className="mb-4 text-right text-xs text-ocean-600">
@@ -116,6 +120,7 @@ export default function NotifyForm({ reach }: { reach: number }) {
           setBody(e.target.value);
           setConfirming(false);
         }}
+        placeholder="What you want them to know or do"
         className={`${input} mb-1 resize-y`}
       />
       <p className="mb-4 text-right text-xs text-ocean-600">

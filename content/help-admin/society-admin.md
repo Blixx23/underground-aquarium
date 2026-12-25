@@ -21,10 +21,10 @@ Access is decided by your role in the Society, not by the site admin flag.
 - Anyone else, including a site admin who isn't on the Society roster as one of those roles: "Officers only" and "You don't have permission to manage this club." with a **Back to** link.
 - Signed out: you're sent to Log in and returned here afterwards.
 
-**Known issue:** the Dashboard card is shown to every site admin, but a site admin who isn't a Society officer can't use it. Add yourself as an officer on the roster (or set your role in the club members table in Supabase) first. The page also doesn't check the officer's own status, so an officer marked lapsed keeps access.
+**Known issue:** the tab is shown to every site admin, but a site admin who isn't a Society officer can't use it. Add yourself as an officer on the roster (or set your role in the club members table in Supabase) first. The page also doesn't check the officer's own status, so an officer marked lapsed keeps access.
 
 ## What's on the page?
-The page is titled **Club admin**, with a back link to the Society's name.
+For a site admin the page is titled **The Society** and sits inside the admin, with the admin menu and a **See the club page** link. Officers who aren't site admins see it titled **Club admin**, with the normal site header and a back link.
 
 1. **Members**, always open at the top: the roster and **Add a member**.
 2. **Manage**, a set of tiles that open one at a time when pressed:

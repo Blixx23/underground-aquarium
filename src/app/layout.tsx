@@ -160,7 +160,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSON_LD) }}
         />
         <NavProgress />
-        <Bubbles />
+        <NotInAdmin><Bubbles /></NotInAdmin>
         <DailyHeartbeat />
         <TrophySync />
         <NotInAdmin><Navbar /></NotInAdmin>
@@ -176,7 +176,7 @@ export default function RootLayout({
         <div aria-hidden className="h-[env(safe-area-inset-top)]" />
         <div id="content">{children}</div>
         <NotInAdmin><Footer /></NotInAdmin>
-        <BottomNav />
+        <NotInAdmin><BottomNav /></NotInAdmin>
         <NotInAdmin><GetAppBanner /></NotInAdmin>
         <SiteAnalytics />
         <AgeGate />
